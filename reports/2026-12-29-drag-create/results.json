@@ -1,0 +1,308 @@
+[
+  {
+    "name": "월간: 오늘 칸을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "월간: 2칸 옆으로 끈다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "월간: 끄는 동안 3칸이 선택 표시된다",
+    "pass": true,
+    "shot": "01-month-dragging.png",
+    "value": 3,
+    "checked": true,
+    "expect": 3
+  },
+  {
+    "name": "월간: 놓으면 새 일정 대화상자가 열린다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "월간: 기간이 끈 3일(종일)이다",
+    "pass": true,
+    "shot": "02-month-dialog.png",
+    "value": true,
+    "checked": true,
+    "expect": true
+  },
+  {
+    "name": "월간: 선택 표시가 사라진다",
+    "pass": true,
+    "value": 0,
+    "checked": true,
+    "expect": 0
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "월간: 끌다가 Esc 를 누르면 취소된다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(대화상자가 열리지 않는다)",
+    "pass": true,
+    "value": [
+      false,
+      0
+    ],
+    "checked": true,
+    "expect": [
+      false,
+      0
+    ]
+  },
+  {
+    "name": "월간: 한 칸 클릭은 그대로 하루 일정이다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(하루 종일 일정)",
+    "pass": true,
+    "value": [
+      "2026-12-29",
+      "2026-12-29",
+      true
+    ],
+    "checked": true,
+    "expect": [
+      "2026-12-29",
+      "2026-12-29",
+      true
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간으로 전환",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 첫 날 10:00 칸을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 12:10 위치까지 끈다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 선택 구간이 10:00 – 12:30 으로 표시된다",
+    "pass": true,
+    "shot": "03-week-dragging.png",
+    "value": [
+      "10:00 – 12:30"
+    ],
+    "checked": true,
+    "expect": [
+      "10:00 – 12:30"
+    ]
+  },
+  {
+    "name": "주간 시간표: 놓는다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 새 일정이 10:00 ~ 12:30 이다",
+    "pass": true,
+    "shot": "04-week-dialog.png",
+    "value": [
+      "10:00",
+      "12:30"
+    ],
+    "checked": true,
+    "expect": [
+      "10:00",
+      "12:30"
+    ]
+  },
+  {
+    "name": "(시작·종료 날짜가 같다)",
+    "pass": true,
+    "value": true,
+    "checked": true,
+    "expect": true
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 위로 끌어도 된다(15:00 칸 → 13:00 칸)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(13:00 – 15:30 표시)",
+    "pass": true,
+    "value": [
+      "13:00 – 15:30"
+    ],
+    "checked": true,
+    "expect": [
+      "13:00 – 15:30"
+    ]
+  },
+  {
+    "name": "(놓는다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(새 일정이 13:00 ~ 15:30)",
+    "pass": true,
+    "value": [
+      "13:00",
+      "15:30"
+    ],
+    "checked": true,
+    "expect": [
+      "13:00",
+      "15:30"
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 시간표: 표시 시간대(20시) 아래로 벗어나면 20:00 에서 멈춘다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(19:00 – 20:00 표시)",
+    "pass": true,
+    "value": [
+      "19:00 – 20:00"
+    ],
+    "checked": true,
+    "expect": [
+      "19:00 – 20:00"
+    ]
+  },
+  {
+    "name": "(Esc 를 누른다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(취소되어 대화상자가 열리지 않고 선택 표시가 사라진다)",
+    "pass": true,
+    "value": [
+      false,
+      0
+    ],
+    "checked": true,
+    "expect": [
+      false,
+      0
+    ]
+  },
+  {
+    "name": "주간 시간표: 제자리 클릭은 1시간 일정이다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(11:00 ~ 12:00)",
+    "pass": true,
+    "value": [
+      "11:00",
+      "12:00"
+    ],
+    "checked": true,
+    "expect": [
+      "11:00",
+      "12:00"
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 종일 칸: 2번째 칸에서 4번째 칸까지 끈다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(3칸 선택 표시)",
+    "pass": true,
+    "shot": "05-allday-dragging.png",
+    "value": 3,
+    "checked": true,
+    "expect": 3
+  },
+  {
+    "name": "(놓는다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(종일 3일 일정)",
+    "pass": true,
+    "value": [
+      true,
+      2
+    ],
+    "checked": true,
+    "expect": [
+      true,
+      2
+    ]
+  },
+  {
+    "name": "끌어 만든 일정을 저장한다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "저장한 일정이 3일에 걸친 카드로 표시된다",
+    "pass": true,
+    "shot": "06-saved.png",
+    "value": 1,
+    "checked": true,
+    "expect": 1
+  }
+]

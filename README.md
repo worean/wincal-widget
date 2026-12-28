@@ -47,7 +47,7 @@ npm install        # 의존성 설치 (Electron 바이너리 포함)
 npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
 npm run typecheck  # 타입 검사
 npm test           # 단위 테스트
-npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window, 결과: reports/latest)
+npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window | theme | google-event | filter | drag, 결과: reports/latest)
 npm run build      # out/ 에 빌드
 npm start          # 빌드 결과 실행
 npm run pack       # dist/win-unpacked 에 설치 없이 실행 가능한 앱 생성 (패키징 확인용)

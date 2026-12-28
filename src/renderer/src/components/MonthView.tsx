@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { CalendarEvent, Settings } from '../../../shared/types'
 import { addDays, dayIndex, sameDay, startOfWeek, WEEKDAYS } from '../lib/date'
+import { cellAt, cellRange, trackPointer } from '../lib/dragSelect'
 import { layoutWeek } from '../lib/layout'
 import { EventBar } from './EventBar'
 
@@ -13,7 +14,8 @@ export interface ViewProps {
   events: CalendarEvent[]
   settings: Settings
   colorOf(event: CalendarEvent): string
-  onCreate(start: Date, allDay: boolean): void
+  /** end 는 exclusive. 생략하면 종일은 하루, 시간 일정은 1시간. */
+  onCreate(start: Date, allDay: boolean, end?: Date): void
   onEdit(event: CalendarEvent): void
   onShowDay(day: Date): void
 }
@@ -33,6 +35,37 @@ export function MonthView({ anchor, now, events, settings, colorOf, onCreate, on
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
+
+  // 날짜 칸을 끌어 여러 날을 고른다(칸 번호는 달력 첫 칸부터 센다).
+  const [sel, setSel] = useState<{ anchor: number; current: number } | null>(null)
+  const cellFromPoint = (x: number, y: number): number => {
+    const body = bodyRef.current
+    if (!body) return 0
+    const rows = [...body.children]
+    const found = rows.findIndex((r) => y < r.getBoundingClientRect().bottom)
+    const row = found < 0 ? rows.length - 1 : found
+    const rect = body.getBoundingClientRect()
+    return row * 7 + cellAt((x - rect.left) / rect.width, 7)
+  }
+  const startSelect = (index: number, e: ReactPointerEvent): void => {
+    if (e.button !== 0) return
+    let current = index
+    setSel({ anchor: index, current })
+    trackPointer({
+      move: (ev) => {
+        current = cellFromPoint(ev.clientX, ev.clientY)
+        setSel({ anchor: index, current })
+      },
+      end: (cancelled) => {
+        setSel(null)
+        // 한 칸만 눌렀으면 칸의 클릭이 처리한다.
+        if (cancelled || current === index) return
+        const { from, to } = cellRange(index, current)
+        onCreate(addDays(gridStart, from), true, addDays(gridStart, to + 1))
+      }
+    })
+  }
+  const selected = sel && cellRange(sel.anchor, sel.current)
 
   const maxLanes = Math.max(1, Math.floor((bodyHeight / weeks - HEAD_H) / LANE_H))
 
@@ -68,12 +101,20 @@ export function MonthView({ anchor, now, events, settings, colorOf, onCreate, on
                     'day-cell',
                     `dow-${day.getDay()}`,
                     day.getMonth() !== anchor.getMonth() && 'other-month',
-                    sameDay(day, now) && 'today'
+                    sameDay(day, now) && 'today',
+                    selected && w * 7 + i >= selected.from && w * 7 + i <= selected.to && 'selecting',
+                    selected?.from === w * 7 + i && 'sel-start',
+                    selected?.to === w * 7 + i && 'sel-end'
                   ]
                     .filter(Boolean)
                     .join(' ')
                   return (
-                    <div key={i} className={cls} onClick={() => onCreate(day, true)}>
+                    <div
+                      key={i}
+                      className={cls}
+                      onPointerDown={(e) => startSelect(w * 7 + i, e)}
+                      onClick={() => onCreate(day, true)}
+                    >
                       <span className="day-num">
                         {day.getDate() === 1 ? `${day.getMonth() + 1}월 1일` : day.getDate()}
                       </span>

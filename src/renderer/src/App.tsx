@@ -112,10 +112,10 @@ export function App() {
     return `${head} – ${s.getFullYear() === e.getFullYear() ? '' : `${e.getFullYear()}년 `}${e.getMonth() + 1}월`
   }
 
-  const create = (start: Date, allDay: boolean): void => {
+  const create = (start: Date, allDay: boolean, end?: Date): void => {
     const range = allDay
-      ? { start: ymd(start), end: ymd(addDays(start, 1)) }
-      : { start: localInput(start), end: localInput(new Date(start.getTime() + 3_600_000)) }
+      ? { start: ymd(start), end: ymd(end ?? addDays(start, 1)) }
+      : { start: localInput(start), end: localInput(end ?? new Date(start.getTime() + 3_600_000)) }
     setEditing({
       isNew: true,
       event: { id: crypto.randomUUID(), calendarId: LOCAL_CALENDAR_ID, title: '', allDay, ...range }

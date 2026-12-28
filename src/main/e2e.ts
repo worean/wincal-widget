@@ -43,6 +43,15 @@ window.t = {
     el.click()
     return true
   },
+  // 포인터 이벤트를 요소 안의 비율 위치(fx, fy)에 보낸다. 끌기: down → move… → up
+  pointer: (type, target, fx = 0.5, fy = 0.5) => {
+    const el = typeof target === 'string' ? document.querySelector(target) : target
+    if (!el) throw new Error('포인터 대상을 찾지 못했습니다: ' + target)
+    const r = el.getBoundingClientRect()
+    const init = { bubbles: true, button: 0, pointerId: 1, clientX: r.left + r.width * fx, clientY: r.top + r.height * fy }
+    ;(type === 'pointerdown' ? el : window).dispatchEvent(new PointerEvent(type, init))
+    return true
+  },
   set: (sel, value) => {
     const el = typeof sel === 'string' ? document.querySelector(sel) : sel
     if (!el) throw new Error('입력 대상을 찾지 못했습니다: ' + sel)

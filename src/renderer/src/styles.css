@@ -1264,3 +1264,40 @@ html[data-window='issues'] .error-screen {
 .filter-foot .hint {
   flex: 1;
 }
+
+/* ---------- 끌어서 구간 선택 ---------- */
+
+.day-cell.selecting,
+.allday-cell.selecting {
+  /* 시간표의 선택 상자(.drag-select)와 같은 바탕·테두리. 이어진 칸들을 하나의 상자로 보이게 위아래 선은 모든 칸에, 좌우 선은 양 끝 칸에만 긋는다. */
+  background: var(--brand-soft);
+  box-shadow:
+    inset 0 1px var(--brand),
+    inset 0 -1px var(--brand),
+    inset var(--sel-left, 0) 0 var(--brand),
+    inset var(--sel-right, 0) 0 var(--brand);
+}
+
+.selecting.sel-start {
+  --sel-left: 1px;
+}
+
+.selecting.sel-end {
+  --sel-right: -1px;
+}
+
+.drag-select {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}

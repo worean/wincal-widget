@@ -1,6 +1,7 @@
-import type { MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import type { CalendarEvent } from '../../../shared/types'
 import { addDays, eventEnd, eventStart, formatHour, formatTime, sameDay, startOfWeek, textOn, WEEKDAYS } from '../lib/date'
+import { cellAt, cellRange, minuteRange, trackPointer } from '../lib/dragSelect'
 import { isAllDayLike, layoutColumns, layoutWeek } from '../lib/layout'
 import { EventBar } from './EventBar'
 import type { ViewProps } from './MonthView'
@@ -19,11 +20,69 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
   const allDay = layoutWeek(events.filter(isAllDayLike), weekStart)
   const timed = events.filter((e) => !isAllDayLike(e))
 
+  const at = (day: Date, minutes: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes)
+
+  // 종일 칸을 끌어 여러 날을 고른다.
+  const alldayRef = useRef<HTMLDivElement>(null)
+  const [daySel, setDaySel] = useState<{ anchor: number; current: number } | null>(null)
+  const startDaySelect = (index: number, e: ReactPointerEvent): void => {
+    if (e.button !== 0) return
+    let current = index
+    setDaySel({ anchor: index, current })
+    trackPointer({
+      move: (ev) => {
+        const rect = alldayRef.current?.getBoundingClientRect()
+        if (!rect) return
+        current = cellAt((ev.clientX - rect.left) / rect.width, 7)
+        setDaySel({ anchor: index, current })
+      },
+      end: (cancelled) => {
+        setDaySel(null)
+        if (cancelled || current === index) return
+        const { from, to } = cellRange(index, current)
+        onCreate(days[from], true, addDays(days[to], 1))
+      }
+    })
+  }
+  const daySelected = daySel && cellRange(daySel.anchor, daySel.current)
+
+  // 시간표를 위아래로 끌어 시간 구간을 고른다(한 날짜 안에서만).
+  const [timeSel, setTimeSel] = useState<{ day: number; start: number; end: number } | null>(null)
+  /** 끌어서 일정을 만든 직후의 클릭(같은 칸에서 떼면 발생)을 무시한다. */
+  const skipClick = useRef(false)
+  const startTimeSelect = (index: number, e: ReactPointerEvent<HTMLDivElement>): void => {
+    if (e.button !== 0 || (e.target as Element).closest('.tev')) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const minuteAt = (y: number): number => h0 * 60 + ((y - rect.top) / rect.height) * hours * 60
+    const anchor = minuteAt(e.clientY)
+    const range = (y: number): { start: number; end: number } => minuteRange(anchor, minuteAt(y), h0 * 60, h1 * 60)
+    let current = range(e.clientY)
+    let moved = false
+    trackPointer({
+      move: (ev) => {
+        const next = range(ev.clientY)
+        // 다른 칸으로 넘어가야 끌기로 본다(제자리 클릭은 1시간 일정).
+        if (!moved && next.end - next.start === current.end - current.start && next.start === current.start) return
+        moved = true
+        current = next
+        setTimeSel({ day: index, ...current })
+      },
+      end: (cancelled) => {
+        setTimeSel(null)
+        if (!moved) return
+        skipClick.current = true
+        setTimeout(() => (skipClick.current = false), 0)
+        if (!cancelled) onCreate(at(days[index], current.start), false, at(days[index], current.end))
+      }
+    })
+  }
+
   const createAt = (day: Date, e: MouseEvent<HTMLDivElement>): void => {
+    if (skipClick.current) return
     const rect = e.currentTarget.getBoundingClientRect()
     const frac = Math.min(0.999, Math.max(0, (e.clientY - rect.top) / rect.height))
     const minutes = Math.floor((h0 * 60 + frac * hours * 60) / 30) * 30
-    onCreate(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes), false)
+    onCreate(at(day, minutes), false)
   }
 
   return (
@@ -41,9 +100,14 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
       <div className="week-row week-allday">
         <div className="gutter gutter-label">종일</div>
         <div className="allday-area">
-          <div className="allday-cells">
-            {days.map((day) => (
-              <div key={day.getTime()} className="allday-cell" onClick={() => onCreate(day, true)} />
+          <div className="allday-cells" ref={alldayRef}>
+            {days.map((day, i) => (
+              <div
+                key={day.getTime()}
+                className={`allday-cell ${daySelected && i >= daySelected.from && i <= daySelected.to ? 'selecting' : ''} ${daySelected?.from === i ? 'sel-start' : ''} ${daySelected?.to === i ? 'sel-end' : ''}`}
+                onPointerDown={(e) => startDaySelect(i, e)}
+                onClick={() => onCreate(day, true)}
+              />
             ))}
           </div>
           <div className="lanes" style={{ gridAutoRows: '20px' }}>
@@ -68,7 +132,7 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
             </div>
           ))}
         </div>
-        {days.map((day) => {
+        {days.map((day, dayIdx) => {
           const rangeStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h0).getTime()
           const rangeEnd = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h1).getTime()
           const span = rangeEnd - rangeStart
@@ -81,7 +145,12 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
           })
           const nowMs = now.getTime()
           return (
-            <div key={day.getTime()} className="day-col" onClick={(e) => createAt(day, e)}>
+            <div
+              key={day.getTime()}
+              className="day-col"
+              onPointerDown={(e) => startTimeSelect(dayIdx, e)}
+              onClick={(e) => createAt(day, e)}
+            >
               {Array.from({ length: hours }, (_, i) => (
                 <div key={i} className="hour-line" />
               ))}
@@ -116,6 +185,17 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
                   </button>
                 )
               })}
+              {timeSel?.day === dayIdx && (
+                <div
+                  className="drag-select"
+                  style={{
+                    top: `${((timeSel.start - h0 * 60) / (hours * 60)) * 100}%`,
+                    height: `${((timeSel.end - timeSel.start) / (hours * 60)) * 100}%`
+                  }}
+                >
+                  {formatTime(at(day, timeSel.start), settings.hour12)} – {formatTime(at(day, timeSel.end), settings.hour12)}
+                </div>
+              )}
               {sameDay(day, now) && nowMs >= rangeStart && nowMs < rangeEnd && (
                 <div className="now-line" style={{ top: `${((nowMs - rangeStart) / span) * 100}%` }} />
               )}
