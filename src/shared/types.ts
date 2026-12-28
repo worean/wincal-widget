@@ -81,6 +81,12 @@ export interface Issue {
   /** YYYY-MM-DD (포함) */
   dueDate?: string
   parentId?: string
+  /** 추정 시간(시간 단위). 진척도 가중치로 쓴다. 없으면 가중치 1 */
+  estimateHours?: number
+  /** 소요 시간(시간 단위) */
+  spentHours?: number
+  /** 같은 상위 이슈 아래 형제 간 순서(작을수록 앞). 없으면 순서 있는 이슈 뒤에 키 번호순 */
+  order?: number
   createdAt: string
   updatedAt: string
   completedAt?: string
