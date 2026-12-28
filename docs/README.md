@@ -10,9 +10,9 @@
 | [app-settings.md](app-settings.md) | `SET` | 설정 항목, 저장, 설정 화면 | 진행 |
 | [calendar-views.md](calendar-views.md) | `VIEW` | 월간/주간 달력 화면과 일정 카드 배치 | 완료(일부 진행) |
 | [calendar-events.md](calendar-events.md) | `EVT` | 일정 데이터 모델, 로컬 일정 생성/편집/저장 | 진행 |
-| [calendar-sync.md](calendar-sync.md) | `SYNC` | Google/iCal/CalDAV 연동과 주기적 새로고침 | 계획 |
+| [calendar-sync.md](calendar-sync.md) | `SYNC` | Google/iCal/CalDAV 연동과 주기적 새로고침 | ICS 모듈 진행, 나머지 계획 |
 | [issue-tracking.md](issue-tracking.md) | `ISS` | 프로젝트·이슈·워크플로·보드 (JIRA 벤치마킹) | 진행(최소 기능) |
-| [issue-planning.md](issue-planning.md) | `PLAN` | WBS, 진척도, 남은 기간, 오늘 할 일 브리핑 | 브리핑·기간 완료, WBS 계획 |
+| [issue-planning.md](issue-planning.md) | `PLAN` | WBS, 진척도, 남은 기간, 오늘 할 일 브리핑 | 브리핑·기간 완료, WBS 로직 진행(화면 없음) |
 | [issue-calendar.md](issue-calendar.md) | `ICAL` | 이슈를 달력에 표시하는 연동 | 완료(외부 미연동은 진행) |
 
 ## 개발 단계

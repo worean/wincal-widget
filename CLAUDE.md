@@ -8,6 +8,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - `npm run typecheck` — main/preload 와 renderer 를 각각 검사
 - `npm test` — vitest (`scripts/test.mjs` 래퍼)
 - `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
+- `npm run pack` — `dist/win-unpacked` 에 패키징(설치 없음). `npm run dist` — NSIS 설치 파일 생성. 설정은 `electron-builder.yml`
 - `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`
 
 코드를 바꾸면 `typecheck` 와 `test` 를 통과시킨 뒤 끝낸다.
@@ -25,11 +26,14 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - 데이터 모델·`Api`·기본값은 `src/shared/types.ts` 가 유일한 정의다.
 - IPC 를 추가할 때는 `shared/types.ts`(`Api`) → `src/preload/index.ts` → `src/main/index.ts`(`registerIpc`) 를 함께 고친다. 채널 이름은 `영역:동작`.
 - renderer 는 sandbox 다. Node/Electron 모듈을 import 하지 않고 `window.api` 만 쓴다.
-- 날짜: 종일 `YYYY-MM-DD`, 시간 지정 `YYYY-MM-DDTHH:mm`(로컬). **종료는 exclusive.** 날짜 계산은 `src/renderer/src/lib/date.ts` 함수만 사용한다.
+- 날짜: 종일 `YYYY-MM-DD`, 시간 지정 `YYYY-MM-DDTHH:mm`(로컬). **종료는 exclusive.** renderer 의 날짜 계산은 `src/renderer/src/lib/date.ts`, main 의 외부 캘린더 시간 변환은 `src/main/sync/timezone.ts` 함수만 사용한다.
 - 달력 배치 로직(`src/renderer/src/lib/`)은 순수 함수로 두고 바꾸면 테스트를 추가한다.
 - Win32 호출은 `src/main/desktopPin.ts` 처럼 koffi 로 하고, 실패해도 앱이 계속 동작하게 한다.
 - UI 문구와 주석은 한국어.
 - 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
+- main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
+- 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.
+- 병렬 에이전트 작업은 worktree 로 나누고, `shared/types.ts`·`main/store.ts`·`renderer/src/App.tsx`·`package.json`·공용 문서(README, CLAUDE.md, docs/README.md)는 한 번에 한 작업만 고치게 한다.
 
 ## 화면 확인 (E2E)
 

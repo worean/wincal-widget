@@ -12,11 +12,14 @@ Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니
 | 1 | 월간/주간 달력, 한 줄 일정 카드, 여러 날 일정 이어 그리기, "+N개 더보기" | 구현됨 |
 | 1 | 표시 설정: 오전/오후·24시간제, 일/월요일 시작, 주간 표시 시간대(기본 9~20시) | 구현됨 |
 | 1 | 로컬 일정 생성/편집/삭제 | 구현됨 · 수동 검증 필요 |
-| 2 | Google 캘린더 · iCal(ICS) · CalDAV 연동, 5분 간격 새로고침 | 계획 |
+| 2 | iCal(ICS) 읽기 모듈: 파싱, 시간대 변환, 반복 일정 전개 (화면·주기적 새로고침에는 아직 연결 안 됨) | 모듈만 구현됨 |
+| 2 | Google 캘린더 · CalDAV 연동, 5분 간격 새로고침, 캘린더 추가 화면 | 계획 |
 | 3 | 일감 최소 기능: 프로젝트 추가, 이슈 등록/편집/삭제(유형·상태·우선순위·시작일·기한) | 구현됨 |
 | 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음) | 구현됨 |
 | 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
-| 3 | 일감 관리 확장(워크플로 편집, 보드, WBS, 타임라인) | 계획 |
+| 3 | WBS 계산 로직: 트리·번호, 계층 규칙 검사, 추정 시간 가중 진척도 (화면 없음) | 로직만 구현됨 |
+| 3 | 일감 관리 확장(워크플로 편집, 보드, WBS 화면, 타임라인) | 계획 |
+| - | Windows 설치 파일 패키징 | 구현됨 · 설치 동작은 수동 검증 필요 |
 
 기능별 요구사항과 설계는 [docs/README.md](docs/README.md) 에서 찾을 수 있습니다.
 
@@ -35,7 +38,12 @@ npm test           # 단위 테스트
 npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing, 결과: reports/latest)
 npm run build      # out/ 에 빌드
 npm start          # 빌드 결과 실행
+npm run pack       # dist/win-unpacked 에 설치 없이 실행 가능한 앱 생성 (패키징 확인용)
+npm run dist       # dist/ 에 Windows 설치 파일 생성 (WinCal-Widget-Setup-<버전>.exe, 사용자 단위 설치)
+npm run icon       # build/icon.ico 다시 생성 (아이콘 모양을 바꿀 때만)
 ```
+
+설치 파일은 코드 서명이 없어 설치 시 SmartScreen 경고가 나옵니다. 설치본과 개발 실행은 같은 데이터 폴더(`%APPDATA%\wincal-widget`)를 쓰므로 동시에 실행되지 않습니다.
 
 실행하면 위젯이 화면 우상단에 나타나고 트레이에 달력 아이콘이 생깁니다. 종료는 트레이 아이콘 우클릭 → 종료.
 
@@ -59,6 +67,7 @@ src/
     e2e.ts           개발용 E2E 실행기
     desktopPin.ts    Win32 로 창을 배경화면 위(다른 창 아래)에 고정
     store.ts         JSON 파일 저장소
+    sync/            외부 캘린더 제공자 (provider.ts 인터페이스, ICS 파서·시간대·반복 전개) + 테스트
   preload/
     index.ts         renderer 에 window.api 노출
   renderer/        React UI
@@ -69,14 +78,18 @@ src/
     types.ts         데이터 모델, IPC Api 인터페이스, 기본 설정
     issues.ts        이슈 → 달력 일정 변환 + 테스트
     briefing.ts      오늘 할 일 브리핑 계산 + 테스트
+    wbs.ts           WBS 트리, 계층 규칙, 진척도 롤업 + 테스트
 e2e/               E2E 실행기(index.mjs)와 시나리오
+scripts/           test.mjs(테스트 실행 래퍼), make-icon.mjs(아이콘 생성)
+build/             설치 파일 리소스 (icon.ico, installer.nsh)
+electron-builder.yml  패키징 설정
 reports/           검증 결과 보고(보고서, 결과, 화면 캡처)
 docs/              기능별 요구사항·설계 사양 (색인: docs/README.md)
 .claude/skills/    문서 작성 규칙(spec-doc)과 템플릿
 CLAUDE.md          Claude 개발 지침
 ```
 
-기술 스택: Electron, React, TypeScript, electron-vite, Vitest, koffi(Win32 호출).
+기술 스택: Electron, React, TypeScript, electron-vite, Vitest, koffi(Win32 호출), electron-builder(패키징).
 구조와 설계 결정의 배경은 [docs/architecture.md](docs/architecture.md) 를 참고하세요.
 
 ## 문서 작성 규칙

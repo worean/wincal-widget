@@ -22,7 +22,7 @@
 
 - **날짜 문자열**: 종일은 `YYYY-MM-DD`, 시간 지정은 `YYYY-MM-DDTHH:mm`(로컬 시간). 외부 데이터는 정규화 단계에서 로컬 시간으로 변환한다.
 - **종료는 exclusive**: 종일 일정의 `end` 는 마지막 날의 다음 날짜(iCalendar/Google 과 동일). 화면 입력에서만 "마지막 날"로 바꿔 보여 준다.
-- **날짜 계산**은 `src/renderer/src/lib/date.ts` 의 함수만 쓴다. 일 단위 비교는 `dayIndex`(UTC 기준 정수)로 해서 서머타임 영향을 피한다.
+- **날짜 계산**은 renderer 에서는 `src/renderer/src/lib/date.ts`, main 의 외부 캘린더 시간 변환은 `src/main/sync/timezone.ts` 의 함수만 쓴다(main 은 renderer 코드를 import 할 수 없다). 일 단위 비교는 `dayIndex`(UTC 기준 정수)로 해서 서머타임 영향을 피한다.
 - **IPC 추가 절차**: `shared/types.ts` 의 `Api` → `preload/index.ts` → `main/index.ts` 의 `registerIpc` 순서로 세 곳을 함께 고친다. 채널 이름은 `영역:동작`.
 - renderer 에서 Node/Electron 모듈을 직접 import 하지 않는다(sandbox, contextIsolation 유지).
 - UI 문구는 한국어.
