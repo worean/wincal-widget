@@ -20,6 +20,7 @@ import { CalendarPanel } from './components/CalendarPanel'
 import { EventDialog } from './components/EventDialog'
 import { FILTER_ISSUE_TYPES, FilterPanel } from './components/FilterPanel'
 import { MonthView } from './components/MonthView'
+import type { EventRange } from './lib/eventDrag'
 import { SettingsPanel } from './components/SettingsPanel'
 import { WeekView } from './components/WeekView'
 import { addDays, addMonths, localInput, startOfWeek, ymd } from './lib/date'
@@ -43,6 +44,8 @@ export function App() {
   const [showCalendars, setShowCalendars] = useState(false)
   const [showFilter, setShowFilter] = useState(false)
   const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
+  /** 끌어서 옮긴 일정의 새 기간. 저장이 끝날 때까지 달력에 먼저 반영한다(Google 저장은 시간이 걸린다). */
+  const [moved, setMoved] = useState<Record<string, EventRange>>({})
 
   useEffect(() => {
     void window.api.load().then(setData)
@@ -78,10 +81,12 @@ export function App() {
     const visible = new Set(data.calendars.filter((c) => c.visible).map((c) => c.id))
     // 이슈는 표시용 일정으로 바꿔 일반 일정과 함께 그린다.
     return [
-      ...[...data.events, ...data.external.events].filter((e) => visible.has(e.calendarId)),
+      ...[...data.events, ...data.external.events]
+        .filter((e) => visible.has(e.calendarId))
+        .map((e) => (moved[e.id] ? { ...e, ...moved[e.id] } : e)),
       ...issuesToEvents(data.projects, data.issues, data.settings.hiddenIssueTypes)
     ]
-  }, [data])
+  }, [data, moved])
 
   const today = ymd(now)
   const briefing = useMemo(
@@ -156,14 +161,57 @@ export function App() {
   const saveIssue = async (issue: Issue): Promise<void> => applyIssueData(await window.api.saveIssue(issue))
   const removeIssue = async (id: string): Promise<void> => applyIssueData(await window.api.deleteIssue(id))
 
+  /** 로컬 캘린더와, 쓸 수 있는 Google 캘린더의 일정만 고칠 수 있다(이슈 카드와 외부 구독 일정은 아니다). */
+  const canEdit = (event: CalendarEvent): boolean => {
+    if (event.issue) return false
+    const calendar = data.calendars.find((c) => c.id === event.calendarId)
+    return calendar?.kind === 'local' || Boolean(calendar?.kind === 'google' && !calendar.readOnly && event.google)
+  }
+
+  /** 달력에서 끌어 옮기거나 길이를 바꾼 일정을 저장한다. 실패하면 원래 자리로 돌아가고 오류 알림이 뜬다. */
+  const moveEvent = (event: CalendarEvent, range: EventRange): void => {
+    setMoved((m) => ({ ...m, [event.id]: range }))
+    const info = event.google
+    const saving = info
+      ? window.api
+          .saveGoogleEvent({
+            calendarId: event.calendarId,
+            eventId: info.eventId,
+            recurringEventId: info.recurringEventId,
+            // 반복 일정은 끈 회차만 바꾼다.
+            scope: info.recurringEventId ? 'this' : undefined,
+            ...range,
+            title: event.title,
+            allDay: event.allDay,
+            location: event.location ?? '',
+            description: event.description ?? '',
+            colorId: info.colorId,
+            reminders: info.reminders,
+            transparency: info.transparency,
+            visibility: info.visibility
+          })
+          .then((result) => {
+            if (!result.ok) throw new Error(`일정을 옮기지 못했습니다: ${result.error}`)
+            setData((d) => (d ? { ...d, external: result.external } : d))
+          })
+      : window.api.saveEvent({ ...event, ...range }).then((next) => setData((d) => (d ? { ...d, events: next } : d)))
+    // 오류는 잡지 않는다: ErrorBoundary 가 창 아래에 알림으로 보여 준다.
+    void saving.finally(() =>
+      setMoved((m) => {
+        const rest = { ...m }
+        delete rest[event.id]
+        return rest
+      })
+    )
+  }
+
   /** 달력 카드를 눌렀을 때: 이슈 카드면 이슈 상세, 아니면 일정 편집 */
   const openEvent = (event: CalendarEvent): void => {
     const issue = event.issue && data.issues.find((i) => i.id === event.issue?.id)
     if (issue) return setIssueEditing({ issue, isNew: false })
     if (event.issue) return
     const calendar = data.calendars.find((c) => c.id === event.calendarId)
-    // 로컬 캘린더와, 쓸 수 있는 Google 캘린더의 일정만 고칠 수 있다.
-    const editable = calendar?.kind === 'local' || (calendar?.kind === 'google' && !calendar.readOnly && event.google)
+    const editable = canEdit(event)
     setEditing({ event, isNew: false, readOnlyFrom: editable ? undefined : (calendar?.name ?? '외부 캘린더') })
   }
 
@@ -241,6 +289,8 @@ export function App() {
     colorOf,
     onCreate: create,
     onEdit: openEvent,
+    canMove: canEdit,
+    onMove: moveEvent,
     onShowDay: (day: Date) => {
       setAnchor(day)
       updateSettings({ view: 'week' })

@@ -2,13 +2,17 @@ import { useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEve
 import type { CalendarEvent } from '../../../shared/types'
 import { addDays, eventEnd, eventStart, formatHour, formatTime, sameDay, startOfWeek, textOn, WEEKDAYS } from '../lib/date'
 import { cellAt, cellRange, minuteRange, trackPointer } from '../lib/dragSelect'
+import { DRAG_STEP_MIN, type DragMode } from '../lib/eventDrag'
+import { useEventDrag } from '../lib/useEventDrag'
 import { isAllDayLike, layoutColumns, layoutWeek } from '../lib/layout'
 import { EventBar } from './EventBar'
 import type { ViewProps } from './MonthView'
 
 const MIN_EVENT_MS = 30 * 60_000
 
-export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onEdit }: ViewProps) {
+export function WeekView({ anchor, now, events: allEvents, settings, colorOf, onCreate, onEdit, canMove, onMove }: ViewProps) {
+  const eventDrag = useEventDrag(allEvents, onMove)
+  const events = eventDrag.shown
   const weekStart = startOfWeek(anchor, settings.weekStart)
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
@@ -77,6 +81,36 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
     })
   }
 
+  // 종일 영역의 일정 카드: 가로로 끌어 날짜를 옮기거나 기간을 바꾼다.
+  const startBarDrag = (event: CalendarEvent, mode: DragMode, e: ReactPointerEvent): void => {
+    const col = (x: number): number => {
+      const rect = alldayRef.current?.getBoundingClientRect()
+      return rect ? cellAt((x - rect.left) / rect.width, 7) : 0
+    }
+    const from = col(e.clientX)
+    eventDrag.begin(event, mode, (ev) => ({ days: col(ev.clientX) - from }))
+  }
+
+  // 시간표의 일정: 끌어서 시각·요일을 옮기고, 위아래 가장자리를 끌어 길이를 바꾼다(15분 단위).
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const startBlockDrag = (event: CalendarEvent, mode: DragMode, e: ReactPointerEvent): void => {
+    if (e.button !== 0) return
+    const point = (x: number, y: number): { day: number; minute: number } => {
+      const rects = [...(bodyRef.current?.querySelectorAll('.day-col') ?? [])].map((c) => c.getBoundingClientRect())
+      if (!rects.length) return { day: 0, minute: 0 }
+      const found = rects.findIndex((r) => x < r.right)
+      return { day: found < 0 ? rects.length - 1 : found, minute: ((y - rects[0].top) / rects[0].height) * hours * 60 }
+    }
+    const from = point(e.clientX, e.clientY)
+    eventDrag.begin(event, mode, (ev) => {
+      const to = point(ev.clientX, ev.clientY)
+      return {
+        days: mode === 'move' ? to.day - from.day : 0,
+        minutes: Math.round((to.minute - from.minute) / DRAG_STEP_MIN) * DRAG_STEP_MIN
+      }
+    })
+  }
+
   const createAt = (day: Date, e: MouseEvent<HTMLDivElement>): void => {
     if (skipClick.current) return
     const rect = e.currentTarget.getBoundingClientRect()
@@ -118,13 +152,15 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
                 color={colorOf(s.event)}
                 hour12={settings.hour12}
                 onEdit={onEdit}
+                onDrag={canMove(s.event) ? (mode, e) => startBarDrag(s.event, mode, e) : undefined}
+                dragging={eventDrag.draggingId === s.event.id}
               />
             ))}
           </div>
         </div>
       </div>
 
-      <div className="week-row week-body">
+      <div className="week-row week-body" ref={bodyRef}>
         <div className="gutter hours">
           {Array.from({ length: hours }, (_, i) => (
             <div key={i} className="hour-label">
@@ -156,11 +192,17 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
               ))}
               {layoutColumns(items).map(({ item, col, cols }) => {
                 const color = colorOf(item.event)
+                const movable = canMove(item.event)
+                const grip = (mode: DragMode) => (e: ReactPointerEvent): void => {
+                  e.stopPropagation()
+                  startBlockDrag(item.event, mode, e)
+                }
                 return (
                   <button
                     type="button"
                     key={item.event.id}
-                    className="tev"
+                    className={`tev ${movable ? 'movable' : ''} ${eventDrag.draggingId === item.event.id ? 'dragging' : ''}`}
+                    onPointerDown={movable ? (e) => startBlockDrag(item.event, 'move', e) : undefined}
                     style={{
                       top: `${((item.start - rangeStart) / span) * 100}%`,
                       height: `${((item.end - item.start) / span) * 100}%`,
@@ -175,6 +217,12 @@ export function WeekView({ anchor, now, events, settings, colorOf, onCreate, onE
                       onEdit(item.event)
                     }}
                   >
+                    {movable && eventStart(item.event).getTime() >= rangeStart && (
+                      <span className="tev-grip tev-grip-t" onPointerDown={grip('start')} />
+                    )}
+                    {movable && eventEnd(item.event).getTime() <= rangeEnd && (
+                      <span className="tev-grip tev-grip-b" onPointerDown={grip('end')} />
+                    )}
                     <span className="tev-inner">
                       <span className="tev-title">{item.event.title || '(제목 없음)'}</span>
                     <span className="tev-time">

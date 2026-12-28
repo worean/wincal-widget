@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { CalendarEvent, Settings } from '../../../shared/types'
 import { addDays, dayIndex, sameDay, startOfWeek, WEEKDAYS } from '../lib/date'
 import { cellAt, cellRange, trackPointer } from '../lib/dragSelect'
+import type { DragMode, EventRange } from '../lib/eventDrag'
 import { layoutWeek } from '../lib/layout'
+import { useEventDrag } from '../lib/useEventDrag'
 import { EventBar } from './EventBar'
 
 const HEAD_H = 28 // 날짜 숫자 영역
@@ -17,10 +19,14 @@ export interface ViewProps {
   /** end 는 exclusive. 생략하면 종일은 하루, 시간 일정은 1시간. */
   onCreate(start: Date, allDay: boolean, end?: Date): void
   onEdit(event: CalendarEvent): void
+  /** 끌어서 옮기거나 길이를 바꿀 수 있는 일정인지 */
+  canMove(event: CalendarEvent): boolean
+  /** 끌어서 바꾼 기간을 저장한다. */
+  onMove(event: CalendarEvent, range: EventRange): void
   onShowDay(day: Date): void
 }
 
-export function MonthView({ anchor, now, events, settings, colorOf, onCreate, onEdit, onShowDay }: ViewProps) {
+export function MonthView({ anchor, now, events, settings, colorOf, onCreate, onEdit, canMove, onMove, onShowDay }: ViewProps) {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
   const gridStart = startOfWeek(first, settings.weekStart)
   const daysInMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate()
@@ -67,6 +73,13 @@ export function MonthView({ anchor, now, events, settings, colorOf, onCreate, on
   }
   const selected = sel && cellRange(sel.anchor, sel.current)
 
+  // 일정 카드를 끌어 날짜를 옮기거나 양 끝을 끌어 기간을 바꾼다(날짜 칸 단위).
+  const eventDrag = useEventDrag(events, onMove)
+  const startEventDrag = (event: CalendarEvent, mode: DragMode, e: ReactPointerEvent): void => {
+    const from = cellFromPoint(e.clientX, e.clientY)
+    eventDrag.begin(event, mode, (ev) => ({ days: cellFromPoint(ev.clientX, ev.clientY) - from }))
+  }
+
   const maxLanes = Math.max(1, Math.floor((bodyHeight / weeks - HEAD_H) / LANE_H))
 
   return (
@@ -84,7 +97,7 @@ export function MonthView({ anchor, now, events, settings, colorOf, onCreate, on
       <div className="month-weeks" ref={bodyRef}>
         {Array.from({ length: weeks }, (_, w) => {
           const weekStart = addDays(gridStart, w * 7)
-          const { segments, laneCount } = layoutWeek(events, weekStart)
+          const { segments, laneCount } = layoutWeek(eventDrag.shown, weekStart)
           // 다 못 그리면 마지막 줄을 "+N개" 표시용으로 비워 둔다.
           const limit = laneCount > maxLanes ? maxLanes - 1 : maxLanes
           const hidden = Array<number>(7).fill(0)
@@ -132,6 +145,8 @@ export function MonthView({ anchor, now, events, settings, colorOf, onCreate, on
                       color={colorOf(s.event)}
                       hour12={settings.hour12}
                       onEdit={onEdit}
+                      onDrag={canMove(s.event) ? (mode, e) => startEventDrag(s.event, mode, e) : undefined}
+                      dragging={eventDrag.draggingId === s.event.id}
                     />
                   ))}
                 {hidden.map(
