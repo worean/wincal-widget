@@ -20,7 +20,7 @@ Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니
 | 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
 | 3 | 유형 구조 설정(유형별로 둘 수 있는 하위 유형), 이슈 연결(차단·중복·관련 — 차단된 이슈는 진행 불가, 중복은 진척도 제외·원본과 함께 완료) | 구현됨 |
 | 3 | 일감 관리 확장(워크플로 편집, 레이블, 댓글, 스프린트, 타임라인) | 계획 |
-| - | Windows 설치 파일 패키징 | 구현됨 · 설치 동작은 수동 검증 필요 |
+| - | Windows 설치 파일 패키징 | 구현됨 · 설치·실행·제거 확인(`npm run check-install`), 설치본의 화면 기능은 수동 확인 필요 |
 
 기능별 요구사항과 설계는 [docs/README.md](docs/README.md) 에서 찾을 수 있습니다.
 
@@ -56,7 +56,30 @@ npm run dist       # dist/ 에 Windows 설치 파일 생성 (WinCal-Widget-Setup
 npm run icon       # build/icon.ico 다시 생성 (아이콘 모양을 바꿀 때만)
 ```
 
-설치 파일은 코드 서명이 없어 설치 시 SmartScreen 경고가 나옵니다. 설치본과 개발 실행은 같은 데이터 폴더(`%APPDATA%\wincal-widget`)를 쓰므로 동시에 실행되지 않습니다.
+## 설치 파일 만들기
+
+```bash
+npm install            # 처음 한 번
+npm run typecheck && npm test
+npm run dist           # dist/WinCal-Widget-Setup-<버전>.exe 생성 (약 110MB, 2~3분)
+npm run check-install  # 만든 설치 파일을 실제로 설치해 확인 (아래 참고)
+```
+
+1. **버전**: `package.json` 의 `version` 을 올립니다. 설치 파일 이름과 "설정 > 앱"에 표시되는 버전이 됩니다. 같은 PC 에 더 높은 버전을 설치하면 이전 설치를 덮어씁니다(데이터 유지).
+2. **Google 연동을 넣으려면** 빌드 전에 `.env` 를 채웁니다(위 "Google 캘린더 연동 설정"). 값은 빌드할 때 앱에 들어가므로 그 설치 파일을 남에게 주면 보안 비밀도 함께 전달됩니다. `.env` 없이 빌드하면 Google 연결만 빠진 설치 파일이 됩니다.
+3. **빌드**: `npm run dist`. 설정은 `electron-builder.yml`, 아이콘은 `build/icon.ico`, 제거 시 동작은 `build/installer.nsh` 입니다. 결과물(`dist/`)은 저장소에 올리지 않습니다.
+4. **확인**: `npm run check-install` 은 설치 파일을 조용히 설치(`/S`)한 뒤 설치 폴더·실행 파일·시작 메뉴 바로 가기·제거 정보를 확인하고, 설치된 앱을 임시 데이터 폴더로 띄워 `[desktopPin] user32 로드 완료` 가 나오는지 봅니다. 실제 데이터는 건드리지 않습니다. 제거까지 확인하려면 `npm run check-install -- -Uninstall`.
+
+| 항목 | 내용 |
+|---|---|
+| 설치 방식 | 사용자 단위 원클릭 설치(관리자 권한 불필요). 실행하면 묻지 않고 설치한 뒤 앱을 띄웁니다 |
+| 설치 위치 | `%LOCALAPPDATA%\Programs\wincal-widget` |
+| 바로 가기 | 시작 메뉴 "WinCal Widget" (바탕화면 바로 가기 없음) |
+| 데이터 | `%APPDATA%\wincal-widget` — 개발 실행과 같은 폴더라 둘을 동시에 띄울 수 없습니다(`WINCAL_USER_DATA` 로 분리 가능) |
+| 제거 | "설정 > 앱 > 설치된 앱"의 WinCal Widget. 자동 시작 등록은 지우고 데이터는 남깁니다 |
+| 조용한 설치·제거 | `WinCal-Widget-Setup-<버전>.exe /S`, `"...\wincal-widget\Uninstall WinCalWidget.exe" /S` |
+
+설치 파일은 코드 서명이 없어 다른 PC 에서 실행하면 SmartScreen 경고가 나옵니다("추가 정보 > 실행").
 
 실행하면 위젯이 화면 우상단에 나타나고 트레이에 달력 아이콘이 생깁니다. 종료는 트레이 아이콘 우클릭 → 종료.
 

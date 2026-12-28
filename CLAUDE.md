@@ -9,6 +9,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - `npm test` — vitest (`scripts/test.mjs` 래퍼)
 - `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
 - `npm run pack` — `dist/win-unpacked` 에 패키징(설치 없음). `npm run dist` — NSIS 설치 파일 생성. 설정은 `electron-builder.yml`
+- `npm run check-install [-- -Uninstall]` — `dist/` 의 설치 파일을 이 PC 에 조용히 설치해 확인(`scripts/check-install.ps1`, 임시 데이터로 실행). `-Uninstall` 이면 제거까지 확인. 방법은 `README.md` "설치 파일 만들기"
 - `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`, `ical`, `issue-window`, `theme`, `google-event`, `filter`, `drag`, `event-drag`, `issue-links`
 
 코드를 바꾸면 `typecheck` 와 `test` 를 통과시킨 뒤 끝낸다.
@@ -36,6 +37,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - 비밀 값(Google OAuth 클라이언트 등)은 `.env`(`MAIN_VITE_*`, gitignore 됨)에만 둔다. 코드·문서·보고서·커밋에 값을 적지 않는다. 항목을 추가하면 `.env.example` 과 `src/main/env.d.ts` 를 함께 고친다.
 - 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
 - main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
+- 설치 파일(NSIS 설정, `build/installer.nsh`)을 건드리면 `npm run dist` 후 `npm run check-install -- -Uninstall` 로 설치·제거까지 확인한다.
 - 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.
 - 병렬 에이전트 작업은 worktree 로 나누고, `shared/types.ts`·`main/store.ts`·`renderer/src/App.tsx`·`package.json`·공용 문서(README, CLAUDE.md, docs/README.md)는 한 번에 한 작업만 고치게 한다.
 

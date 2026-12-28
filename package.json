@@ -14,7 +14,8 @@
     "icon": "node scripts/make-icon.mjs",
     "pack": "electron-vite build && electron-builder --win --x64 --dir",
     "dist": "electron-vite build && electron-builder --win --x64",
-    "menu-icons": "electron scripts/make-menu-icons.cjs"
+    "menu-icons": "electron scripts/make-menu-icons.cjs",
+    "check-install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-install.ps1"
   },
   "dependencies": {
     "koffi": "^3.5.1"

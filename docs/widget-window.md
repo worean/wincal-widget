@@ -14,7 +14,7 @@
 | R-WIN-06 | 배경 불투명도를 조절할 수 있고 배경화면이 비쳐 보인다 | 진행 | D-WIN-04 | src/renderer/src/styles.css | 수동(미검증) |
 | R-WIN-07 | Windows 로그인 시 자동 시작을 켜고 끌 수 있다 | 진행 | D-WIN-05 | src/main/index.ts | - |
 | R-WIN-08 | 앱은 한 번만 실행된다 | 진행 | D-WIN-02 | src/main/index.ts | - |
-| R-WIN-09 | 설치 파일로 배포할 수 있다 | 진행 | D-WIN-06 | electron-builder.yml, scripts/make-icon.mjs | 수동(패키징된 앱 실행 확인, 설치·제거 미검증) |
+| R-WIN-09 | 설치 파일로 배포할 수 있다 | 완료 | D-WIN-06 | electron-builder.yml, build/installer.nsh | scripts/check-install.ps1 (설치·실행·제거. 자동 시작 삭제와 다른 PC 설치는 수동) |
 | R-WIN-10 | 바탕화면 보기로 전환하거나 돌아올 때 위젯이 깜박이지 않고, 돌아온 뒤 다른 창 위에 남지 않는다 | 진행 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 (바탕화면 우클릭 중 동작은 수동 확인 필요) |
 
 ## 설계 사양
@@ -65,6 +65,8 @@
 - Chromium 언어 파일은 ko, en-US 만 넣는다.
 - exe·설치 파일 아이콘(`build/icon.ico`)은 `scripts/make-icon.mjs` 가 코드로 그린 결과물을 커밋해 둔다(`npm run icon`). 트레이 아이콘은 계속 실행 중에 그린다(D-WIN-02).
 - 제거할 때 자동 시작 등록을 지운다(`build/installer.nsh`, 업데이트로 인한 제거는 제외). 사용자 데이터는 지우지 않는다.
+- 설치 폴더 이름은 `productName` 이 아니라 `package.json` 의 `name` 을 따른다(`%LOCALAPPDATA%\Programs\wincal-widget`). 제거 프로그램은 `Uninstall WinCalWidget.exe` 다. 확인 스크립트는 경로를 가정하지 않고 등록된 제거 명령(HKCU Uninstall)에서 읽는다.
+- 설치 확인은 `scripts/check-install.ps1` 로 한다: 조용한 설치(`/S`, 이때는 설치 후 자동 실행이 없다) → 파일·바로 가기·제거 정보 확인 → 임시 데이터 폴더로 실행해 고정 모듈 로드 확인 → (선택) 조용한 제거와 흔적 확인. 사용자 데이터는 건드리지 않는다.
 - `WINCAL_E2E` 는 패키징된 앱에서 무시하고, `WINCAL_USER_DATA` 는 모든 빌드에서 적용한다(설치본 검증용).
 
 ## 미결 사항
@@ -72,7 +74,7 @@
 - R-WIN-10: 바탕화면 보기 상태에서 바탕화면을 우클릭했을 때 깜박이지 않는지는 스크립트가 클릭을 흉내 내지 않아 수동 확인이 필요하다.
 - 다중 모니터, 전체 화면 앱, 탐색기 재시작 후 창 복구는 확인하지 않았다.
 - 바탕화면에 붙는 다른 위젯 앱(Rainmeter 등)과 함께 쓰면 서로 맨 아래를 차지하려 할 수 있다.
-- R-WIN-09: 설치 파일을 실제로 설치·제거하는 수동 검증이 필요하다(시작 메뉴 바로 가기, 제거 시 자동 시작 항목 삭제).
+- R-WIN-09: 제거 시 자동 시작 항목 삭제(자동 시작을 켠 설치본에서), 설치 창을 직접 눌러 하는 설치와 설치 후 자동 실행, 다른 PC(SmartScreen)에서의 설치는 수동 검증이 필요하다. 설치본의 화면 기능은 E2E 가 패키징된 앱에서 동작하지 않아 자동으로 확인하지 못한다.
 - R-WIN-07: 설치본에서 자동 시작을 켠 뒤 재로그인해 실제로 시작되는지 수동 검증이 필요하다.
 - 코드 서명: 서명하지 않으므로 설치 시 SmartScreen 경고가 나온다. 인증서 도입 여부 미정.
 - 자동 업데이트: 넣지 않았다. 도입하려면 배포 위치와 코드 서명이 먼저 정해져야 한다.
