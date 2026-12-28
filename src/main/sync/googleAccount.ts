@@ -64,20 +64,23 @@ function load(): Saved | null {
   return saved
 }
 
-function refreshTokenOf(s: Saved): string {
+async function refreshTokenOf(s: Saved): Promise<string> {
   try {
-    return safeStorage.decryptString(Buffer.from(s.refreshToken, 'base64'))
+    const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(Buffer.from(s.refreshToken, 'base64'))
+    // 암호화 키가 바뀌었으면 새 키로 다시 저장해 둔다.
+    if (shouldReEncrypt) await save(result, s.account, s.scope ?? '')
+    return result
   } catch (err) {
     throw new ProviderError('auth', '저장된 Google 연결 정보를 읽지 못했습니다. 다시 연결하세요.', { cause: err })
   }
 }
 
-function save(refreshToken: string, account: string | undefined, scope: string): void {
+async function save(refreshToken: string, account: string | undefined, scope: string): Promise<void> {
   // 평문으로는 저장하지 않는다.
-  if (!safeStorage.isEncryptionAvailable()) {
+  if (!(await safeStorage.isAsyncEncryptionAvailable())) {
     throw new ProviderError('config', '이 PC 에서 토큰을 암호화해 저장할 수 없어 연결을 완료하지 못했습니다.')
   }
-  saved = { refreshToken: safeStorage.encryptString(refreshToken).toString('base64'), account, scope }
+  saved = { refreshToken: (await safeStorage.encryptStringAsync(refreshToken)).toString('base64'), account, scope }
   mkdirSync(dirname(tokenFile()), { recursive: true })
   writeFileSync(tokenFile(), JSON.stringify(saved), 'utf8')
 }
@@ -87,7 +90,7 @@ async function accessToken(): Promise<string> {
   if (access && access.expiresAt - Date.now() > 60_000) return access.token
   const s = load()
   if (!s) throw new ProviderError('auth', 'Google 계정이 연결되어 있지 않습니다.')
-  access = await refreshAccessToken(requireCredentials(), refreshTokenOf(s))
+  access = await refreshAccessToken(requireCredentials(), await refreshTokenOf(s))
   return access.token
 }
 
@@ -119,7 +122,7 @@ export const googleAccount = {
       const tokens = await exchangeCode(c, code, session.verifier)
       access = tokens.access
       const calendars = await new GoogleProvider(async () => tokens.access.token).listCalendars()
-      save(tokens.refreshToken, calendars.find((cal) => cal.primary)?.remoteId, tokens.scope)
+      await save(tokens.refreshToken, calendars.find((cal) => cal.primary)?.remoteId, tokens.scope)
       return calendars
     } finally {
       if (pending === controller) pending = null
@@ -133,12 +136,19 @@ export const googleAccount = {
 
   async disconnect(): Promise<void> {
     const s = load()
+    // 파일을 지우기 전에 토큰을 풀어 둔다(Google 쪽 권한 해제에 쓴다).
+    let token: string | undefined
+    try {
+      if (s) token = await refreshTokenOf(s)
+    } catch (err) {
+      console.warn('[google] 저장된 토큰을 읽지 못해 Google 쪽 권한 해제를 건너뜁니다:', err)
+    }
     saved = null
     access = null
     rmSync(tokenFile(), { force: true })
-    if (!s) return
+    if (!token) return
     try {
-      await revokeToken(refreshTokenOf(s))
+      await revokeToken(token)
     } catch (err) {
       console.warn('[google] Google 쪽 권한 해제에 실패했습니다(로컬 연결은 해제됨):', err)
     }
