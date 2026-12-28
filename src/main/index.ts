@@ -15,6 +15,8 @@ if (process.env.WINCAL_USER_DATA) app.setPath('userData', process.env.WINCAL_USE
 
 let win: BrowserWindow | null = null
 let tray: Tray | null = null
+let detachDesktopPin: (() => void) | undefined
+let quitting = false
 
 function initialBounds(): WindowBounds {
   const saved = store.windowBounds()
@@ -67,9 +69,11 @@ function createWindow(): void {
   win.once('ready-to-show', () => {
     if (!win) return
     win.showInactive()
-    attachDesktopPin(win)
+    detachDesktopPin = attachDesktopPin(win)
   })
   win.on('closed', () => {
+    detachDesktopPin?.()
+    detachDesktopPin = undefined
     win = null
   })
 
@@ -173,7 +177,17 @@ if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   app.on('second-instance', () => win?.focus())
-  app.on('window-all-closed', () => app.quit())
+  app.on('before-quit', () => {
+    quitting = true
+  })
+  // 위젯은 바탕화면 창의 소유 창이라, 탐색기(셸)가 다시 시작되면 창이 함께 닫힌다.
+  // 사용자가 종료한 것이 아니면 셸이 돌아올 시간을 두고 창을 다시 만든다.
+  app.on('window-all-closed', () => {
+    if (quitting) return
+    setTimeout(() => {
+      if (!quitting && !win) createWindow()
+    }, 2000)
+  })
 
   void app.whenReady().then(() => {
     registerIpc()
