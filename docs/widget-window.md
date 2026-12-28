@@ -14,7 +14,7 @@
 | R-WIN-06 | 배경 불투명도를 조절할 수 있고 배경화면이 비쳐 보인다 | 진행 | D-WIN-04 | src/renderer/src/styles.css | 수동(미검증) |
 | R-WIN-07 | Windows 로그인 시 자동 시작을 켜고 끌 수 있다 | 진행 | D-WIN-05 | src/main/index.ts | - |
 | R-WIN-08 | 앱은 한 번만 실행된다 | 진행 | D-WIN-02 | src/main/index.ts | - |
-| R-WIN-09 | 설치 파일로 배포할 수 있다 | 계획 | - | - | - |
+| R-WIN-09 | 설치 파일로 배포할 수 있다 | 진행 | D-WIN-06 | electron-builder.yml, scripts/make-icon.mjs | 수동(패키징된 앱 실행 확인, 설치·제거 미검증) |
 
 ## 설계 사양
 
@@ -46,8 +46,27 @@
 ### D-WIN-05 자동 시작 ← R-WIN-07
 
 - `app.setLoginItemSettings` 를 쓴다. 개발 실행에서는 `electron.exe` 가 등록되므로 패키징된 앱에서만 적용한다.
+- 시작할 때마다 설정값으로 다시 등록/해제한다. 등록되는 경로가 실행 중인 exe 이므로 설치 위치가 바뀌어도 다음 실행에서 바로잡힌다.
+- 레지스트리(HKCU Run) 값 이름을 `WinCalWidget` 으로 고정한다. 제거 프로그램이 같은 이름을 지워 제거 후 죽은 시작 항목이 남지 않게 하기 위함이다(D-WIN-06).
+
+### D-WIN-06 설치 파일 패키징 ← R-WIN-09, R-WIN-07
+
+- electron-builder 로 NSIS x64 설치 파일을 만든다(`npm run dist` → `dist/`, 빠른 확인은 `npm run pack` → `dist/win-unpacked`). 설정은 `electron-builder.yml` 한 곳에 둔다.
+- 사용자 단위 원클릭 설치(`perMachine: false`): 관리자 권한 없이 `%LOCALAPPDATA%\Programs` 에 설치된다. 자동 시작도 HKCU 만 쓰므로 권한 상승이 필요 없다.
+- `productName` 은 `package.json` 이 아니라 빌더 설정에만 둔다. 앱 이름(`package.json` 의 `name`)이 그대로라 데이터 폴더가 개발 실행과 같은 `%APPDATA%\wincal-widget` 로 유지된다. 그래서 설치본과 개발 실행은 단일 인스턴스 잠금도 공유한다(동시에 띄우려면 `WINCAL_USER_DATA` 로 분리).
+- 실행 시 필요한 모듈만 `dependencies` 에 둔다(현재 koffi 뿐). React 는 vite 가 renderer 번들에 넣으므로 `devDependencies` 다. main 에서 `require` 하는 모듈을 추가하면 `dependencies` 에 넣어야 설치본에 들어간다.
+- koffi 는 Node-API 사전 빌드 바이너리(`@koromix/koffi-win32-x64`)를 쓰므로 재컴파일하지 않고(`npmRebuild: false`), 바이너리는 asar 밖(`app.asar.unpacked`)에 푼다. koffi 의 문서·C 소스는 뺀다.
+- 로드 실패는 일반 창으로 조용히 넘어가므로(D-WIN-01), 성공했을 때 main 이 `[desktopPin] user32 로드 완료` 를 표준 출력에 남긴다. 패키징 후에는 exe 의 출력에서 이 줄을 확인한다.
+- Chromium 언어 파일은 ko, en-US 만 넣는다.
+- exe·설치 파일 아이콘(`build/icon.ico`)은 `scripts/make-icon.mjs` 가 코드로 그린 결과물을 커밋해 둔다(`npm run icon`). 트레이 아이콘은 계속 실행 중에 그린다(D-WIN-02).
+- 제거할 때 자동 시작 등록을 지운다(`build/installer.nsh`, 업데이트로 인한 제거는 제외). 사용자 데이터는 지우지 않는다.
+- `WINCAL_E2E` 는 패키징된 앱에서 무시하고, `WINCAL_USER_DATA` 는 모든 빌드에서 적용한다(설치본 검증용).
 
 ## 미결 사항
 
 - R-WIN-01/02 는 실제 바탕화면에서 Win+D, 다중 모니터, 전체 화면 앱과 함께 수동 검증이 필요하다.
-- R-WIN-09: 패키징 도구(electron-builder 등)와 자동 업데이트 여부.
+- R-WIN-09: 설치 파일을 실제로 설치·제거하는 수동 검증이 필요하다(시작 메뉴 바로 가기, 제거 시 자동 시작 항목 삭제).
+- R-WIN-07: 설치본에서 자동 시작을 켠 뒤 재로그인해 실제로 시작되는지 수동 검증이 필요하다.
+- 코드 서명: 서명하지 않으므로 설치 시 SmartScreen 경고가 나온다. 인증서 도입 여부 미정.
+- 자동 업데이트: 넣지 않았다. 도입하려면 배포 위치와 코드 서명이 먼저 정해져야 한다.
+- 빌드 도구(electron-builder)의 하위 의존성에 `npm audit` 경고가 있다. 개발 의존성이라 설치본에는 들어가지 않으며, 상위 버전이 나오면 올린다.

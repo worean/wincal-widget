@@ -7,6 +7,8 @@ import { store, type WindowBounds } from './store'
 
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 320
+// 로그인 시 자동 시작의 레지스트리 값 이름. 제거 프로그램(build/installer.nsh)이 같은 이름을 지운다.
+const LOGIN_ITEM_NAME = 'WinCalWidget'
 
 // 개발/검증용: 데이터 폴더를 분리해서 실행할 수 있다.
 if (process.env.WINCAL_USER_DATA) app.setPath('userData', process.env.WINCAL_USER_DATA)
@@ -106,7 +108,9 @@ function trayIcon(): Electron.NativeImage {
 }
 
 function applySettings(settings: Settings): void {
-  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: settings.launchAtLogin })
+  if (app.isPackaged) {
+    app.setLoginItemSettings({ openAtLogin: settings.launchAtLogin, name: LOGIN_ITEM_NAME })
+  }
   buildTrayMenu()
 }
 

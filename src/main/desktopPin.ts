@@ -33,6 +33,8 @@ function loadUser32(): User32 | null {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const koffi = require('koffi') as typeof import('koffi')
     const lib = koffi.load('user32.dll')
+    // 패키징된 앱에서 네이티브 모듈이 실제로 로드됐는지 실행 출력으로 확인할 수 있게 남긴다.
+    console.info(`[desktopPin] user32 로드 완료 (koffi ${koffi.version})`)
     const num = (fn: (...a: never[]) => unknown) =>
       ((...a: never[]) => Number(fn(...a))) as never
     return {
