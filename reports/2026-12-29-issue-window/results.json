@@ -1,0 +1,907 @@
+[
+  {
+    "name": "위젯의 \"일감\" 버튼을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "별도 창이 열리고 전체 현황에 프로젝트가 표시된다",
+    "pass": true,
+    "shot": "01-overview.png",
+    "value": [
+      "WinCal 일감 관리",
+      "전체 현황",
+      [
+        "위젯 개발",
+        "문서 정리"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      "WinCal 일감 관리",
+      "전체 현황",
+      [
+        "위젯 개발",
+        "문서 정리"
+      ]
+    ]
+  },
+  {
+    "name": "프로젝트별 진척도와 남은 기간, 지연이 표시된다",
+    "pass": true,
+    "value": [
+      [
+        "1/4 · 25%",
+        "0/1 · 0%"
+      ],
+      [
+        "D-10",
+        "-"
+      ],
+      [
+        "지연"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "1/4 · 25%",
+        "0/1 · 0%"
+      ],
+      [
+        "D-10",
+        "-"
+      ],
+      [
+        "지연"
+      ]
+    ]
+  },
+  {
+    "name": "상태별 이슈 수와 기한 지난 수(할 일·진행 중·완료·기한 지남)",
+    "pass": true,
+    "value": [
+      "3",
+      "1",
+      "1",
+      "1"
+    ],
+    "checked": true,
+    "expect": [
+      "3",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "모든 프로젝트의 남은 이슈가 기한순으로 나온다(완료·에픽 제외)",
+    "pass": true,
+    "value": [
+      "WCW-4",
+      "WCW-3",
+      "DOC-1",
+      "WCW-5",
+      "WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-4",
+      "WCW-3",
+      "DOC-1",
+      "WCW-5",
+      "WCW-6"
+    ]
+  },
+  {
+    "name": "프로젝트 선택",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "프로젝트 머리: 이름·남은 기간·진척도·지연",
+    "pass": true,
+    "value": [
+      "위젯 개발",
+      [
+        "D-10"
+      ],
+      [
+        "1/4 · 25%"
+      ],
+      [
+        "지연"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      "위젯 개발",
+      [
+        "D-10"
+      ],
+      [
+        "1/4 · 25%"
+      ],
+      [
+        "지연"
+      ]
+    ]
+  },
+  {
+    "name": "보기는 목록·보드·WBS 세 가지이고 목록이 먼저 열린다",
+    "pass": true,
+    "value": [
+      [
+        "목록",
+        "보드",
+        "WBS"
+      ],
+      [
+        "목록"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "목록",
+        "보드",
+        "WBS"
+      ],
+      [
+        "목록"
+      ]
+    ]
+  },
+  {
+    "name": "목록은 계층 없이 키 순서로 모든 이슈를 보여 준다",
+    "pass": true,
+    "shot": "02-list.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "WCW-5",
+      "WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "WCW-5",
+      "WCW-6"
+    ]
+  },
+  {
+    "name": "(기한 열 머리를 눌러 정렬)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "기한순으로 정렬되고 기한 없는 이슈는 뒤로 간다",
+    "pass": true,
+    "value": [
+      "WCW-4",
+      "WCW-3",
+      "WCW-5",
+      "WCW-1",
+      "WCW-2",
+      "WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-4",
+      "WCW-3",
+      "WCW-5",
+      "WCW-1",
+      "WCW-2",
+      "WCW-6"
+    ]
+  },
+  {
+    "name": "(한 번 더 눌러 내림차순)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "내림차순에서도 기한 없는 이슈는 뒤에 있다",
+    "pass": true,
+    "value": [
+      "WCW-5",
+      "WCW-3",
+      "WCW-4"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-5",
+      "WCW-3",
+      "WCW-4"
+    ]
+  },
+  {
+    "name": "(키 순서로 복귀)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "제목 검색",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "검색 결과만 표시된다",
+    "pass": true,
+    "value": [
+      [
+        "WCW-2",
+        "WCW-3"
+      ],
+      [
+        "2 / 6건"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "WCW-2",
+        "WCW-3"
+      ],
+      [
+        "2 / 6건"
+      ]
+    ]
+  },
+  {
+    "name": "(상태 필터: 진행 중)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "검색과 상태 필터가 함께 적용된다",
+    "pass": true,
+    "shot": "03-list-filter.png",
+    "value": [
+      "WCW-3"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-3"
+    ]
+  },
+  {
+    "name": "(필터 해제)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(우선순위 필터: 높음)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "우선순위로 거를 수 있다",
+    "pass": true,
+    "value": [
+      "WCW-4"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-4"
+    ]
+  },
+  {
+    "name": "(필터 해제 후 WBS 보기로 전환)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "WBS 번호와 계층 순서로 이슈가 표시된다",
+    "pass": true,
+    "shot": "04-wbs.png",
+    "value": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-3",
+      "1.3 WCW-4",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-3",
+      "1.3 WCW-4",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ]
+  },
+  {
+    "name": "하위가 있는 이슈는 하위로부터 계산한 진척도를 보여 준다",
+    "pass": true,
+    "value": [
+      "33%",
+      "0%"
+    ],
+    "checked": true,
+    "expect": [
+      "33%",
+      "0%"
+    ]
+  },
+  {
+    "name": "WCW-4 를 위로 옮긴다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "형제 안에서 순서가 바뀌고 번호가 다시 매겨진다",
+    "pass": true,
+    "value": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-4",
+      "1.3 WCW-3",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-4",
+      "1.3 WCW-3",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ]
+  },
+  {
+    "name": "WCW-3 에 하위 이슈 추가",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "유형은 하위 일감, 상위는 WCW-3 으로 채워진다",
+    "pass": true,
+    "value": [
+      "subtask",
+      "WCW-3 주간 보기"
+    ],
+    "checked": true,
+    "expect": [
+      "subtask",
+      "WCW-3 주간 보기"
+    ]
+  },
+  {
+    "name": "(제목·추정 시간 입력)",
+    "pass": true,
+    "shot": "05-add-child.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(저장)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "새 이슈가 WCW-3 아래 1.3.1 로 들어간다",
+    "pass": true,
+    "value": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-4",
+      "1.3 WCW-3",
+      "1.3.1 WCW-7",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ],
+    "checked": true,
+    "expect": [
+      "1 WCW-1",
+      "1.1 WCW-2",
+      "1.2 WCW-4",
+      "1.3 WCW-3",
+      "1.3.1 WCW-7",
+      "2 WCW-5",
+      "2.1 WCW-6"
+    ]
+  },
+  {
+    "name": "추정 시간이 진척도 가중치로 쓰인다(1/6 → 17%)",
+    "pass": true,
+    "value": [
+      "1/4 · 17%"
+    ],
+    "checked": true,
+    "expect": [
+      "1/4 · 17%"
+    ]
+  },
+  {
+    "name": "하위 일감(WCW-6)을 연다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "상위 이슈는 바로 윗 단계 유형만 고를 수 있다",
+    "pass": true,
+    "value": [
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "WCW-5"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "WCW-5"
+    ]
+  },
+  {
+    "name": "(유형을 일감으로 바꿔 본다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "유형을 바꾸면 후보가 에픽으로 바뀌고 맞지 않는 상위는 풀린다",
+    "pass": true,
+    "value": [
+      [
+        "WCW-1"
+      ],
+      ""
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "WCW-1"
+      ],
+      ""
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "표에서 WCW-7 상태를 완료로 바꾼다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "진척도가 바로 갱신된다(4/6 → 67%)",
+    "pass": true,
+    "value": [
+      [
+        "2/4 · 67%"
+      ],
+      [
+        "80%",
+        "100%",
+        "0%"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "2/4 · 67%"
+      ],
+      [
+        "80%",
+        "100%",
+        "0%"
+      ]
+    ]
+  },
+  {
+    "name": "위젯 브리핑에도 바로 반영된다(창 사이 갱신)",
+    "pass": true,
+    "value": "2/4 · 67%",
+    "checked": true,
+    "expect": "2/4 · 67%"
+  },
+  {
+    "name": "보드로 전환",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "상태별 열에 카드가 나뉜다(에픽 제외)",
+    "pass": true,
+    "shot": "06-board.png",
+    "value": [
+      "할 일 3",
+      "진행 중 1",
+      "완료 2"
+    ],
+    "checked": true,
+    "expect": [
+      "할 일 3",
+      "진행 중 1",
+      "완료 2"
+    ]
+  },
+  {
+    "name": "WCW-4 를 진행 중으로 옮긴다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "카드가 옆 열로 이동한다",
+    "pass": true,
+    "value": [
+      "할 일 2",
+      "진행 중 2",
+      "완료 2"
+    ],
+    "checked": true,
+    "expect": [
+      "할 일 2",
+      "진행 중 2",
+      "완료 2"
+    ]
+  },
+  {
+    "name": "위젯 브리핑에서 지연 이슈(WCW-4)를 완료 처리한다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "위젯에서 바꾼 내용이 일감 관리 창에 바로 반영된다",
+    "pass": true,
+    "shot": "07-board-after-widget.png",
+    "value": [
+      "할 일 2",
+      "진행 중 1",
+      "완료 3"
+    ],
+    "checked": true,
+    "expect": [
+      "할 일 2",
+      "진행 중 1",
+      "완료 3"
+    ]
+  },
+  {
+    "name": "위젯 달력에도 완료로 표시된다",
+    "pass": true,
+    "shot": "08-widget.png",
+    "value": true,
+    "checked": true,
+    "expect": true
+  },
+  {
+    "name": "프로젝트 설정 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "키는 바꿀 수 없다",
+    "pass": true,
+    "value": [
+      "WCW",
+      true
+    ],
+    "checked": true,
+    "expect": [
+      "WCW",
+      true
+    ]
+  },
+  {
+    "name": "(이름·종료 목표일 변경)",
+    "pass": true,
+    "shot": "09-project-settings.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(저장)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이름과 남은 기간이 바뀐다",
+    "pass": true,
+    "value": [
+      "위젯 개발 2차",
+      [
+        "D-20"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      "위젯 개발 2차",
+      [
+        "D-20"
+      ]
+    ]
+  },
+  {
+    "name": "위젯 브리핑의 프로젝트 이름도 바뀐다",
+    "pass": true,
+    "value": "위젯 개발 2차",
+    "checked": true,
+    "expect": "위젯 개발 2차"
+  },
+  {
+    "name": "프로젝트 추가 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(이미 있는 키 입력)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "쓰고 있는 키로는 만들 수 없다",
+    "pass": true,
+    "value": [
+      true,
+      [
+        "이미 사용 중인 키입니다."
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      true,
+      [
+        "이미 사용 중인 키입니다."
+      ]
+    ]
+  },
+  {
+    "name": "(다른 키로 추가)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "새 프로젝트가 목록에 생기고 선택된다",
+    "pass": true,
+    "value": [
+      [
+        "위젯 개발 2차",
+        "문서 정리",
+        "운영"
+      ],
+      "운영"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "위젯 개발 2차",
+        "문서 정리",
+        "운영"
+      ],
+      "운영"
+    ]
+  },
+  {
+    "name": "(WBS 보기로 전환)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(이슈 추가)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(제목 입력 후 저장)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "새 프로젝트의 첫 이슈 키는 OPS-1",
+    "pass": true,
+    "value": [
+      "1 OPS-1"
+    ],
+    "checked": true,
+    "expect": [
+      "1 OPS-1"
+    ]
+  },
+  {
+    "name": "\"문서 정리\" 프로젝트 선택",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(프로젝트 설정)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(프로젝트 삭제)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "함께 지워지는 이슈 수를 알리고 한 번 더 확인한다",
+    "pass": true,
+    "shot": "10-delete-confirm.png",
+    "value": [
+      "프로젝트와 이슈 1개가 모두 삭제되며 되돌릴 수 없습니다."
+    ],
+    "checked": true,
+    "expect": [
+      "프로젝트와 이슈 1개가 모두 삭제되며 되돌릴 수 없습니다."
+    ]
+  },
+  {
+    "name": "(삭제 확인)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "프로젝트가 사라지고 전체 현황으로 돌아간다",
+    "pass": true,
+    "shot": "11-overview-final.png",
+    "value": [
+      [
+        "위젯 개발 2차",
+        "운영"
+      ],
+      "전체 현황",
+      false
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "위젯 개발 2차",
+        "운영"
+      ],
+      "전체 현황",
+      false
+    ]
+  },
+  {
+    "name": "재시작 후 \"일감\" 버튼을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 프로젝트가 유지된다",
+    "pass": true,
+    "value": [
+      "위젯 개발 2차",
+      "운영"
+    ],
+    "checked": true,
+    "expect": [
+      "위젯 개발 2차",
+      "운영"
+    ]
+  },
+  {
+    "name": "(프로젝트 선택 후 WBS 보기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(WBS)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 순서·상위·상태가 유지된다",
+    "pass": true,
+    "shot": "12-after-restart.png",
+    "value": [
+      [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "1.3.1 WCW-7",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ],
+      [
+        "3/4 · 83%"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "1.3.1 WCW-7",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ],
+      [
+        "3/4 · 83%"
+      ]
+    ]
+  },
+  {
+    "name": "저장 파일: 프로젝트 삭제 시 이슈도 지워지고, 새 이슈의 상위·추정 시간이 저장된다",
+    "value": [
+      [
+        "WCW",
+        "OPS"
+      ],
+      [
+        "OPS-1",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5",
+        "WCW-6",
+        "WCW-7"
+      ],
+      "i3",
+      3,
+      "subtask"
+    ],
+    "expect": [
+      [
+        "WCW",
+        "OPS"
+      ],
+      [
+        "OPS-1",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5",
+        "WCW-6",
+        "WCW-7"
+      ],
+      "i3",
+      3,
+      "subtask"
+    ],
+    "checked": true,
+    "pass": true
+  }
+]

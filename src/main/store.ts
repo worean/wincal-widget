@@ -6,11 +6,15 @@ import {
   DEFAULT_SETTINGS,
   type AppData,
   type CalendarEvent,
+  type CalendarPatch,
+  type CalendarSource,
+  LOCAL_CALENDAR_ID,
   type Issue,
   type IssueData,
   type Project,
   type Settings
 } from '../shared/types'
+import { validateParent } from '../shared/wbs'
 
 export interface WindowBounds {
   x: number
@@ -19,13 +23,38 @@ export interface WindowBounds {
   height: number
 }
 
-interface StoreFile extends AppData {
+interface StoreFile extends Omit<AppData, 'external'> {
   window?: WindowBounds
+  /** 일감 관리 창의 위치·크기 */
+  issueWindow?: WindowBounds
 }
 
 const filePath = (): string => join(app.getPath('userData'), 'wincal-data.json')
 
 let state: StoreFile | null = null
+
+/** 이슈 하나를 상태에 반영한다(저장은 호출한 쪽에서). 키·프로젝트·생성 시각은 main 이 관리한다. */
+function putIssue(s: StoreFile, issue: Issue, now: string): void {
+  const i = s.issues.findIndex((x) => x.id === issue.id)
+  const prev = i >= 0 ? s.issues[i] : undefined
+  const next: Issue = { ...issue, updatedAt: now }
+  if (prev) {
+    next.key = prev.key
+    next.projectId = prev.projectId
+    next.createdAt = prev.createdAt
+  } else {
+    const project = s.projects.find((p) => p.id === issue.projectId)
+    if (!project) throw new Error('프로젝트를 찾을 수 없습니다: ' + issue.projectId)
+    next.key = project.key + '-' + project.nextNumber++
+    next.createdAt = now
+  }
+  if (next.status === 'done') next.completedAt = prev?.completedAt ?? now
+  else delete next.completedAt
+  if (prev) s.issues[i] = next
+  else s.issues.push(next)
+  // 계층 규칙(D-ISS-01)을 어기는 상위 연결은 저장하지 않는다. 화면은 허용되는 상위만 고르게 하므로 방어용이다.
+  if (next.parentId !== undefined && validateParent(s.issues, next.id, next.parentId)) delete next.parentId
+}
 
 function read(): StoreFile {
   const base: StoreFile = {
@@ -45,7 +74,8 @@ function read(): StoreFile {
       events: Array.isArray(raw.events) ? raw.events : [],
       projects: Array.isArray(raw.projects) ? raw.projects : [],
       issues: Array.isArray(raw.issues) ? raw.issues : [],
-      window: raw.window
+      window: raw.window,
+      issueWindow: raw.issueWindow
     }
   } catch (err) {
     // 손상된 파일은 덮어쓰지 않도록 따로 보관한다.
@@ -73,9 +103,31 @@ function persist(): void {
 }
 
 export const store = {
-  data(): AppData {
+  /** 외부 일정(external)은 sync/manager 가 채운다. */
+  data(): Omit<AppData, 'external'> {
     const { settings, calendars, events, projects, issues } = get()
     return { settings, calendars, events, projects, issues }
+  },
+  addCalendar(calendar: CalendarSource): CalendarSource[] {
+    const s = get()
+    s.calendars.push(calendar)
+    persist()
+    return s.calendars
+  },
+  updateCalendar(patch: CalendarPatch): CalendarSource[] {
+    const s = get()
+    s.calendars = s.calendars.map((c) => (c.id === patch.id ? { ...c, ...patch } : c))
+    persist()
+    return s.calendars
+  },
+  /** 기본 로컬 캘린더는 지울 수 없다. */
+  removeCalendar(id: string): CalendarSource[] {
+    const s = get()
+    if (id !== LOCAL_CALENDAR_ID) {
+      s.calendars = s.calendars.filter((c) => c.id !== id)
+      persist()
+    }
+    return s.calendars
   },
   settings(): Settings {
     return get().settings
@@ -118,25 +170,23 @@ export const store = {
     return this.issueData()
   },
   saveIssue(issue: Issue): IssueData {
+    putIssue(get(), issue, new Date().toISOString())
+    persist()
+    return this.issueData()
+  },
+  /** 이미 있는 이슈 여러 개를 한 번에 고친다(순서·상위 변경). 없는 id 는 건너뛴다. */
+  saveIssues(issues: Issue[]): IssueData {
     const s = get()
     const now = new Date().toISOString()
-    const i = s.issues.findIndex((x) => x.id === issue.id)
-    const prev = i >= 0 ? s.issues[i] : undefined
-    const next: Issue = { ...issue, updatedAt: now }
-    if (prev) {
-      next.key = prev.key
-      next.projectId = prev.projectId
-      next.createdAt = prev.createdAt
-    } else {
-      const project = s.projects.find((p) => p.id === issue.projectId)
-      if (!project) throw new Error('프로젝트를 찾을 수 없습니다: ' + issue.projectId)
-      next.key = project.key + '-' + project.nextNumber++
-      next.createdAt = now
-    }
-    if (next.status === 'done') next.completedAt = prev?.completedAt ?? now
-    else delete next.completedAt
-    if (prev) s.issues[i] = next
-    else s.issues.push(next)
+    for (const issue of issues) if (s.issues.some((x) => x.id === issue.id)) putIssue(s, issue, now)
+    persist()
+    return this.issueData()
+  },
+  /** 프로젝트를 지우면 그 프로젝트의 이슈도 함께 지운다. */
+  deleteProject(id: string): IssueData {
+    const s = get()
+    s.projects = s.projects.filter((p) => p.id !== id)
+    s.issues = s.issues.filter((x) => x.projectId !== id)
     persist()
     return this.issueData()
   },
@@ -154,6 +204,13 @@ export const store = {
   },
   setWindowBounds(bounds: WindowBounds): void {
     get().window = bounds
+    persist()
+  },
+  issueWindowBounds(): WindowBounds | undefined {
+    return get().issueWindow
+  },
+  setIssueWindowBounds(bounds: WindowBounds): void {
+    get().issueWindow = bounds
     persist()
   }
 }

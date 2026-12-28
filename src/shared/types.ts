@@ -30,7 +30,36 @@ export interface CalendarSource {
   color: string
   kind: CalendarKind
   visible: boolean
+  /** 외부 캘린더의 출처. ical: http(s)/webcal 주소 또는 로컬 파일 경로 */
+  source?: string
 }
+
+/** 외부 캘린더 하나의 동기화 상태 */
+export interface CalendarSyncStatus {
+  calendarId: string
+  /** 마지막으로 성공한 시각(ISO). 한 번도 성공하지 못했으면 없다. */
+  lastSuccess?: string
+  /** 가장 최근 새로고침이 실패했으면 그 사유. 이때 일정은 마지막으로 받은 것이 유지된다. */
+  error?: string
+  /** 일부만 또는 근사로 표시한 사유(지원하지 않는 반복 규칙 등) */
+  warnings: string[]
+  eventCount: number
+}
+
+/** 외부 캘린더에서 받아 온 일정과 상태. 로컬 일정과 따로 저장·전달한다. */
+export interface ExternalData {
+  events: CalendarEvent[]
+  status: CalendarSyncStatus[]
+}
+
+export interface CalendarsResult {
+  calendars: CalendarSource[]
+  external: ExternalData
+}
+
+export type AddCalendarResult = ({ ok: true } & CalendarsResult) | { ok: false; error: string }
+
+export type CalendarPatch = Pick<CalendarSource, 'id'> & Partial<Pick<CalendarSource, 'name' | 'color' | 'visible'>>
 
 export interface CalendarEvent {
   id: string
@@ -101,6 +130,7 @@ export interface AppData extends IssueData {
   settings: Settings
   calendars: CalendarSource[]
   events: CalendarEvent[]
+  external: ExternalData
 }
 
 export interface Api {
@@ -111,6 +141,21 @@ export interface Api {
   saveProject(project: Project): Promise<IssueData>
   saveIssue(issue: Issue): Promise<IssueData>
   deleteIssue(id: string): Promise<IssueData>
+  /** 프로젝트와 그 프로젝트의 이슈를 모두 지운다. */
+  deleteProject(id: string): Promise<IssueData>
+  /** 여러 이슈를 한 번에 저장한다(순서·상위 변경). 모두 이미 있는 이슈여야 한다. */
+  saveIssues(issues: Issue[]): Promise<IssueData>
+  /** 일감 관리 창을 연다(이미 열려 있으면 앞으로 가져온다). */
+  openIssueWindow(): void
+  /** 어느 창에서든 프로젝트·이슈가 바뀌면 호출된다. */
+  onIssuesChanged(cb: (data: IssueData) => void): () => void
+  addIcsCalendar(input: { source: string; name?: string; color: string }): Promise<AddCalendarResult>
+  updateCalendar(patch: CalendarPatch): Promise<CalendarSource[]>
+  removeCalendar(id: string): Promise<CalendarsResult>
+  refreshCalendars(): Promise<ExternalData>
+  /** 파일 선택 창을 띄워 .ics 파일 경로를 고른다. 취소하면 null */
+  pickIcsFile(): Promise<string | null>
+  onExternalChanged(cb: (data: ExternalData) => void): () => void
   resizeWindow(width: number, height: number): void
   onSettingsChanged(cb: (settings: Settings) => void): () => void
 }

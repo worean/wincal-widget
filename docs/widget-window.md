@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | R-WIN-01 | 위젯은 바탕화면 위, 다른 모든 창의 아래에 표시되어 다른 창을 가리지 않는다 | 완료 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 |
 | R-WIN-02 | 바탕화면 보기(Win+D) 상태에서도 위젯이 보인다 | 완료 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 |
-| R-WIN-03 | 위젯은 작업 표시줄과 Alt+Tab 에 나타나지 않고 트레이 아이콘으로 제어한다(잠금, 위치 초기화, 종료) | 진행 | D-WIN-02 | src/main/index.ts | 수동(미검증) |
+| R-WIN-03 | 위젯은 작업 표시줄과 Alt+Tab 에 나타나지 않고 트레이 아이콘으로 제어한다(잠금, 위치 초기화, 일감 관리 열기, 종료) | 진행 | D-WIN-02 | src/main/index.ts | 수동(미검증) |
 | R-WIN-04 | 상단 바를 끌어 이동하고 우하단 핸들로 크기를 바꿀 수 있으며, 위치·크기는 재시작 후에도 유지된다 | 진행 | D-WIN-03 | src/main/index.ts, src/renderer/src/App.tsx | 수동(미검증) |
 | R-WIN-05 | 잠금 상태에서는 이동과 크기 변경이 되지 않는다 | 진행 | D-WIN-03 | src/renderer/src/App.tsx | 수동(미검증) |
 | R-WIN-06 | 배경 불투명도를 조절할 수 있고 배경화면이 비쳐 보인다 | 진행 | D-WIN-04 | src/renderer/src/styles.css | 수동(미검증) |

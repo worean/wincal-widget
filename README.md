@@ -12,13 +12,12 @@ Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니
 | 1 | 월간/주간 달력, 한 줄 일정 카드, 여러 날 일정 이어 그리기, "+N개 더보기" | 구현됨 |
 | 1 | 표시 설정: 오전/오후·24시간제, 일/월요일 시작, 주간 표시 시간대(기본 9~20시) | 구현됨 |
 | 1 | 로컬 일정 생성/편집/삭제 | 구현됨 · 수동 검증 필요 |
-| 2 | iCal(ICS) 읽기 모듈: 파싱, 시간대 변환, 반복 일정 전개 (화면·주기적 새로고침에는 아직 연결 안 됨) | 모듈만 구현됨 |
-| 2 | Google 캘린더 · CalDAV 연동, 5분 간격 새로고침, 캘린더 추가 화면 | 계획 |
-| 3 | 일감 최소 기능: 프로젝트 추가, 이슈 등록/편집/삭제(유형·상태·우선순위·시작일·기한) | 구현됨 |
+| 2 | iCal(ICS) 캘린더 추가(주소·파일), 읽기 전용 표시, 자동(기본 5분)·수동 새로고침, 실패 시 마지막 일정 유지 | 구현됨 · 실제 원격 주소는 미확인 |
+| 2 | Google 캘린더 · CalDAV 연동 | 계획 |
+| 3 | 일감 관리 창(별도 창): 전체 현황, 프로젝트별 목록·보드·WBS 보기, 프로젝트 추가/설정/삭제, 이슈 등록/편집/삭제(유형·상태·우선순위·기간·추정/소요 시간·상위 이슈) | 구현됨 · 보드 끌어 놓기는 수동 검증 필요 |
 | 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음) | 구현됨 |
 | 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
-| 3 | WBS 계산 로직: 트리·번호, 계층 규칙 검사, 추정 시간 가중 진척도 (화면 없음) | 로직만 구현됨 |
-| 3 | 일감 관리 확장(워크플로 편집, 보드, WBS 화면, 타임라인) | 계획 |
+| 3 | 일감 관리 확장(워크플로 편집, 레이블, 이슈 링크·댓글, 스프린트, 타임라인) | 계획 |
 | - | Windows 설치 파일 패키징 | 구현됨 · 설치 동작은 수동 검증 필요 |
 
 기능별 요구사항과 설계는 [docs/README.md](docs/README.md) 에서 찾을 수 있습니다.
@@ -35,7 +34,7 @@ npm install        # 의존성 설치 (Electron 바이너리 포함)
 npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
 npm run typecheck  # 타입 검사
 npm test           # 단위 테스트
-npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing, 결과: reports/latest)
+npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window, 결과: reports/latest)
 npm run build      # out/ 에 빌드
 npm start          # 빌드 결과 실행
 npm run pack       # dist/win-unpacked 에 설치 없이 실행 가능한 앱 생성 (패키징 확인용)
@@ -54,7 +53,8 @@ npm run icon       # build/icon.ico 다시 생성 (아이콘 모양을 바꿀 �
 - **이동/크기**: 상단 바를 끌어 이동, 우하단 모서리를 끌어 크기 변경. 설정이나 트레이 메뉴에서 잠글 수 있습니다.
 - **일정 추가**: 월간의 날짜 칸 또는 주간의 시간 칸을 클릭합니다.
 - **일정 편집/삭제**: 일정 카드를 클릭합니다.
-- **일감**: 상단의 "일감" 버튼에서 프로젝트와 이슈를 등록합니다. 시작일이나 기한이 있는 이슈는 달력에 표시되고, 달력의 이슈 카드를 누르면 이슈가 열립니다.
+- **일감**: 상단의 "일감" 버튼(또는 트레이 메뉴)으로 일감 관리 창을 엽니다. 전체 현황에서 모든 프로젝트를 훑어보고, 프로젝트를 고르면 목록·보드·WBS 로 이슈를 관리합니다. 시작일이나 기한이 있는 이슈는 위젯 달력에 표시되고, 달력의 이슈 카드를 누르면 위젯에서 바로 이슈가 열립니다.
+- **캘린더**: 상단의 "캘린더" 버튼에서 iCal 주소나 .ics 파일을 추가하고 표시 여부·새로고침·삭제를 합니다. 외부 일정은 읽기 전용입니다.
 - **브리핑**: 달력 오른쪽 패널에 오늘 할 일이 모입니다. 체크하면 완료 처리, 항목을 누르면 상세가 열리고, 상단 "브리핑" 버튼으로 접습니다.
 - **설정**: 우상단 톱니바퀴.
 
@@ -63,16 +63,20 @@ npm run icon       # build/icon.ico 다시 생성 (아이콘 모양을 바꿀 �
 ```
 src/
   main/            Electron 메인 프로세스
-    index.ts         창, 트레이, IPC 등록
+    index.ts         위젯 창·일감 관리 창, 트레이, IPC 등록
     e2e.ts           개발용 E2E 실행기
     desktopPin.ts    Win32 로 창을 배경화면 위(다른 창 아래)에 고정
     store.ts         JSON 파일 저장소
-    sync/            외부 캘린더 제공자 (provider.ts 인터페이스, ICS 파서·시간대·반복 전개) + 테스트
+    sync/            외부 캘린더: manager.ts(주기적 새로고침·캐시), provider.ts 인터페이스, ICS 파서·시간대·반복 전개 + 테스트
   preload/
     index.ts         renderer 에 window.api 노출
   renderer/        React UI
-    src/App.tsx        상단 바, 화면 전환, 상태 관리
-    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, IssuePanel, IssueDialog, BriefingPanel
+    src/main.tsx       창 구분(위젯 / #issues 일감 관리 창)
+    src/App.tsx        위젯: 상단 바, 화면 전환, 상태 관리
+    src/tokens.css     디자인 시스템 토큰(색·글꼴·간격·모서리)과 글꼴 등록
+    src/assets/fonts/  IBM Plex Sans KR, MesloLGS NF (라이선스: public/licenses/)
+    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, Icon(Lucide 아이콘)
+    src/issues/        일감 관리 창: IssueApp, Overview(전체 현황), IssueList(목록), Board(보드), WbsTable(WBS), ProjectDialog, Due(기한 표시)
     src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트
   shared/
     types.ts         데이터 모델, IPC Api 인터페이스, 기본 설정

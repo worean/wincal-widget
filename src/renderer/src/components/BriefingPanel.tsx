@@ -76,7 +76,7 @@ export function BriefingPanel({ briefing, now, hour12, onComplete, onOpenIssue, 
               </div>
               <div className="brief-project-line">
                 <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-                  <div style={{ width: `${progress}%`, background: project.color }} />
+                  <div className={progress === 100 ? 'is-done' : undefined} style={{ width: `${progress}%` }} />
                 </div>
                 <span className="brief-progress-text">
                   {done}/{total} · {progress}%

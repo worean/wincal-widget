@@ -17,13 +17,15 @@ export const EVENT_COLORS = [
 interface Props {
   event: CalendarEvent
   isNew: boolean
+  /** 외부 캘린더 이름. 있으면 읽기 전용으로 보여 준다. */
+  readOnlyFrom?: string
   defaultColor: string
   onSave(event: CalendarEvent): void
   onDelete(id: string): void
   onClose(): void
 }
 
-export function EventDialog({ event, isNew, defaultColor, onSave, onDelete, onClose }: Props) {
+export function EventDialog({ event, isNew, readOnlyFrom, defaultColor, onSave, onDelete, onClose }: Props) {
   const start = parseLocal(event.start)
   // 화면에서는 종일 일정의 종료일을 "마지막 날"(포함)로 보여 준다.
   const end = event.allDay ? addDays(parseLocal(event.end), -1) : parseLocal(event.end)
@@ -45,9 +47,11 @@ export function EventDialog({ event, isNew, defaultColor, onSave, onDelete, onCl
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const readOnly = readOnlyFrom !== undefined
+
   const submit = (e: FormEvent): void => {
     e.preventDefault()
-    if (!startDate) return
+    if (!startDate || readOnly) return
     const lastDate = endDate && endDate >= startDate ? endDate : startDate
     let range: { start: string; end: string }
     if (allDay) {
@@ -70,7 +74,9 @@ export function EventDialog({ event, isNew, defaultColor, onSave, onDelete, onCl
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="dialog" onSubmit={submit}>
+      <form className={`dialog event-dialog ${readOnly ? 'read-only' : ''}`} onSubmit={submit}>
+        {readOnly && <p className="hint read-only-note">{readOnlyFrom} · 외부 캘린더 일정은 읽기 전용입니다.</p>}
+        <fieldset className="plain-fieldset" disabled={readOnly}>
         <input
           className="title-input"
           autoFocus
@@ -122,19 +128,22 @@ export function EventDialog({ event, isNew, defaultColor, onSave, onDelete, onCl
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
+        </fieldset>
         <div className="dialog-actions">
-          {!isNew && (
+          {!isNew && !readOnly && (
             <button type="button" className="btn danger" onClick={() => onDelete(event.id)}>
               삭제
             </button>
           )}
           <span className="spacer" />
           <button type="button" className="btn" onClick={onClose}>
-            취소
+            {readOnly ? '닫기' : '취소'}
           </button>
-          <button type="submit" className="btn primary">
-            저장
-          </button>
+          {!readOnly && (
+            <button type="submit" className="btn primary">
+              저장
+            </button>
+          )}
         </div>
       </form>
     </div>

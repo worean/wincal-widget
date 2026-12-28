@@ -1,7 +1,7 @@
 // E2E 실행기. 빌드된 앱을 임시 데이터 폴더로 실제 실행해서 시나리오를 수행하고
 // 단계별 결과(results.json)와 화면 캡처(screenshots/)를 남긴다.
 //   사용: npm run e2e -- <시나리오 이름> [결과 폴더]     (기본 결과 폴더: reports/latest/<시나리오>)
-//   시나리오: e2e/<이름>.mjs 가 ({ day }) => ({ seed, runs, checkSaved? }) 를 default export 한다.
+//   시나리오: e2e/<이름>.mjs 가 ({ day, filesDir }) => ({ seed, runs, checkSaved? }) 를 default export 한다.
 import electronPath from 'electron'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -28,10 +28,13 @@ const day = (offset) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-const { default: scenario } = await import(pathToFileURL(join(here, `${name}.mjs`)).href)
-const { seed, runs, checkSaved } = scenario({ day })
-
 const userData = mkdtempSync(join(tmpdir(), 'wincal-e2e-'))
+// 시나리오가 쓸 임시 파일 폴더(앱 데이터 폴더와 분리)
+const filesDir = join(userData, 'files')
+mkdirSync(filesDir)
+
+const { default: scenario } = await import(pathToFileURL(join(here, `${name}.mjs`)).href)
+const { seed, runs, checkSaved } = scenario({ day, filesDir })
 const dataFile = join(userData, 'wincal-data.json')
 writeFileSync(dataFile, JSON.stringify(seed ?? {}))
 rmSync(join(outDir, 'screenshots'), { recursive: true, force: true })

@@ -1,9 +1,10 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
 import { join } from 'node:path'
-import type { CalendarEvent, Issue, Project, Settings } from '../shared/types'
+import type { CalendarEvent, CalendarPatch, Issue, IssueData, Project, Settings } from '../shared/types'
 import { runE2E } from './e2e'
 import { attachDesktopPin } from './desktopPin'
 import { store, type WindowBounds } from './store'
+import { syncManager } from './sync/manager'
 
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 320
@@ -13,22 +14,37 @@ const LOGIN_ITEM_NAME = 'WinCalWidget'
 // 개발/검증용: 데이터 폴더를 분리해서 실행할 수 있다.
 if (process.env.WINCAL_USER_DATA) app.setPath('userData', process.env.WINCAL_USER_DATA)
 
+// 다른 창에 완전히 가려진 창은 Chromium 이 그리기를 멈춘다(위젯에는 바람직한 절전 동작).
+// 화면 검증에서는 일감 관리 창이 위젯을 가린 채로 위젯을 조작·캡처하므로 이때만 끈다.
+if (process.env.WINCAL_E2E) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
+
 let win: BrowserWindow | null = null
+/** 일감 관리 창. 위젯과 달리 작업 표시줄에 나타나는 일반 창이다. */
+let issueWin: BrowserWindow | null = null
 let tray: Tray | null = null
 let detachDesktopPin: (() => void) | undefined
 let quitting = false
 
+/** 저장된 위치가 지금 화면 안에 보이는지(모니터 구성이 바뀌었을 수 있다) */
+function onScreen(saved: WindowBounds): boolean {
+  const area = screen.getDisplayMatching(saved).workArea
+  return (
+    saved.x < area.x + area.width - 40 &&
+    saved.x + saved.width > area.x + 40 &&
+    saved.y < area.y + area.height - 40 &&
+    saved.y + saved.height > area.y
+  )
+}
+
+function loadRenderer(target: BrowserWindow, hash = ''): void {
+  if (process.env.ELECTRON_RENDERER_URL) {
+    void target.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? '#' + hash : ''))
+  } else void target.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : undefined)
+}
+
 function initialBounds(): WindowBounds {
   const saved = store.windowBounds()
-  if (saved) {
-    const area = screen.getDisplayMatching(saved).workArea
-    const visible =
-      saved.x < area.x + area.width - 40 &&
-      saved.x + saved.width > area.x + 40 &&
-      saved.y < area.y + area.height - 40 &&
-      saved.y + saved.height > area.y
-    if (visible) return saved
-  }
+  if (saved && onScreen(saved)) return saved
   const area = screen.getPrimaryDisplay().workArea
   const width = Math.min(760, area.width - 48)
   const height = Math.min(600, area.height - 48)
@@ -75,12 +91,70 @@ function createWindow(): void {
     detachDesktopPin?.()
     detachDesktopPin = undefined
     win = null
+    // 위젯은 바탕화면 창의 소유 창이라, 탐색기(셸)가 다시 시작되면 창이 함께 닫힌다.
+    // 사용자가 종료한 것이 아니면 셸이 돌아올 시간을 두고 창을 다시 만든다.
+    if (quitting) return
+    setTimeout(() => {
+      if (!quitting && !win) createWindow()
+    }, 2000)
   })
 
-  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else void win.loadFile(join(__dirname, '../renderer/index.html'))
+  loadRenderer(win)
 
-  if (process.env.WINCAL_E2E && !app.isPackaged) runE2E(win, process.env.WINCAL_E2E)
+  if (process.env.WINCAL_E2E && !app.isPackaged) {
+    runE2E(win, process.env.WINCAL_E2E, (name) => (name === 'issues' ? issueWin : win))
+  }
+}
+
+/** 일감 관리 창을 연다. 이미 있으면 앞으로 가져온다. */
+function openIssueWindow(): void {
+  if (issueWin) {
+    if (issueWin.isMinimized()) issueWin.restore()
+    issueWin.focus()
+    return
+  }
+  const saved = store.issueWindowBounds()
+  const created = new BrowserWindow({
+    ...(saved && onScreen(saved) ? saved : { width: 1280, height: 800 }),
+    minWidth: 860,
+    minHeight: 520,
+    title: 'WinCal 일감 관리',
+    backgroundColor: '#16181e',
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      sandbox: true
+    }
+  })
+  issueWin = created
+  created.removeMenu()
+
+  let saveTimer: NodeJS.Timeout | undefined
+  const saveBounds = (): void => {
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => {
+      if (!created.isDestroyed() && !created.isMinimized() && !created.isMaximized()) {
+        store.setIssueWindowBounds(created.getBounds())
+      }
+    }, 400)
+  }
+  created.on('moved', saveBounds)
+  created.on('resized', saveBounds)
+  // 화면 검증 중에는 사용자가 쓰던 창의 포커스를 뺏지 않는다.
+  created.once('ready-to-show', () => (process.env.WINCAL_E2E ? created.showInactive() : created.show()))
+  created.on('closed', () => {
+    clearTimeout(saveTimer)
+    issueWin = null
+  })
+  loadRenderer(created, 'issues')
+}
+
+/** 프로젝트·이슈가 바뀌면 열려 있는 모든 창에 알린다(위젯과 일감 관리 창이 서로 갱신된다). */
+function issuesChanged(data: IssueData): IssueData {
+  for (const target of [win, issueWin]) target?.webContents.send('issues:changed', data)
+  return data
 }
 
 /** 32x32 달력 모양 트레이 아이콘을 코드로 그린다(BGRA). */
@@ -121,6 +195,7 @@ function applySettings(settings: Settings): void {
 function changeSettings(patch: Partial<Settings>): Settings {
   const settings = store.updateSettings(patch)
   applySettings(settings)
+  if ('refreshMinutes' in patch) syncManager.schedule(settings.refreshMinutes)
   win?.webContents.send('settings:changed', settings)
   return settings
 }
@@ -146,6 +221,7 @@ function buildTrayMenu(): void {
           store.setWindowBounds(win.getBounds())
         }
       },
+      { label: '일감 관리 열기', click: () => openIssueWindow() },
       { type: 'separator' },
       { label: '종료', click: () => app.quit() }
     ])
@@ -153,13 +229,31 @@ function buildTrayMenu(): void {
 }
 
 function registerIpc(): void {
-  ipcMain.handle('data:load', () => store.data())
+  ipcMain.handle('data:load', () => ({ ...store.data(), external: syncManager.data() }))
+  ipcMain.handle('calendar:addIcs', (_e, input: { source: string; name?: string; color: string }) =>
+    syncManager.addIcs(input)
+  )
+  ipcMain.handle('calendar:update', (_e, patch: CalendarPatch) => store.updateCalendar(patch))
+  ipcMain.handle('calendar:remove', (_e, id: string) => syncManager.remove(id))
+  ipcMain.handle('calendar:refresh', () => syncManager.refresh())
+  ipcMain.handle('calendar:pickFile', async () => {
+    // 위젯은 다른 창 아래에 있으므로 선택 창을 위젯에 붙이지 않고 독립 창으로 띄운다.
+    const result = await dialog.showOpenDialog({
+      title: 'iCalendar 파일 선택',
+      properties: ['openFile'],
+      filters: [{ name: 'iCalendar', extensions: ['ics'] }]
+    })
+    return result.canceled ? null : (result.filePaths[0] ?? null)
+  })
   ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => changeSettings(patch))
   ipcMain.handle('event:save', (_e, event: CalendarEvent) => store.saveEvent(event))
   ipcMain.handle('event:delete', (_e, id: string) => store.deleteEvent(id))
-  ipcMain.handle('project:save', (_e, project: Project) => store.saveProject(project))
-  ipcMain.handle('issue:save', (_e, issue: Issue) => store.saveIssue(issue))
-  ipcMain.handle('issue:delete', (_e, id: string) => store.deleteIssue(id))
+  ipcMain.handle('project:save', (_e, project: Project) => issuesChanged(store.saveProject(project)))
+  ipcMain.handle('project:delete', (_e, id: string) => issuesChanged(store.deleteProject(id)))
+  ipcMain.handle('issue:save', (_e, issue: Issue) => issuesChanged(store.saveIssue(issue)))
+  ipcMain.handle('issue:saveMany', (_e, issues: Issue[]) => issuesChanged(store.saveIssues(issues)))
+  ipcMain.handle('issue:delete', (_e, id: string) => issuesChanged(store.deleteIssue(id)))
+  ipcMain.on('issueWindow:open', () => openIssueWindow())
   ipcMain.on('window:resize', (_e, width: number, height: number) => {
     if (!win || store.settings().locked) return
     const { x, y } = win.getBounds()
@@ -180,18 +274,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     quitting = true
   })
-  // 위젯은 바탕화면 창의 소유 창이라, 탐색기(셸)가 다시 시작되면 창이 함께 닫힌다.
-  // 사용자가 종료한 것이 아니면 셸이 돌아올 시간을 두고 창을 다시 만든다.
-  app.on('window-all-closed', () => {
-    if (quitting) return
-    setTimeout(() => {
-      if (!quitting && !win) createWindow()
-    }, 2000)
-  })
+  // 창이 모두 닫혀도 종료하지 않는다(트레이에서 종료). 위젯 창은 닫히면 스스로 다시 만들어진다.
+  app.on('window-all-closed', () => {})
 
   void app.whenReady().then(() => {
     registerIpc()
     createWindow()
+    syncManager.init((data) => win?.webContents.send('external:changed', data))
     tray = new Tray(trayIcon())
     tray.setToolTip('WinCal 위젯')
     applySettings(store.settings())

@@ -1,0 +1,4 @@
+MesloLGS NF
+- Meslo LG: Apache License 2.0, (c) André Berg. Derived from Menlo (Bitstream Vera license).
+- Nerd Fonts patch: MIT License, (c) Ryan L McIntyre.
+Source: https://github.com/romkatv/powerlevel10k-media

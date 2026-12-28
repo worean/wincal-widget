@@ -7,14 +7,14 @@
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
 | R-SYNC-01 | Google 계정을 연결하고 표시할 캘린더를 골라 그 일정을 달력에 표시한다 | 계획 | D-SYNC-01, D-SYNC-03 | - | - |
-| R-SYNC-02 | 외부 일정은 기본 5분 간격으로 자동 새로고침하고, 간격은 설정으로 바꿀 수 있다 | 계획 | D-SYNC-02 | - | - |
-| R-SYNC-03 | iCal(ICS) 주소나 파일을 캘린더로 추가할 수 있다 | 진행 | D-SYNC-01, D-SYNC-05 | src/main/sync/ics.ts, src/main/sync/icsEvents.ts | ics.test.ts, icsEvents.test.ts, icsParser.test.ts, timezone.test.ts |
+| R-SYNC-02 | 외부 일정은 기본 5분 간격으로 자동 새로고침하고, 간격은 설정으로 바꿀 수 있다 | 완료 | D-SYNC-02 | src/main/sync/manager.ts, src/renderer/src/components/SettingsPanel.tsx | e2e/ical.mjs (자동 새로고침은 3초 주기로 확인, 설정 화면의 주기 변경은 수동) |
+| R-SYNC-03 | iCal(ICS) 주소나 파일을 캘린더로 추가할 수 있다 | 완료 | D-SYNC-01, D-SYNC-05, D-SYNC-06 | src/main/sync/ics.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs (파일 경로), ics.test.ts (주소: 로컬 서버), icsEvents.test.ts, icsParser.test.ts, timezone.test.ts |
 | R-SYNC-04 | CalDAV 서버 계정을 연결해 캘린더를 추가할 수 있다 | 계획 | D-SYNC-01 | - | - |
-| R-SYNC-05 | 서로 다른 출처의 캘린더를 한 달력에 섞어 표시하고, 캘린더별로 색상과 표시 여부를 정할 수 있다 | 계획 | D-SYNC-01 | - | - |
-| R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 계획 | D-SYNC-02 | - | - |
-| R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 계획 | D-SYNC-02 | - | - |
+| R-SYNC-05 | 서로 다른 출처의 캘린더를 한 달력에 섞어 표시하고, 캘린더별로 색상과 표시 여부를 정할 수 있다 | 진행 | D-SYNC-01, D-SYNC-06 | src/renderer/src/components/CalendarPanel.tsx, src/renderer/src/App.tsx | e2e/ical.mjs (표시 여부. 색상은 추가할 때만 정할 수 있고 변경 화면 미구현) |
+| R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts | e2e/ical.mjs (형식 오류·재시작 후 캐시) |
+| R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs |
 | R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 계획 | D-SYNC-03 | - | - |
-| R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | src/main/sync/recurrence.ts, src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts |
+| R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | src/main/sync/recurrence.ts, src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts, e2e/ical.mjs (매주 반복. "매월 N번째 요일" 등은 첫 발생만 표시) |
 
 ## 설계 사양
 
@@ -32,9 +32,11 @@
 ### D-SYNC-02 새로고침과 캐시 ← R-SYNC-02, R-SYNC-06, R-SYNC-07
 
 - main 의 스케줄러가 `refreshMinutes`(기본 5) 간격으로 모든 계정을 갱신하고, 바뀌었으면 renderer 에 이벤트로 알린다.
-- 조회 범위는 오늘 기준 앞뒤 수개월로 제한하고, 표시 기간이 범위를 벗어나면 그 기간을 추가로 조회한다.
+- 조회 범위는 오늘 기준 6개월 전 ~ 12개월 뒤로 고정한다. 표시 기간이 범위를 벗어나도 추가로 조회하지 않는다(그 구간의 외부 일정은 보이지 않는다).
 - 받은 일정은 로컬 일정과 분리된 캐시 파일에 저장한다. 실패하면 캐시를 그대로 쓰고 캘린더별 마지막 성공 시각과 오류를 보관한다.
-- 절전에서 깨어난 직후와 네트워크 복구 시 한 번 즉시 갱신한다.
+- 절전에서 깨어난 직후 한 번 즉시 갱신한다. 네트워크 복구는 따로 감지하지 않고 다음 주기를 기다린다.
+- 앱을 시작하면 캐시를 먼저 보여 주고 바로 한 번 갱신한다.
+- 캘린더 추가는 먼저 받아 보고 성공했을 때만 등록한다. 읽을 수 없는 출처가 목록에 남지 않게 하기 위함이다.
 
 ### D-SYNC-03 인증 ← R-SYNC-01, R-SYNC-08
 
@@ -71,11 +73,22 @@
 - `UID` 가 없는 일정은 파일 안의 순서로 임시 id 를 주고 경고한다.
 - 제공자는 호출마다 출처를 다시 읽는다. 캐시와 주기는 D-SYNC-02 의 스케줄러가 맡는다.
 
+### D-SYNC-06 캘린더 관리 화면 ← R-SYNC-03, R-SYNC-05, R-SYNC-06, R-SYNC-07
+
+- 위젯 상단 "캘린더" 버튼의 패널에서 목록·표시 여부·삭제·즉시 새로고침·iCal 추가를 한다. 로컬 캘린더는 삭제할 수 없다.
+- 캘린더마다 마지막 성공 시각과 일정 수를 보여 주고, 실패하면 사유와 함께 "마지막으로 받은 일정을 표시 중"임을 알린다. 경고(일부만 표시된 일정)는 접힌 목록으로 둔다.
+- 삭제는 두 번 눌러야 한다(삭제 → 삭제 확인). 위젯에서는 OS 확인 창이 다른 창 아래에 깔릴 수 있어서다.
+- 파일 선택 창은 위젯에 붙이지 않고 독립 창으로 띄운다(위젯은 항상 다른 창 아래에 있다).
+- 외부 일정을 누르면 같은 대화상자가 읽기 전용으로 열리고 어느 캘린더의 일정인지 표시한다.
+- 새로고침 주기는 설정 화면에서 1/5/15/30/60분 중에 고른다.
+
 ## 미결 사항
 
 - Google OAuth 클라이언트 ID 를 앱에 내장할지, 사용자가 직접 발급해 입력할지.
 - 외부 캘린더 일정의 쓰기(생성/수정/삭제) 지원 여부와 시점.
-- ICS 제공자는 모듈과 단위 테스트만 있다. 계정 저장 형식, IPC, 추가 화면, 스케줄러(D-SYNC-02) 연결이 남아 있어 R-SYNC-03, R-SYNC-09 는 `진행`이다. 실제 원격 ICS 주소(Google·Outlook·iCloud 내보내기)로는 확인하지 않았다.
+- 실제 원격 ICS 주소(Google·Outlook·iCloud 내보내기)로는 확인하지 않았다. 화면 검증은 로컬 파일, 주소 요청은 단위 테스트의 로컬 서버로만 했다.
+- 추가한 캘린더의 이름·색상을 바꾸는 화면이 없다(IPC 는 있다).
+- 달력을 조회 범위(6개월 전 ~ 12개월 뒤) 밖으로 넘기면 외부 일정이 비어 보인다. 범위를 동적으로 넓힐지.
 - 지원하지 않아 첫 발생만 표시되는 반복 규칙: 순서가 붙은 `BYDAY`(`2TU`, `-1FR` — "매월 둘째 화요일"), MONTHLY/YEARLY 의 `BYDAY`, DTSTART 와 다른 `BYMONTHDAY`/`BYMONTH`, `BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`/`BYMINUTE`/`BYSECOND`, `FREQ=HOURLY/MINUTELY/SECONDLY`, INTERVAL 이 2 이상인 DAILY 의 `BYDAY`, 한 일정의 여러 `RRULE`, `EXRULE`. 이 중 "매월 N번째 요일"은 흔하므로 우선 지원 대상이다.
 - `RDATE`(추가 발생일)는 무시하고 경고한다. `RECURRENCE-ID;RANGE=THISANDFUTURE` 는 해당 발생 하나만 수정된 것으로 처리하고 경고한다(이후 발생은 원래 시각에 표시됨).
 - Windows 시간대 이름은 자주 쓰는 약 40개만 안다. 전체 표를 싣거나 `VTIMEZONE` 정의를 해석할지.
@@ -83,4 +96,3 @@
 - UTF-8 이 아닌 ICS 는 글자가 깨진다. HTTP `charset` 을 따를지.
 - 인증이 필요한 ICS 주소(Basic 인증 등)는 지원하지 않는다. 조건부 요청(ETag)도 쓰지 않아 매번 전체를 받는다.
 - 시스템 프록시를 따르려면 연결 단계에서 Electron `net.fetch` 를 제공자에 넘겨야 한다(기본은 Node 전역 fetch).
-- 경고 목록과 오류 코드를 화면에 어떻게 보여 줄지(R-SYNC-06 과 함께 결정).

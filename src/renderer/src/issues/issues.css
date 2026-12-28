@@ -1,0 +1,721 @@
+/*
+ * 일감 관리 창. 위젯(투명·작은 글씨)과 달리 불투명한 일반 창이다.
+ * 디자인 시스템 규칙: 사이드바는 surface-100, 읽고 쓰는 본문은 surface-200, 면은 그림자 대신 line 1px 로 나눈다.
+ * 공용 버튼·대화상자·배지·진척 막대는 styles.css 에 있다.
+ */
+
+html[data-window='issues'],
+html[data-window='issues'] body,
+html[data-window='issues'] #root {
+  background: var(--surface-200);
+}
+
+html[data-window='issues'] body {
+  font-size: 13px;
+  line-height: 20px;
+  user-select: text;
+}
+
+.issue-app {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+}
+
+.issue-app .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* 기본 높이 32px. 입력과 버튼은 같은 줄에서 높이가 맞는다. */
+.issue-app .btn {
+  height: 32px;
+  padding: 0 var(--space-3);
+  background: var(--surface-200);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.issue-app .btn.primary {
+  background: var(--brand);
+}
+
+.issue-app .btn.danger {
+  background: transparent;
+}
+
+.issue-app .dialog {
+  width: min(480px, calc(100% - 32px));
+  gap: var(--space-3);
+}
+
+.issue-app .dialog input,
+.issue-app .dialog select {
+  height: 32px;
+}
+
+/* ---------- 사이드바 ---------- */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  border-right: 1px solid var(--line);
+  background: var(--surface-100);
+  overflow-y: auto;
+  user-select: none;
+}
+
+.side-label {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--row-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-item:hover {
+  background: var(--surface-300);
+}
+
+.side-item.on {
+  background: var(--brand-soft);
+}
+
+.side-item .icon {
+  color: var(--ink-muted);
+}
+
+.side-item.on .icon {
+  color: var(--brand);
+}
+
+.side-project .dot {
+  margin: 0 4px;
+}
+
+.side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.side-item .dim {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.issue-app .side-add {
+  margin: var(--space-2) var(--space-1) 0;
+  background: transparent;
+}
+
+.side .hint {
+  margin: var(--space-1) var(--space-2);
+}
+
+/* ---------- 본문 ---------- */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6) 0;
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: var(--space-4);
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: 32px;
+}
+
+.project-header h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.project-header .dot {
+  width: 10px;
+  height: 10px;
+}
+
+.header-period {
+  font-variant-numeric: tabular-nums;
+}
+
+.header-dday {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.header-progress {
+  flex: none;
+  width: 180px;
+}
+
+.header-progress-text,
+.overview-progress,
+.wbs-progress {
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 보기 전환: 화면 안 구획이므로 밑줄 탭 */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  margin-top: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.view-tabs {
+  display: flex;
+  gap: var(--space-1);
+  height: var(--tab-height);
+  margin-bottom: -1px;
+}
+
+.view-tabs button {
+  position: relative;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.view-tabs button:hover,
+.view-tabs button.on {
+  color: var(--ink);
+}
+
+.view-tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: 0;
+  height: 2px;
+  background: var(--brand);
+}
+
+.view-tabs button:focus-visible {
+  outline-offset: -2px;
+}
+
+.tabs .btn {
+  margin-bottom: var(--space-2);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  margin-top: var(--space-3);
+}
+
+.text-input,
+.filters select {
+  height: 32px;
+  background: var(--surface-300);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-2);
+}
+
+.text-input::placeholder,
+.title-input::placeholder,
+.dialog textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.filters .grow {
+  flex: 1;
+  max-width: 320px;
+}
+
+.filter-count {
+  margin-left: var(--space-1);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.section-title .dim {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  color: var(--ink-muted);
+}
+
+.danger-text,
+.late {
+  color: var(--danger);
+}
+
+.project-visible {
+  align-self: end;
+  flex-direction: row !important;
+  height: 32px;
+}
+
+/* 기한: 3일 이내 warning, 지나면 "D+n 초과"를 danger 로 */
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.due-tail {
+  font-weight: 500;
+}
+
+.due-warning {
+  color: var(--warning);
+}
+
+.due-danger .due-tail {
+  color: var(--danger);
+}
+
+.priority-highest,
+.priority-high {
+  color: var(--danger);
+}
+
+/* ---------- 표 ---------- */
+
+.wbs {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-4);
+}
+
+.table-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: auto;
+}
+
+.table-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: var(--space-3);
+}
+
+.overview-projects {
+  flex: none;
+  margin-top: var(--space-4);
+}
+
+.overview-issues {
+  flex: none;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.grid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 32px;
+  padding: 0 var(--space-2);
+  background: var(--surface-100);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.grid th:first-child,
+.grid td:first-child {
+  padding-left: var(--space-3);
+}
+
+.grid td {
+  height: 36px;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.grid .wide-col {
+  width: 99%;
+}
+
+.grid td.issue-cell-title {
+  white-space: normal;
+}
+
+.grid .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid .date,
+.wbs-no {
+  font-variant-numeric: tabular-nums;
+}
+
+.grid .key,
+.wbs-no {
+  color: var(--ink-muted);
+}
+
+.grid tr.clickable {
+  cursor: pointer;
+}
+
+.grid tbody tr:hover td {
+  background: var(--surface-300);
+}
+
+.cell-flex {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cell-flex .progress {
+  min-width: 90px;
+}
+
+.status-text.status-doing,
+.status-select.status-doing {
+  color: var(--info);
+}
+
+.status-text.status-done,
+.status-select.status-done {
+  color: var(--success);
+}
+
+.status-select {
+  height: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-1);
+  cursor: pointer;
+}
+
+.status-select:hover {
+  border-color: var(--line);
+}
+
+.status-select option {
+  color: var(--ink);
+  background: var(--surface-200);
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.sort-btn:hover,
+th[aria-sort='ascending'] .sort-btn,
+th[aria-sort='descending'] .sort-btn {
+  color: var(--ink);
+}
+
+.sort-mark {
+  display: inline-flex;
+  width: 12px;
+}
+
+.row-title {
+  border: 0;
+  background: transparent;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  padding-right: 6px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 진척도 막대가 남는 폭을 가져가 제목 칸이 눌리지 않게 폭을 고정한다. */
+.wbs-table .cell-flex .progress {
+  flex: none;
+  width: 80px;
+  min-width: 0;
+}
+
+.row-title:hover {
+  text-decoration: underline;
+}
+
+.issue-tr.type-epic .row-title {
+  font-weight: 600;
+}
+
+.issue-tr.status-done .row-title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+/* 창이 좁아 표가 가로로 넘쳐도 순서·하위 추가 버튼은 항상 보이게 오른쪽에 붙인다. */
+.grid td.row-actions,
+.wbs-table th:last-child {
+  position: sticky;
+  right: 0;
+  background: var(--surface-200);
+  text-align: right;
+}
+
+.wbs-table th:last-child {
+  z-index: 2;
+  background: var(--surface-100);
+}
+
+.grid tbody tr:hover td.row-actions {
+  background: var(--surface-300);
+}
+
+.row-actions .icon-btn,
+.card-move .icon-btn {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+
+.icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- 보드 ---------- */
+
+.board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.board-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+  max-height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+}
+
+.board-col.drop-target {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.board-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  height: 40px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.board-title {
+  flex: 1;
+}
+
+.board-head .count {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+
+.col-doing .board-dot {
+  background: var(--info);
+}
+
+.col-done .board-dot {
+  background: var(--success);
+}
+
+.board-cards {
+  flex: 1;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.board-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  margin: 0;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+/* 카드: surface-200 위에 line 테두리. 그림자를 쓰지 않는다. */
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+  cursor: grab;
+}
+
+.card:hover {
+  border-color: var(--ink-muted);
+}
+
+.card.dragging {
+  opacity: 0.4;
+}
+
+.card-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-eyebrow,
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.card-title {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.col-done .card-title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.card-move {
+  display: flex;
+  flex: none;
+}

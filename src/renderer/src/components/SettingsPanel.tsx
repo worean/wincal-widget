@@ -96,6 +96,16 @@ export function SettingsPanel({ settings: s, onChange, onClose }: Props) {
             </div>
           </Row>
         )}
+        <Row label="외부 캘린더 새로고침">
+          <select value={s.refreshMinutes} onChange={(e) => onChange({ refreshMinutes: Number(e.target.value) })}>
+            {[1, 5, 15, 30, 60].map((m) => (
+              <option key={m} value={m}>
+                {m}분마다
+              </option>
+            ))}
+            {![1, 5, 15, 30, 60].includes(s.refreshMinutes) && <option value={s.refreshMinutes}>{s.refreshMinutes}분마다</option>}
+          </select>
+        </Row>
         <Row label="배경 불투명도">
           <input
             type="range"

@@ -5,14 +5,15 @@ import {
   LOCAL_CALENDAR_ID,
   type AppData,
   type CalendarEvent,
+  type CalendarPatch,
   type Issue,
   type IssueData,
-  type Project,
   type Settings
 } from '../../shared/types'
 import { IssueDialog } from './components/IssueDialog'
-import { IssuePanel } from './components/IssuePanel'
+import { Icon } from './components/Icon'
 import { BriefingPanel } from './components/BriefingPanel'
+import { CalendarPanel } from './components/CalendarPanel'
 import { EventDialog } from './components/EventDialog'
 import { MonthView } from './components/MonthView'
 import { SettingsPanel } from './components/SettingsPanel'
@@ -24,6 +25,8 @@ const FALLBACK_COLOR = '#4285f4'
 interface Editing {
   event: CalendarEvent
   isNew: boolean
+  /** 외부 캘린더 일정이면 그 캘린더 이름(읽기 전용으로 연다) */
+  readOnlyFrom?: string
 }
 
 export function App() {
@@ -32,12 +35,21 @@ export function App() {
   const [now, setNow] = useState(() => new Date())
   const [editing, setEditing] = useState<Editing | null>(null)
   const [showSettings, setShowSettings] = useState(false)
-  const [showIssues, setShowIssues] = useState(false)
+  const [showCalendars, setShowCalendars] = useState(false)
   const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
 
   useEffect(() => {
     void window.api.load().then(setData)
-    return window.api.onSettingsChanged((settings) => setData((d) => (d ? { ...d, settings } : d)))
+    const offSettings = window.api.onSettingsChanged((settings) => setData((d) => (d ? { ...d, settings } : d)))
+    // 외부 캘린더가 새로고침되면 main 이 알려 준다.
+    const offExternal = window.api.onExternalChanged((external) => setData((d) => (d ? { ...d, external } : d)))
+    // 일감 관리 창에서 바꾼 프로젝트·이슈도 여기로 온다.
+    const offIssues = window.api.onIssuesChanged((next) => setData((d) => (d ? { ...d, ...next } : d)))
+    return () => {
+      offSettings()
+      offExternal()
+      offIssues()
+    }
   }, [])
 
   // 현재 시각 표시선과 "오늘" 강조를 갱신한다.
@@ -60,7 +72,7 @@ export function App() {
     const visible = new Set(data.calendars.filter((c) => c.visible).map((c) => c.id))
     // 이슈는 표시용 일정으로 바꿔 일반 일정과 함께 그린다.
     return [
-      ...data.events.filter((e) => visible.has(e.calendarId)),
+      ...[...data.events, ...data.external.events].filter((e) => visible.has(e.calendarId)),
       ...issuesToEvents(data.projects, data.issues)
     ]
   }, [data])
@@ -117,32 +129,36 @@ export function App() {
     setData((d) => (d ? { ...d, ...next } : d))
     setIssueEditing(null)
   }
-  const saveProject = async (project: Project): Promise<void> =>
-    applyIssueData(await window.api.saveProject(project))
   const saveIssue = async (issue: Issue): Promise<void> => applyIssueData(await window.api.saveIssue(issue))
   const removeIssue = async (id: string): Promise<void> => applyIssueData(await window.api.deleteIssue(id))
-
-  const newIssue = (projectId: string): void =>
-    setIssueEditing({
-      isNew: true,
-      issue: {
-        id: crypto.randomUUID(),
-        projectId,
-        key: '',
-        type: 'task',
-        title: '',
-        status: 'todo',
-        priority: 'medium',
-        createdAt: '',
-        updatedAt: ''
-      }
-    })
 
   /** 달력 카드를 눌렀을 때: 이슈 카드면 이슈 상세, 아니면 일정 편집 */
   const openEvent = (event: CalendarEvent): void => {
     const issue = event.issue && data.issues.find((i) => i.id === event.issue?.id)
-    if (issue) setIssueEditing({ issue, isNew: false })
-    else if (!event.issue) setEditing({ event, isNew: false })
+    if (issue) return setIssueEditing({ issue, isNew: false })
+    if (event.issue) return
+    const calendar = data.calendars.find((c) => c.id === event.calendarId)
+    const external = calendar && calendar.kind !== 'local'
+    setEditing({ event, isNew: false, readOnlyFrom: external ? calendar.name : undefined })
+  }
+
+  const addIcs = async (input: { source: string; name?: string; color: string }): Promise<string | undefined> => {
+    const result = await window.api.addIcsCalendar(input)
+    if (!result.ok) return result.error
+    setData((d) => (d ? { ...d, calendars: result.calendars, external: result.external } : d))
+    return undefined
+  }
+  const updateCalendar = async (patch: CalendarPatch): Promise<void> => {
+    const calendars = await window.api.updateCalendar(patch)
+    setData((d) => (d ? { ...d, calendars } : d))
+  }
+  const removeCalendar = async (id: string): Promise<void> => {
+    const { calendars, external } = await window.api.removeCalendar(id)
+    setData((d) => (d ? { ...d, calendars, external } : d))
+  }
+  const refreshCalendars = async (): Promise<void> => {
+    const external = await window.api.refreshCalendars()
+    setData((d) => (d ? { ...d, external } : d))
   }
 
   const startResize = (e: PointerEvent<HTMLDivElement>): void => {
@@ -183,10 +199,10 @@ export function App() {
           오늘
         </button>
         <button type="button" className="icon-btn" aria-label="이전" onClick={() => move(-1)}>
-          ‹
+          <Icon name="chevron-left" />
         </button>
         <button type="button" className="icon-btn" aria-label="다음" onClick={() => move(1)}>
-          ›
+          <Icon name="chevron-right" />
         </button>
         <h1 className="title">{title()}</h1>
         <span className="spacer" />
@@ -214,11 +230,19 @@ export function App() {
         >
           브리핑
         </button>
-        <button type="button" className="btn" onClick={() => setShowIssues(true)}>
+        <button type="button" className="btn" onClick={() => setShowCalendars(true)}>
+          캘린더
+        </button>
+        <button
+          type="button"
+          className="btn"
+          title="일감 관리 창 열기"
+          onClick={() => window.api.openIssueWindow()}
+        >
           일감
         </button>
         <button type="button" className="icon-btn" aria-label="설정" onClick={() => setShowSettings(true)}>
-          ⚙
+          <Icon name="settings" />
         </button>
       </header>
 
@@ -243,20 +267,24 @@ export function App() {
           key={editing.event.id}
           event={editing.event}
           isNew={editing.isNew}
+          readOnlyFrom={editing.readOnlyFrom}
           defaultColor={calendarColors.get(editing.event.calendarId) ?? FALLBACK_COLOR}
           onSave={save}
           onDelete={remove}
           onClose={closeEditing}
         />
       )}
-      {showIssues && (
-        <IssuePanel
-          projects={data.projects}
-          issues={data.issues}
-          onSaveProject={saveProject}
-          onNewIssue={newIssue}
-          onEditIssue={(issue) => setIssueEditing({ issue, isNew: false })}
-          onClose={() => setShowIssues(false)}
+      {showCalendars && (
+        <CalendarPanel
+          calendars={data.calendars}
+          status={data.external.status}
+          now={now}
+          hour12={settings.hour12}
+          onAddIcs={addIcs}
+          onUpdate={(patch) => void updateCalendar(patch)}
+          onRemove={(id) => void removeCalendar(id)}
+          onRefresh={refreshCalendars}
+          onClose={() => setShowCalendars(false)}
         />
       )}
       {issueEditing && (
@@ -265,6 +293,7 @@ export function App() {
           issue={issueEditing.issue}
           isNew={issueEditing.isNew}
           projects={data.projects}
+          issues={data.issues}
           onSave={saveIssue}
           onDelete={removeIssue}
           onClose={closeIssueEditing}

@@ -1,0 +1,81 @@
+/*
+ * 디자인 토큰. 출처는 디자인 시스템 "AI 개발 관리 콘솔"(tokens.json)의 다크 테마이며 값을 그대로 옮겼다.
+ * 색·간격·모서리·그림자는 여기 토큰만 쓰고 화면 CSS 에 값을 직접 적지 않는다.
+ * 예외: 일정·프로젝트 색(사용자가 고르는 데이터)과 투명 위젯의 배경 불투명도.
+ */
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/IBMPlexSansKR-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/IBMPlexSansKR-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/IBMPlexSansKR-SemiBold.woff2') format('woff2');
+}
+/* 식별자(이슈 키)용. key 스타일(12px Bold)만 쓰므로 Bold 만 싣는다. 한글은 D2Coding → 시스템 고정폭으로 대체된다. */
+@font-face {
+  font-family: 'MesloLGS NF';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/MesloLGSNF-Bold.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+
+  /* 면: 가장자리 → 패널 → 본문 순으로 밝아진다 */
+  --surface-sunken: #101214;
+  --surface-100: #15181a;
+  --surface-200: #1b1f22;
+  --surface-300: #252a2e;
+  --line: #2f353a;
+
+  --ink: #e6eaed;
+  --ink-muted: #9aa4ac;
+
+  /* 주요 동작·선택 */
+  --brand: #3fbfa6;
+  --on-brand: #0b1a16;
+  --brand-soft: #173430;
+
+  /* 상태: 점·아이콘·글자에만 쓰고 넓은 면을 채우지 않는다 */
+  --success: #6cc46f;
+  --warning: #e8b04a;
+  --danger: #f07a6e;
+  --info: #7aa7e0;
+  --focus-ring: var(--brand);
+
+  --font-sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-mono: 'MesloLGS NF', 'D2Coding', ui-monospace, Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* 떠 있는 것(대화상자·메뉴)에만 */
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.32);
+
+  --sidebar: 260px;
+  --tab-height: 36px;
+  --row-height: 28px;
+
+  /* 달력 전용 별칭 */
+  --sun: var(--danger);
+  --sat: var(--info);
+  --gutter: 58px;
+}

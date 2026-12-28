@@ -21,6 +21,12 @@ export interface E2EStep {
   expect?: unknown
   /** 캡처 파일 이름 */
   shot?: string
+  /** 단계 실행 전에 파일을 쓴다(외부 캘린더 파일이 바뀐 상황을 만들 때) */
+  writeFile?: { path: string; content: string }
+  /** 조작·캡처할 창. 생략하면 위젯, 'issues' 는 일감 관리 창(열릴 때까지 기다린다) */
+  window?: 'issues'
+  /** 단계 실행 후 추가로 기다릴 시간(ms). 비동기 처리 결과를 다음 단계에서 확인할 때 쓴다. */
+  wait?: number
 }
 
 /** 렌더러에 주입하는 조작 도우미 */
@@ -50,19 +56,42 @@ window.t = {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
-export function runE2E(win: BrowserWindow, scenarioPath: string): void {
+/** 단계가 가리키는 창을 찾아 화면이 그려지고 도우미가 주입될 때까지 기다린다. */
+async function prepare(target: () => BrowserWindow | null): Promise<BrowserWindow> {
+  for (let i = 0; i < 40; i++) {
+    const w = target()
+    if (w && !w.isDestroyed() && !w.webContents.isLoading()) {
+      const ready = await w.webContents
+        .executeJavaScript(`Boolean(document.querySelector('#root > *'))`)
+        .catch(() => false)
+      if (ready) {
+        await w.webContents.executeJavaScript(`if (!window.t) { ${HELPERS} }; true`)
+        return w
+      }
+    }
+    await sleep(150)
+  }
+  throw new Error('창이 열리지 않았습니다')
+}
+
+export function runE2E(
+  win: BrowserWindow,
+  scenarioPath: string,
+  windowByName: (name: E2EStep['window']) => BrowserWindow | null
+): void {
   win.webContents.once('did-finish-load', async () => {
     const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8')) as E2EScenario
     const results: { name: string; pass: boolean; value?: unknown; error?: string; shot?: string }[] = []
     mkdirSync(scenario.outDir, { recursive: true })
     try {
       await sleep(800)
-      await win.webContents.executeJavaScript(`${HELPERS}; true`)
       for (const step of scenario.steps) {
         const result: (typeof results)[number] = { name: step.name, pass: true, shot: step.shot }
         try {
+          if (step.writeFile) writeFileSync(step.writeFile.path, step.writeFile.content, 'utf8')
+          const target = await prepare(() => windowByName(step.window))
           if (step.js) {
-            const json = await win.webContents.executeJavaScript(
+            const json = await target.webContents.executeJavaScript(
               `Promise.resolve((() => (${step.js}))()).then((v) => JSON.stringify(v === undefined ? null : v))`
             )
             result.value = JSON.parse(json)
@@ -72,11 +101,12 @@ export function runE2E(win: BrowserWindow, scenarioPath: string): void {
           result.pass = false
           result.error = String(err)
         }
-        await sleep(350)
+        await sleep(350 + (step.wait ?? 0))
         if (step.shot) {
           const file = join(scenario.outDir, step.shot)
           mkdirSync(dirname(file), { recursive: true })
-          writeFileSync(file, (await win.webContents.capturePage()).toPNG())
+          const target = windowByName(step.window)
+          if (target) writeFileSync(file, (await target.webContents.capturePage()).toPNG())
         }
         results.push(result)
       }

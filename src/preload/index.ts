@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Api, Settings } from '../shared/types'
+import type { Api, ExternalData, IssueData, Settings } from '../shared/types'
 
 const api: Api = {
   load: () => ipcRenderer.invoke('data:load'),
@@ -9,6 +9,24 @@ const api: Api = {
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   saveIssue: (issue) => ipcRenderer.invoke('issue:save', issue),
   deleteIssue: (id) => ipcRenderer.invoke('issue:delete', id),
+  deleteProject: (id) => ipcRenderer.invoke('project:delete', id),
+  saveIssues: (issues) => ipcRenderer.invoke('issue:saveMany', issues),
+  openIssueWindow: () => ipcRenderer.send('issueWindow:open'),
+  onIssuesChanged: (cb) => {
+    const listener = (_e: unknown, data: IssueData): void => cb(data)
+    ipcRenderer.on('issues:changed', listener)
+    return () => ipcRenderer.removeListener('issues:changed', listener)
+  },
+  addIcsCalendar: (input) => ipcRenderer.invoke('calendar:addIcs', input),
+  updateCalendar: (patch) => ipcRenderer.invoke('calendar:update', patch),
+  removeCalendar: (id) => ipcRenderer.invoke('calendar:remove', id),
+  refreshCalendars: () => ipcRenderer.invoke('calendar:refresh'),
+  pickIcsFile: () => ipcRenderer.invoke('calendar:pickFile'),
+  onExternalChanged: (cb) => {
+    const listener = (_e: unknown, data: ExternalData): void => cb(data)
+    ipcRenderer.on('external:changed', listener)
+    return () => ipcRenderer.removeListener('external:changed', listener)
+  },
   resizeWindow: (width, height) => ipcRenderer.send('window:resize', width, height),
   onSettingsChanged: (cb) => {
     const listener = (_e: unknown, settings: Settings): void => cb(settings)
