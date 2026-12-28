@@ -1,13 +1,17 @@
 import { useMemo } from 'react'
 import { ISSUE_PRIORITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL } from '../../../shared/issues'
-import type { Issue, IssueStatus, IssueType, Project } from '../../../shared/types'
+import type { Issue, IssueHierarchy, IssueLink, IssueStatus, IssueType, Project } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { Due } from './Due'
-import { buildWbsTree, moveIssue, type WbsNode } from '../../../shared/wbs'
+import { buildWbsTree, defaultChildType, moveIssue, type WbsNode } from '../../../shared/wbs'
+import { Marks, type IssueMarks } from './Marks'
 
 interface Props {
   project: Project
   issues: Issue[]
+  hierarchy: IssueHierarchy
+  links: IssueLink[]
+  marks: IssueMarks
   /** 'YYYY-MM-DD' */
   today: string
   onOpen(issue: Issue): void
@@ -25,9 +29,6 @@ interface Row {
   parentId?: string
 }
 
-/** 하위로 추가할 때의 기본 유형. 하위 일감 아래에는 둘 수 없다. */
-const CHILD_TYPE: Partial<Record<IssueType, IssueType>> = { epic: 'task', story: 'subtask', task: 'subtask', bug: 'subtask' }
-
 const DETACHED_REASON: Record<NonNullable<WbsNode['detached']>, string> = {
   missing: '상위 이슈가 삭제되어 최상위에 표시합니다.',
   'cross-project': '상위 이슈가 다른 프로젝트에 있어 최상위에 표시합니다.',
@@ -43,8 +44,8 @@ const options = <T extends string>(labels: Record<T, string>) =>
   ))
 
 /** 프로젝트의 이슈를 WBS 트리 순서의 표로 보여 준다(번호·계층·진척도·순서 변경). 검색·필터는 목록 보기에 있다. */
-export function WbsTable({ project, issues, today, onOpen, onSetStatus, onAddChild, onMove }: Props) {
-  const tree = useMemo(() => buildWbsTree(issues, project.id), [issues, project.id])
+export function WbsTable({ project, issues, hierarchy, links, marks, today, onOpen, onSetStatus, onAddChild, onMove }: Props) {
+  const tree = useMemo(() => buildWbsTree(issues, project.id, { hierarchy, links }), [issues, project.id, hierarchy, links])
   const rows = useMemo(() => {
     const out: Row[] = []
     const walk = (siblings: WbsNode[], parentId?: string): void =>
@@ -58,7 +59,7 @@ export function WbsTable({ project, issues, today, onOpen, onSetStatus, onAddChi
 
   const move = (row: Row, dir: -1 | 1): void => {
     // moveIssue 의 위치는 자신을 뺀 형제 목록 기준이다.
-    const result = moveIssue(issues, row.node.issue.id, { parentId: row.parentId, index: row.index + dir })
+    const result = moveIssue(issues, row.node.issue.id, { parentId: row.parentId, index: row.index + dir }, hierarchy)
     if (result.ok) onMove(result.changed)
   }
 
@@ -89,7 +90,7 @@ export function WbsTable({ project, issues, today, onOpen, onSetStatus, onAddChi
               {rows.map((row) => {
                 const { node, siblings, index } = row
                 const { issue, rollup } = node
-                const childType = CHILD_TYPE[issue.type]
+                const childType = defaultChildType(issue.type, hierarchy)
                 return (
                   <tr key={issue.id} className={`issue-tr wbs-row status-${issue.status} type-${issue.type}`} data-key={issue.key}>
                     <td className="wbs-no">{node.wbs}</td>
@@ -104,6 +105,7 @@ export function WbsTable({ project, issues, today, onOpen, onSetStatus, onAddChi
                       >
                         {issue.title}
                       </button>
+                      <Marks id={issue.id} marks={marks} />
                       {node.detached && (
                         <span className="badge" title={DETACHED_REASON[node.detached]}>
                           상위 연결 오류

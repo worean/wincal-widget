@@ -1364,3 +1364,82 @@ html[data-window='issues'] .error-screen {
 .tev-grip-b {
   bottom: 0;
 }
+
+/* ---------- 이슈 연결 ---------- */
+
+.issue-dialog {
+  width: min(440px, calc(100% - 32px));
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.links-title {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.link-row,
+.link-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.link-relation {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.link-row[data-relation='blocked-by'] .link-relation {
+  color: var(--warning);
+}
+
+.link-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.link-title.status-done {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.link-add select[name='linkTarget'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.link-blocked,
+.form-error {
+  margin: 0;
+  color: var(--warning);
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+/* 연결에서 나온 배지: 차단은 주의색, 중복은 흐린 색 */
+.badge.mark-blocked,
+.brief-blocked {
+  color: var(--warning);
+}
+
+.badge.mark-duplicate {
+  color: var(--ink-muted);
+}
+
+.brief-blocked {
+  flex: none;
+  font-size: 11px;
+}

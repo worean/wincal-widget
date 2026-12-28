@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildBriefing, type ProjectSummary } from '../../../shared/briefing'
-import type { Issue, IssueData, IssueStatus, IssueType, Project, Theme } from '../../../shared/types'
+import { statusBlockReason } from '../../../shared/links'
+import { DEFAULT_ISSUE_HIERARCHY, type Issue, type IssueData, type IssueHierarchy, type IssueLink, type IssueStatus, type IssueType, type Project, type Theme } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { IssueDialog } from '../components/IssueDialog'
 import { ymd } from '../lib/date'
 import { useTheme } from '../lib/theme'
 import { Board } from './Board'
+import { HierarchyDialog } from './HierarchyDialog'
 import { IssueList } from './IssueList'
+import { buildMarks } from './Marks'
 import { Overview } from './Overview'
 import { ProjectDialog } from './ProjectDialog'
 import { WbsTable } from './WbsTable'
@@ -44,18 +47,24 @@ export function IssueApp() {
   const [selection, setSelection] = useState<Selection>('all')
   const [tab, setTab] = useState<Tab>('list')
   const [theme, setTheme] = useState<Theme>()
+  const [hierarchy, setHierarchy] = useState<IssueHierarchy>(DEFAULT_ISSUE_HIERARCHY)
+  const [showHierarchy, setShowHierarchy] = useState(false)
   const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
   /** null: 닫힘, 'new': 새 프로젝트, 그 외: 편집할 프로젝트 */
   const [projectEditing, setProjectEditing] = useState<Project | 'new' | null>(null)
 
   useEffect(() => {
     document.title = 'WinCal 일감 관리'
-    void window.api.load().then(({ projects, issues, settings }) => {
-      setData({ projects, issues })
+    void window.api.load().then(({ projects, issues, links, settings }) => {
+      setData({ projects, issues, links })
       setTheme(settings.theme)
+      setHierarchy(settings.issueHierarchy)
     })
     // 테마는 위젯의 설정에서 바꾼다.
-    const offSettings = window.api.onSettingsChanged((settings) => setTheme(settings.theme))
+    const offSettings = window.api.onSettingsChanged((settings) => {
+      setTheme(settings.theme)
+      setHierarchy(settings.issueHierarchy)
+    })
     // 위젯(브리핑의 완료 처리 등)에서 바꾼 내용도 여기로 온다.
     const off = window.api.onIssuesChanged(setData)
     const timer = setInterval(() => setToday(ymd(new Date())), 60_000)
@@ -67,23 +76,35 @@ export function IssueApp() {
   }, [])
 
   const summaries = useMemo(
-    () => (data ? buildBriefing(data.projects, data.issues, [], today).projects : []),
-    [data, today]
+    () => (data ? buildBriefing(data.projects, data.issues, [], today, { hierarchy, links: data.links }).projects : []),
+    [data, today, hierarchy]
   )
+  const marks = useMemo(() => buildMarks(data?.issues ?? [], data?.links ?? []), [data])
+  const closeHierarchy = useCallback(() => setShowHierarchy(false), [])
   const closeIssueEditing = useCallback(() => setIssueEditing(null), [])
   useTheme(theme)
 
   if (!data) return null
-  const { projects, issues } = data
+  const { projects, issues, links } = data
   const project = projects.find((p) => p.id === selection)
   const summary: ProjectSummary | undefined = summaries.find((s) => s.project.id === selection)
 
   const saveIssue = async (issue: Issue): Promise<void> => {
+    // 차단된 이슈를 진행 중·완료로 바꾸려 하면 이유를 알림으로 보여 준다(ErrorBoundary).
+    const reason = statusBlockReason(issue, issues.find((i) => i.id === issue.id)?.status, issue.status, issues, links)
+    if (reason) throw new Error(reason)
     setData(await window.api.saveIssue(issue))
     setIssueEditing(null)
   }
   const saveIssues = async (list: Issue[]): Promise<void> => {
     if (list.length) setData(await window.api.saveIssues(list))
+  }
+  const addLink = async (link: Omit<IssueLink, 'id'>): Promise<void> => setData(await window.api.saveIssueLink(link))
+  const removeLink = async (id: string): Promise<void> => setData(await window.api.deleteIssueLink(id))
+  const saveHierarchy = (next: IssueHierarchy): void => {
+    setHierarchy(next)
+    setShowHierarchy(false)
+    void window.api.updateSettings({ issueHierarchy: next })
   }
   const removeIssue = async (id: string): Promise<void> => {
     setData(await window.api.deleteIssue(id))
@@ -133,6 +154,11 @@ export function IssueApp() {
         <button type="button" className="btn side-add" onClick={() => setProjectEditing('new')}>
           <Icon name="plus" size={14} />
           프로젝트 추가
+        </button>
+        <span className="spacer" />
+        <button type="button" className="btn side-add side-hierarchy" onClick={() => setShowHierarchy(true)}>
+          <Icon name="settings" size={14} />
+          유형 구조
         </button>
       </aside>
 
@@ -195,6 +221,7 @@ export function IssueApp() {
                 project={project}
                 issues={issues}
                 today={today}
+                marks={marks}
                 onOpen={openIssue}
                 onSetStatus={setStatus}
               />
@@ -203,6 +230,9 @@ export function IssueApp() {
                 key={project.id}
                 project={project}
                 issues={issues}
+                hierarchy={hierarchy}
+                links={links}
+                marks={marks}
                 today={today}
                 onOpen={openIssue}
                 onSetStatus={setStatus}
@@ -210,7 +240,7 @@ export function IssueApp() {
                 onMove={(changed) => void saveIssues(changed)}
               />
             ) : (
-              <Board project={project} issues={issues} today={today} onOpen={openIssue} onSetStatus={setStatus} />
+              <Board project={project} issues={issues} marks={marks} today={today} onOpen={openIssue} onSetStatus={setStatus} />
             )}
           </>
         )}
@@ -223,11 +253,16 @@ export function IssueApp() {
           isNew={issueEditing.isNew}
           projects={projects}
           issues={issues}
+          hierarchy={hierarchy}
+          links={links}
+          onAddLink={(link) => void addLink(link)}
+          onRemoveLink={(id) => void removeLink(id)}
           onSave={(issue) => void saveIssue(issue)}
           onDelete={(id) => void removeIssue(id)}
           onClose={closeIssueEditing}
         />
       )}
+      {showHierarchy && <HierarchyDialog hierarchy={hierarchy} onSave={saveHierarchy} onClose={closeHierarchy} />}
       {projectEditing && (
         <ProjectDialog
           project={projectEditing === 'new' ? undefined : projectEditing}

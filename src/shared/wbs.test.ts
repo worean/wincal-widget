@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { Issue } from './types'
+import { DEFAULT_ISSUE_HIERARCHY, type Issue, type IssueHierarchy, type IssueLink } from './types'
 import {
+  allowedChildTypes,
   allowedParents,
   allowedParentTypes,
   buildWbsTree,
   canBeChildOf,
+  defaultChildType,
   flattenWbs,
   moveIssue,
   rollupProject,
@@ -43,19 +45,64 @@ const sample = (): Issue[] => [
 ]
 
 describe('계층 규칙', () => {
-  it('에픽 > 스토리/일감/버그 > 하위 일감만 허용한다', () => {
+  it('기본 구조: 에픽은 에픽 외 모든 유형, 스토리는 일감·버그·하위 일감, 일감은 하위 일감만, 버그·하위 일감은 하위 없음', () => {
+    expect(allowedChildTypes('epic')).toEqual(['story', 'task', 'bug', 'subtask'])
+    expect(allowedChildTypes('story')).toEqual(['task', 'bug', 'subtask'])
+    expect(allowedChildTypes('task')).toEqual(['subtask'])
+    expect(allowedChildTypes('bug')).toEqual([])
+    expect(allowedChildTypes('subtask')).toEqual([])
+
     expect(allowedParentTypes('epic')).toEqual([])
     expect(allowedParentTypes('story')).toEqual(['epic'])
-    expect(allowedParentTypes('subtask')).toEqual(['story', 'task', 'bug'])
+    expect(allowedParentTypes('bug')).toEqual(['epic', 'story'])
+    expect(allowedParentTypes('subtask')).toEqual(['epic', 'story', 'task'])
 
     expect(canBeChildOf('task', 'epic')).toBe(true)
-    expect(canBeChildOf('bug', 'epic')).toBe(true)
-    expect(canBeChildOf('subtask', 'bug')).toBe(true)
-    expect(canBeChildOf('subtask', 'epic')).toBe(false)
-    expect(canBeChildOf('task', 'story')).toBe(false)
+    expect(canBeChildOf('subtask', 'epic')).toBe(true)
+    expect(canBeChildOf('task', 'story')).toBe(true)
+    expect(canBeChildOf('subtask', 'bug')).toBe(false)
+    expect(canBeChildOf('task', 'task')).toBe(false)
     expect(canBeChildOf('task', 'subtask')).toBe(false)
     expect(canBeChildOf('epic', 'epic')).toBe(false)
-    expect(canBeChildOf('story', 'subtask')).toBe(false)
+  })
+
+  it('유형 구조를 바꾸면 그 구조를 따른다', () => {
+    const custom: IssueHierarchy = { epic: ['epic', 'story'], story: ['task'], task: ['task', 'subtask'], bug: ['subtask'], subtask: [] }
+    expect(canBeChildOf('epic', 'epic', custom)).toBe(true)
+    expect(canBeChildOf('task', 'task', custom)).toBe(true)
+    expect(canBeChildOf('subtask', 'bug', custom)).toBe(true)
+    expect(canBeChildOf('bug', 'epic', custom)).toBe(false)
+    expect(allowedParentTypes('subtask', custom)).toEqual(['task', 'bug'])
+
+    const issues = [issue('a'), issue('b', { parentId: 'a' }), issue('c', { parentId: 'b' }), issue('e', { type: 'epic' }), issue('g', { type: 'bug', parentId: 'e' })]
+    // 기본 구조에서는 일감 아래 일감, 사용자 구조에서는 에픽 아래 버그가 규칙 위반이다.
+    expect(outline(issues)).toEqual(['1 a', '2 b', '3 c', '4 e', '4.1 g'])
+    expect(flattenWbs(buildWbsTree(issues, 'p1', { hierarchy: custom })).map((n) => `${n.wbs} ${n.issue.id}`)).toEqual([
+      '1 a',
+      '1.1 b',
+      '1.1.1 c',
+      '2 e',
+      '3 g'
+    ])
+    expect(validateParent(issues, 'c', 'b', custom)).toBeUndefined()
+    // 같은 유형끼리 겹칠 수 있어도 순환은 막는다.
+    expect(validateParent(issues, 'a', 'c', custom)).toBe('cycle')
+    expect(moveIssue(issues, 'g', { parentId: 'e' }, custom)).toEqual({ ok: false, reason: 'invalid-type' })
+  })
+
+  it('하위 추가의 기본 유형: 에픽은 일감, 그 외는 하위 일감, 둘 수 없으면 없다', () => {
+    expect(defaultChildType('epic')).toBe('task')
+    expect(defaultChildType('story')).toBe('subtask')
+    expect(defaultChildType('task')).toBe('subtask')
+    expect(defaultChildType('bug')).toBeUndefined()
+    expect(defaultChildType('bug', { ...DEFAULT_ISSUE_HIERARCHY, bug: ['task'] })).toBe('task')
+  })
+
+  it('다른 이슈의 중복은 진척도에서 뺀다', () => {
+    const issues = [issue('a', { status: 'done' }), issue('b'), issue('dup')]
+    expect(rollupProject(issues, 'p1')).toMatchObject({ leafCount: 3, leafDone: 1, progress: 33 })
+    const links: IssueLink[] = [{ id: 'l', type: 'duplicates', fromId: 'dup', toId: 'b' }]
+    expect(rollupProject(issues, 'p1', { links })).toMatchObject({ leafCount: 2, leafDone: 1, progress: 50 })
   })
 
   it('상위 없이 최상위에 두는 것은 모든 유형에 허용한다', () => {
@@ -77,8 +124,8 @@ describe('validateParent', () => {
     expect(validateParent(issues, 'b1', 'x1')).toBe('cross-project')
     expect(validateParent(issues, 'b1', 'b1')).toBe('cycle')
     expect(validateParent(issues, 'e1', 'st1')).toBe('cycle')
-    expect(validateParent(issues, 'b1', 's1')).toBe('invalid-type')
-    expect(validateParent(issues, 'st1', 'e1')).toBe('invalid-type')
+    expect(validateParent(issues, 'st1', 'b1')).toBe('invalid-type')
+    expect(validateParent(issues, 'e2', 'e1')).toBe('invalid-type')
   })
 
   it('이미 순환이 있는 데이터에서도 끝난다', () => {
@@ -88,8 +135,8 @@ describe('validateParent', () => {
   })
 
   it('allowedParents 는 고를 수 있는 상위 이슈만 돌려준다', () => {
-    expect(allowedParents(issues, 'b1').map((i) => i.id)).toEqual(['e1', 'e2'])
-    expect(allowedParents(issues, 'st1').map((i) => i.id)).toEqual(['s1', 't1', 'b1'])
+    expect(allowedParents(issues, 'b1').map((i) => i.id)).toEqual(['e1', 's1', 'e2'])
+    expect(allowedParents(issues, 'st1').map((i) => i.id)).toEqual(['e1', 's1', 't1', 'e2'])
     expect(allowedParents(issues, 'e1')).toEqual([])
   })
 })
@@ -175,11 +222,11 @@ describe('buildWbsTree: 잘못된 데이터', () => {
       issue('t', { parentId: 'e' }),
       issue('t2', { parentId: 't' }), // 일감 아래 일감
       issue('s', { type: 'subtask', parentId: 't2' }),
-      issue('s2', { type: 'subtask', parentId: 'e' }), // 에픽 바로 아래 하위 일감
+      issue('s2', { type: 'subtask', parentId: 'e' }), // 에픽 바로 아래 하위 일감(허용)
       issue('e2', { type: 'epic', parentId: 'e' }) // 에픽 아래 에픽
     ]
-    expect(outline(issues)).toEqual(['1 e', '1.1 t', '2 t2', '2.1 s', '3 s2', '4 e2'])
-    expect(detached(issues)).toMatchObject({ t2: 'invalid-type', s2: 'invalid-type', e2: 'invalid-type', s: undefined })
+    expect(outline(issues)).toEqual(['1 e', '1.1 t', '1.2 s2', '2 t2', '2.1 s', '3 e2'])
+    expect(detached(issues)).toMatchObject({ t2: 'invalid-type', s2: undefined, e2: 'invalid-type', s: undefined })
   })
 
   it('상위가 없는 하위 일감도 최상위에 정상으로 둔다', () => {
@@ -363,8 +410,8 @@ describe('moveIssue', () => {
 
   it('계층 규칙을 어기는 이동을 거부한다', () => {
     const issues = [...sample(), issue('x', { type: 'epic', projectId: 'p2' })]
-    expect(moveIssue(issues, 'b1', { parentId: 's1' })).toEqual({ ok: false, reason: 'invalid-type' })
-    expect(moveIssue(issues, 'st1', { parentId: 'e1' })).toEqual({ ok: false, reason: 'invalid-type' })
+    expect(moveIssue(issues, 'st1', { parentId: 'b1' })).toEqual({ ok: false, reason: 'invalid-type' })
+    expect(moveIssue(issues, 't1', { parentId: 'b1' })).toEqual({ ok: false, reason: 'invalid-type' })
     expect(moveIssue(issues, 'e2', { parentId: 'e1' })).toEqual({ ok: false, reason: 'invalid-type' })
     expect(moveIssue(issues, 'b1', { parentId: 'x' })).toEqual({ ok: false, reason: 'cross-project' })
     expect(moveIssue(issues, 'b1', { parentId: 'gone' })).toEqual({ ok: false, reason: 'missing' })

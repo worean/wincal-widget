@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, screen, Tray } from 'electron'
 import { join } from 'node:path'
-import type { CalendarEvent, CalendarPatch, GoogleEventDraft, Issue, IssueData, Project, Settings } from '../shared/types'
+import type { CalendarEvent, CalendarPatch, GoogleEventDraft, Issue, IssueData, IssueLink, Project, Settings } from '../shared/types'
 import { runE2E } from './e2e'
 import { attachDesktopPin } from './desktopPin'
 import { store, type WindowBounds } from './store'
@@ -320,6 +320,8 @@ function registerIpc(): void {
   ipcMain.handle('issue:save', (_e, issue: Issue) => issuesChanged(store.saveIssue(issue)))
   ipcMain.handle('issue:saveMany', (_e, issues: Issue[]) => issuesChanged(store.saveIssues(issues)))
   ipcMain.handle('issue:delete', (_e, id: string) => issuesChanged(store.deleteIssue(id)))
+  ipcMain.handle('issueLink:save', (_e, link: Omit<IssueLink, 'id'>) => issuesChanged(store.saveIssueLink(link)))
+  ipcMain.handle('issueLink:delete', (_e, id: string) => issuesChanged(store.deleteIssueLink(id)))
   ipcMain.on('issueWindow:open', () => openIssueWindow())
   ipcMain.on('window:resize', (_e, width: number, height: number) => {
     if (!win || store.settings().locked) return

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ISSUE_PRIORITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL } from '../../../shared/issues'
 import { Icon } from '../components/Icon'
 import { Due } from './Due'
+import { Marks, type IssueMarks } from './Marks'
 import type { Issue, IssuePriority, IssueStatus, IssueType, Project } from '../../../shared/types'
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
   issues: Issue[]
   /** 'YYYY-MM-DD' */
   today: string
+  marks: IssueMarks
   onOpen(issue: Issue): void
   onSetStatus(issue: Issue, status: IssueStatus): void
 }
@@ -50,7 +52,7 @@ const options = <T extends string>(labels: Record<T, string>) =>
   ))
 
 /** 프로젝트의 이슈를 계층 없이 한 줄씩 보여 주는 목록. 검색·필터·열 정렬을 한다. */
-export function IssueList({ project, issues, today, onOpen, onSetStatus }: Props) {
+export function IssueList({ project, issues, today, marks, onOpen, onSetStatus }: Props) {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<IssueStatus | ''>('')
   const [type, setType] = useState<IssueType | ''>('')
@@ -147,6 +149,7 @@ export function IssueList({ project, issues, today, onOpen, onSetStatus }: Props
                       <button type="button" className="row-title" onClick={() => onOpen(issue)}>
                         {issue.title}
                       </button>
+                      <Marks id={issue.id} marks={marks} />
                     </td>
                     <td>
                       <select

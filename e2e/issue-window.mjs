@@ -80,7 +80,7 @@ export default function scenario({ day }) {
     W({ name: '추정 시간이 진척도 가중치로 쓰인다(1/6 → 17%)', js: `t.text('.header-progress-text')`, expect: ['1/4 · 17%'] }),
 
     W({ name: '하위 일감(WCW-6)을 연다', js: `t.click('.wbs-row[data-key="WCW-6"] .wbs-title')` }),
-    W({ name: '상위 이슈는 바로 윗 단계 유형만 고를 수 있다', js: parentOptions, expect: ['WCW-2', 'WCW-3', 'WCW-4', 'WCW-5'] }),
+    W({ name: '상위 이슈는 유형 구조가 허용하는 이슈만 고를 수 있다(하위 일감: 에픽·일감, 버그 제외)', js: parentOptions, expect: ['WCW-1', 'WCW-2', 'WCW-3', 'WCW-5'] }),
     W({ name: '(유형을 일감으로 바꿔 본다)', js: `t.set('[name=type]', 'task')` }),
     W({ name: '유형을 바꾸면 후보가 에픽으로 바뀌고 맞지 않는 상위는 풀린다', js: `[${parentOptions}, t.q('[name=parentId]').value]`, expect: [['WCW-1'], ''] }),
     W({ name: '(취소)', js: `t.click(t.byText('취소'))` }),

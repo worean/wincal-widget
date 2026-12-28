@@ -18,7 +18,8 @@ Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니
 | 3 | 일감 관리 창(별도 창): 전체 현황, 프로젝트별 목록·보드·WBS 보기, 프로젝트 추가/설정/삭제, 이슈 등록/편집/삭제(유형·상태·우선순위·기간·추정/소요 시간·상위 이슈) | 구현됨 · 보드 끌어 놓기는 수동 검증 필요 |
 | 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음), 달력 필터(이슈 유형·캘린더·프로젝트 중첩) | 구현됨 |
 | 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
-| 3 | 일감 관리 확장(워크플로 편집, 레이블, 이슈 링크·댓글, 스프린트, 타임라인) | 계획 |
+| 3 | 유형 구조 설정(유형별로 둘 수 있는 하위 유형), 이슈 연결(차단·중복·관련 — 차단된 이슈는 진행 불가, 중복은 진척도 제외·원본과 함께 완료) | 구현됨 |
+| 3 | 일감 관리 확장(워크플로 편집, 레이블, 댓글, 스프린트, 타임라인) | 계획 |
 | - | Windows 설치 파일 패키징 | 구현됨 · 설치 동작은 수동 검증 필요 |
 
 기능별 요구사항과 설계는 [docs/README.md](docs/README.md) 에서 찾을 수 있습니다.
@@ -47,7 +48,7 @@ npm install        # 의존성 설치 (Electron 바이너리 포함)
 npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
 npm run typecheck  # 타입 검사
 npm test           # 단위 테스트
-npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window | theme | google-event | filter | drag | event-drag, 결과: reports/latest)
+npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window | theme | google-event | filter | drag | event-drag | issue-links, 결과: reports/latest)
 npm run build      # out/ 에 빌드
 npm start          # 빌드 결과 실행
 npm run pack       # dist/win-unpacked 에 설치 없이 실행 가능한 앱 생성 (패키징 확인용)
@@ -89,13 +90,14 @@ src/
     src/tokens.css     디자인 시스템 토큰(색·글꼴·간격·모서리, 다크·라이트 테마)과 글꼴 등록
     src/assets/fonts/  IBM Plex Sans KR, MesloLGS NF (라이선스: public/licenses/)
     src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, FilterPanel(달력 필터), Icon(Lucide 아이콘), ErrorBoundary(오류 표시)
-    src/issues/        일감 관리 창: IssueApp, Overview(전체 현황), IssueList(목록), Board(보드), WbsTable(WBS), ProjectDialog, Due(기한 표시)
+    src/issues/        일감 관리 창: IssueApp, Overview(전체 현황), IssueList(목록), Board(보드), WbsTable(WBS), ProjectDialog, HierarchyDialog(유형 구조), Marks(차단·중복 배지), Due(기한 표시)
     src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트, theme.ts(테마 적용)
   shared/
     types.ts         데이터 모델, IPC Api 인터페이스, 기본 설정
     issues.ts        이슈 → 달력 일정 변환 + 테스트
     briefing.ts      오늘 할 일 브리핑 계산 + 테스트
     wbs.ts           WBS 트리, 계층 규칙, 진척도 롤업 + 테스트
+    links.ts         이슈 연결(차단·중복·관련) 규칙 + 테스트
 e2e/               E2E 실행기(index.mjs)와 시나리오
 scripts/           test.mjs(테스트 실행 래퍼), make-icon.mjs(아이콘 생성)
 resources/         앱에 포함되는 리소스: menu/(트레이 메뉴 아이콘, `npm run menu-icons` 로 생성)

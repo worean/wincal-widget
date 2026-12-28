@@ -25,6 +25,8 @@ export interface Settings {
   theme: Theme
   /** 달력에서 숨길 이슈 유형(필터). 에픽은 기간이 길어 기본으로 숨긴다. */
   hiddenIssueTypes: IssueType[]
+  /** 이슈 유형별로 하위에 둘 수 있는 유형(유형 계층 구조). 일감 관리 창에서 바꾼다. */
+  issueHierarchy: IssueHierarchy
 }
 
 /** 일정의 출처. local 외에는 이후 단계에서 연동된다. */
@@ -165,6 +167,32 @@ export interface CalendarEvent {
 }
 
 export type IssueType = 'epic' | 'story' | 'task' | 'bug' | 'subtask'
+/** 화면에 나열하는 순서 */
+export const ISSUE_TYPES: IssueType[] = ['epic', 'story', 'task', 'bug', 'subtask']
+
+/** 상위 유형 → 그 아래에 둘 수 있는 하위 유형. 빈 배열이면 하위 이슈를 둘 수 없다. */
+export type IssueHierarchy = Record<IssueType, IssueType[]>
+
+export const DEFAULT_ISSUE_HIERARCHY: IssueHierarchy = {
+  epic: ['story', 'task', 'bug', 'subtask'],
+  story: ['task', 'bug', 'subtask'],
+  task: ['subtask'],
+  bug: [],
+  subtask: []
+}
+
+/** blocks: from 이 끝나야 to 를 시작할 수 있다. duplicates: from 은 to 의 중복이다. relates: 서로 참고(방향 없음) */
+export type IssueLinkType = 'blocks' | 'duplicates' | 'relates'
+
+/** 이슈 사이의 연결. 프로젝트가 달라도 걸 수 있다. */
+export interface IssueLink {
+  /** 새 연결은 빈 문자열로 보내면 main 이 부여한다. */
+  id: string
+  type: IssueLinkType
+  fromId: string
+  toId: string
+}
+
 export type IssueStatus = 'todo' | 'doing' | 'done'
 export type IssuePriority = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
 
@@ -212,6 +240,7 @@ export interface Issue {
 export interface IssueData {
   projects: Project[]
   issues: Issue[]
+  links: IssueLink[]
 }
 
 export interface AppData extends IssueData {
@@ -234,6 +263,9 @@ export interface Api {
   deleteProject(id: string): Promise<IssueData>
   /** 여러 이슈를 한 번에 저장한다(순서·상위 변경). 모두 이미 있는 이슈여야 한다. */
   saveIssues(issues: Issue[]): Promise<IssueData>
+  /** 이슈 연결을 추가한다. 만들 수 없는 연결(자기 자신, 중복, 순환)이면 거부한다. */
+  saveIssueLink(link: Omit<IssueLink, 'id'>): Promise<IssueData>
+  deleteIssueLink(id: string): Promise<IssueData>
   /** 일감 관리 창을 연다(이미 열려 있으면 앞으로 가져온다). */
   openIssueWindow(): void
   /** 어느 창에서든 프로젝트·이슈가 바뀌면 호출된다. */
@@ -271,7 +303,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showBriefing: true,
   refreshMinutes: 5,
   theme: 'dark',
-  hiddenIssueTypes: ['epic']
+  hiddenIssueTypes: ['epic'],
+  issueHierarchy: DEFAULT_ISSUE_HIERARCHY
 }
 
 export const LOCAL_CALENDAR_ID = 'local'

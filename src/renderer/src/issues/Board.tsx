@@ -3,10 +3,12 @@ import { ISSUE_PRIORITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL } from '../.
 import type { Issue, IssueStatus, Project } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { Due } from './Due'
+import { Marks, type IssueMarks } from './Marks'
 
 interface Props {
   project: Project
   issues: Issue[]
+  marks: IssueMarks
   /** 'YYYY-MM-DD' */
   today: string
   onOpen(issue: Issue): void
@@ -17,7 +19,7 @@ const COLUMNS: IssueStatus[] = ['todo', 'doing', 'done']
 const PRIORITY_ORDER = { highest: 0, high: 1, medium: 2, low: 3, lowest: 4 }
 
 /** 칸반 보드: 상태별 열에 이슈 카드를 두고, 끌어 놓거나 좌우 버튼으로 상태를 바꾼다. */
-export function Board({ project, issues, today, onOpen, onSetStatus }: Props) {
+export function Board({ project, issues, marks, today, onOpen, onSetStatus }: Props) {
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<IssueStatus | null>(null)
 
@@ -79,6 +81,7 @@ export function Board({ project, issues, today, onOpen, onSetStatus }: Props) {
                     <span className="card-title">{issue.title}</span>
                     <span className="card-meta">
                       <span className={`priority-${issue.priority}`}>{ISSUE_PRIORITY_LABEL[issue.priority]}</span>
+                      <Marks id={issue.id} marks={marks} />
                       {issue.parentId && parentKey.has(issue.parentId) && (
                         <span className="mono-key">{parentKey.get(issue.parentId)}</span>
                       )}

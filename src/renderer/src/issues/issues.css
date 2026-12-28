@@ -719,3 +719,35 @@ th[aria-sort='descending'] .sort-btn {
   display: flex;
   flex: none;
 }
+
+/* ---------- 유형 구조 설정 · 연결 배지 ---------- */
+
+.issue-app .side .spacer {
+  flex: 1;
+}
+
+.issue-app .side-hierarchy {
+  margin-bottom: var(--space-2);
+}
+
+.hierarchy-dialog {
+  width: min(520px, calc(100% - 32px));
+}
+
+.hierarchy-table {
+  width: 100%;
+}
+
+.hierarchy-table th,
+.hierarchy-table td {
+  text-align: center;
+}
+
+.hierarchy-table th[scope='row'] {
+  text-align: left;
+}
+
+.issue-tr .badge,
+.card-meta .badge {
+  margin-left: var(--space-1);
+}

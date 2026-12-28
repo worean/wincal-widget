@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
@@ -11,9 +12,11 @@ import {
   LOCAL_CALENDAR_ID,
   type Issue,
   type IssueData,
+  type IssueLink,
   type Project,
   type Settings
 } from '../shared/types'
+import { duplicatesToClose, LINK_ERROR_MESSAGE, statusBlockReason, validateLink } from '../shared/links'
 import { validateParent } from '../shared/wbs'
 
 export interface WindowBounds {
@@ -48,12 +51,29 @@ function putIssue(s: StoreFile, issue: Issue, now: string): void {
     next.key = project.key + '-' + project.nextNumber++
     next.createdAt = now
   }
+  // 차단된 이슈는 진행 중·완료로 바꾸지 않는다(D-ISS-06). 화면이 먼저 막고 이유를 보여 주므로 방어용이다.
+  if (statusBlockReason(next, prev?.status, next.status, s.issues, s.links)) next.status = prev?.status ?? 'todo'
   if (next.status === 'done') next.completedAt = prev?.completedAt ?? now
   else delete next.completedAt
   if (prev) s.issues[i] = next
   else s.issues.push(next)
   // 계층 규칙(D-ISS-01)을 어기는 상위 연결은 저장하지 않는다. 화면은 허용되는 상위만 고르게 하므로 방어용이다.
-  if (next.parentId !== undefined && validateParent(s.issues, next.id, next.parentId)) delete next.parentId
+  if (next.parentId !== undefined && validateParent(s.issues, next.id, next.parentId, s.settings.issueHierarchy)) delete next.parentId
+  if (next.status === 'done' && prev?.status !== 'done') closeDuplicates(s, next.id, now)
+}
+
+/** 원본이 완료되면 그 중복으로 등록된 이슈도 완료한다(D-ISS-06). */
+function closeDuplicates(s: StoreFile, originalId: string, now: string): void {
+  for (const dup of duplicatesToClose(originalId, s.issues, s.links)) {
+    const i = s.issues.findIndex((x) => x.id === dup.id)
+    s.issues[i] = { ...dup, status: 'done', completedAt: now, updatedAt: now }
+  }
+}
+
+/** 지워진 이슈에 걸려 있던 연결을 없앤다. */
+function dropDanglingLinks(s: StoreFile): void {
+  const ids = new Set(s.issues.map((x) => x.id))
+  s.links = s.links.filter((l) => ids.has(l.fromId) && ids.has(l.toId))
 }
 
 function read(): StoreFile {
@@ -62,7 +82,8 @@ function read(): StoreFile {
     calendars: DEFAULT_CALENDARS.map((c) => ({ ...c })),
     events: [],
     projects: [],
-    issues: []
+    issues: [],
+    links: []
   }
   const file = filePath()
   if (!existsSync(file)) return base
@@ -74,6 +95,7 @@ function read(): StoreFile {
       events: Array.isArray(raw.events) ? raw.events : [],
       projects: Array.isArray(raw.projects) ? raw.projects : [],
       issues: Array.isArray(raw.issues) ? raw.issues : [],
+      links: Array.isArray(raw.links) ? raw.links : [],
       window: raw.window,
       issueWindow: raw.issueWindow
     }
@@ -105,8 +127,8 @@ function persist(): void {
 export const store = {
   /** 외부 일정(external)은 sync/manager 가 채운다. */
   data(): Omit<AppData, 'external' | 'google'> {
-    const { settings, calendars, events, projects, issues } = get()
-    return { settings, calendars, events, projects, issues }
+    const { settings, calendars, events, projects, issues, links } = get()
+    return { settings, calendars, events, projects, issues, links }
   },
   addCalendar(calendar: CalendarSource): CalendarSource[] {
     const s = get()
@@ -167,8 +189,8 @@ export const store = {
     return s.events
   },
   issueData(): IssueData {
-    const { projects, issues } = get()
-    return { projects, issues }
+    const { projects, issues, links } = get()
+    return { projects, issues, links }
   },
   saveProject(project: Project): IssueData {
     const s = get()
@@ -201,6 +223,7 @@ export const store = {
     const s = get()
     s.projects = s.projects.filter((p) => p.id !== id)
     s.issues = s.issues.filter((x) => x.projectId !== id)
+    dropDanglingLinks(s)
     persist()
     return this.issueData()
   },
@@ -210,6 +233,26 @@ export const store = {
     s.issues = s.issues
       .filter((x) => x.id !== id)
       .map((x) => (x.parentId === id ? { ...x, parentId: undefined } : x))
+    dropDanglingLinks(s)
+    persist()
+    return this.issueData()
+  },
+  /** 이슈 연결을 추가한다. 만들 수 없는 연결이면 이유와 함께 실패한다. */
+  saveIssueLink(link: Omit<IssueLink, 'id'>): IssueData {
+    const s = get()
+    const error = validateLink(s.issues, s.links, link)
+    if (error) throw new Error(LINK_ERROR_MESSAGE[error])
+    s.links.push({ id: randomUUID(), type: link.type, fromId: link.fromId, toId: link.toId })
+    // 이미 끝난 이슈의 중복으로 등록하면 바로 완료한다.
+    if (link.type === 'duplicates' && s.issues.find((x) => x.id === link.toId)?.status === 'done') {
+      closeDuplicates(s, link.toId, new Date().toISOString())
+    }
+    persist()
+    return this.issueData()
+  },
+  deleteIssueLink(id: string): IssueData {
+    const s = get()
+    s.links = s.links.filter((l) => l.id !== id)
     persist()
     return this.issueData()
   },

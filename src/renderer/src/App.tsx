@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type PointerEvent } from 'react'
 import { buildBriefing } from '../../shared/briefing'
+import { statusBlockReason } from '../../shared/links'
 import { issuesToEvents } from '../../shared/issues'
 import {
   LOCAL_CALENDAR_ID,
@@ -90,7 +91,10 @@ export function App() {
 
   const today = ymd(now)
   const briefing = useMemo(
-    () => (data ? buildBriefing(data.projects, data.issues, events, today) : null),
+    () =>
+      data
+        ? buildBriefing(data.projects, data.issues, events, today, { hierarchy: data.settings.issueHierarchy, links: data.links })
+        : null,
     [data, events, today]
   )
 
@@ -158,7 +162,15 @@ export function App() {
     setData((d) => (d ? { ...d, ...next } : d))
     setIssueEditing(null)
   }
-  const saveIssue = async (issue: Issue): Promise<void> => applyIssueData(await window.api.saveIssue(issue))
+  const saveIssue = async (issue: Issue): Promise<void> => {
+    // 차단된 이슈를 진행 중·완료로 바꾸려 하면 이유를 알림으로 보여 준다(ErrorBoundary).
+    const prev = data.issues.find((i) => i.id === issue.id)?.status
+    const reason = statusBlockReason(issue, prev, issue.status, data.issues, data.links)
+    if (reason) throw new Error(reason)
+    applyIssueData(await window.api.saveIssue(issue))
+  }
+  // 연결은 이슈 상세를 닫지 않고 바로 반영한다.
+  const applyLinks = (next: IssueData): void => setData((d) => (d ? { ...d, ...next } : d))
   const removeIssue = async (id: string): Promise<void> => applyIssueData(await window.api.deleteIssue(id))
 
   /** 로컬 캘린더와, 쓸 수 있는 Google 캘린더의 일정만 고칠 수 있다(이슈 카드와 외부 구독 일정은 아니다). */
@@ -430,6 +442,10 @@ export function App() {
           isNew={issueEditing.isNew}
           projects={data.projects}
           issues={data.issues}
+          hierarchy={settings.issueHierarchy}
+          links={data.links}
+          onAddLink={(link) => void window.api.saveIssueLink(link).then(applyLinks)}
+          onRemoveLink={(id) => void window.api.deleteIssueLink(id).then(applyLinks)}
           onSave={saveIssue}
           onDelete={removeIssue}
           onClose={closeIssueEditing}

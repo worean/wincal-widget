@@ -1,5 +1,6 @@
 import type { CalendarEvent, Issue, Project } from './types'
-import { rollupProject } from './wbs'
+import { blockedIds } from './links'
+import { rollupProject, type WbsOptions } from './wbs'
 
 export interface ProjectSummary {
   project: Project
@@ -20,6 +21,8 @@ export interface BriefingIssue {
   project: Project
   /** 기한이 지난 일수(지연 항목만) */
   overdueDays?: number
+  /** 끝나지 않은 차단 이슈가 있어 진행할 수 없음 */
+  blocked?: boolean
 }
 
 export interface Briefing {
@@ -41,9 +44,9 @@ const dayNumber = (date: string): number => {
 
 const PRIORITY_ORDER = { highest: 0, high: 1, medium: 2, low: 3, lowest: 4 }
 
-function summarize(project: Project, issues: Issue[], today: string): ProjectSummary {
+function summarize(project: Project, issues: Issue[], today: string, opts: WbsOptions): ProjectSummary {
   // 진척도는 WBS 말단 이슈의 가중 평균(D-PLAN-02). 추정 시간이 없으면 완료 수 / 전체 수와 같다.
-  const rollup = rollupProject(issues, project.id)
+  const rollup = rollupProject(issues, project.id, opts)
   const { leafCount: total, leafDone: done, progress } = rollup
   const finished = total > 0 && done === total
   const summary: ProjectSummary = { project, total, done, progress, delayed: false }
@@ -74,11 +77,17 @@ export function buildBriefing(
   projects: Project[],
   issues: Issue[],
   events: CalendarEvent[],
-  today: string
+  today: string,
+  opts: WbsOptions = {}
 ): Briefing {
   const projectOf = new Map(projects.map((p) => [p.id, p]))
   const open = issues.filter((i) => i.status !== 'done' && i.type !== 'epic' && projectOf.has(i.projectId))
-  const wrap = (issue: Issue): BriefingIssue => ({ issue, project: projectOf.get(issue.projectId)! })
+  const blocked = blockedIds(issues, opts.links ?? [])
+  const wrap = (issue: Issue): BriefingIssue => ({
+    issue,
+    project: projectOf.get(issue.projectId)!,
+    ...(blocked.has(issue.id) ? { blocked: true } : {})
+  })
   const byPriority = (a: Issue, b: Issue): number =>
     PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || a.key.localeCompare(b.key, undefined, { numeric: true })
 
@@ -104,7 +113,7 @@ export function buildBriefing(
     .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start))
 
   return {
-    projects: projects.map((p) => summarize(p, issues, today)),
+    projects: projects.map((p) => summarize(p, issues, today, opts)),
     overdue,
     dueToday,
     doing,

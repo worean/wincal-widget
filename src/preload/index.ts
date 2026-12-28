@@ -11,6 +11,8 @@ const api: Api = {
   deleteIssue: (id) => ipcRenderer.invoke('issue:delete', id),
   deleteProject: (id) => ipcRenderer.invoke('project:delete', id),
   saveIssues: (issues) => ipcRenderer.invoke('issue:saveMany', issues),
+  saveIssueLink: (link) => ipcRenderer.invoke('issueLink:save', link),
+  deleteIssueLink: (id) => ipcRenderer.invoke('issueLink:delete', id),
   openIssueWindow: () => ipcRenderer.send('issueWindow:open'),
   onIssuesChanged: (cb) => {
     const listener = (_e: unknown, data: IssueData): void => cb(data)

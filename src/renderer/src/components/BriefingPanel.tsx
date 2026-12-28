@@ -29,11 +29,12 @@ export function BriefingPanel({ briefing, now, hour12, onComplete, onOpenIssue, 
         <h3>
           {title} <span className="count">{list.length}</span>
         </h3>
-        {list.map(({ issue, project, overdueDays }) => (
+        {list.map(({ issue, project, overdueDays, blocked }) => (
           <div className="brief-row" key={issue.id}>
             <input
               type="checkbox"
-              title="완료 처리"
+              title={blocked ? '차단됨: 먼저 끝나야 하는 이슈가 남아 있습니다' : '완료 처리'}
+              disabled={blocked}
               aria-label={`${issue.key} 완료 처리`}
               checked={false}
               onChange={() => onComplete(issue)}
@@ -47,6 +48,7 @@ export function BriefingPanel({ briefing, now, hour12, onComplete, onOpenIssue, 
               <span className="dot" style={{ background: project.color }} />
               <span className="brief-key">{issue.key}</span>
               <span className="brief-title">{issue.title}</span>
+              {blocked && <span className="brief-blocked">차단됨</span>}
               {overdueDays !== undefined && <span className="brief-late">{overdueDays}일 지남</span>}
               {kind === 'doing' && issue.dueDate && <span className="brief-meta">~{issue.dueDate.slice(5)}</span>}
             </button>

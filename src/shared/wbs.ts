@@ -1,26 +1,47 @@
-import type { Issue, IssueType } from './types'
+import { duplicateIds } from './links'
+import { DEFAULT_ISSUE_HIERARCHY, ISSUE_TYPES, type Issue, type IssueHierarchy, type IssueLink, type IssueType } from './types'
 
 /**
  * WBS 트리와 진척도 롤업(D-PLAN-01, D-PLAN-02, D-ISS-01).
  * 모두 순수 함수이며 입력을 바꾸지 않는다. 값은 저장하지 않고 조회할 때마다 계산한다.
  */
 
-/** 계층 단계: 에픽(0) > 스토리/일감/버그(1) > 하위 일감(2) */
-const TYPE_LEVEL: Record<IssueType, number> = { epic: 0, story: 1, task: 1, bug: 1, subtask: 2 }
+/** 계층과 진척도 계산에 쓰는 설정. 생략하면 기본 유형 구조, 연결 없음 */
+export interface WbsOptions {
+  hierarchy?: IssueHierarchy
+  /** 중복으로 등록된 이슈를 진척도에서 빼는 데 쓴다. */
+  links?: IssueLink[]
+}
 
-/** 이 유형의 이슈가 가질 수 있는 상위 이슈 유형. 에픽은 상위를 가질 수 없다. */
-export function allowedParentTypes(type: IssueType): IssueType[] {
-  const level = TYPE_LEVEL[type]
-  return (Object.keys(TYPE_LEVEL) as IssueType[]).filter((t) => TYPE_LEVEL[t] === level - 1)
+/** 이 유형의 이슈 아래에 둘 수 있는 하위 유형 */
+export function allowedChildTypes(type: IssueType, hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY): IssueType[] {
+  const allowed = hierarchy[type] ?? []
+  return ISSUE_TYPES.filter((t) => allowed.includes(t))
+}
+
+/** 이 유형의 이슈가 가질 수 있는 상위 이슈 유형 */
+export function allowedParentTypes(type: IssueType, hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY): IssueType[] {
+  return ISSUE_TYPES.filter((t) => hierarchy[t]?.includes(type))
+}
+
+/** "하위 추가"로 만들 때의 기본 유형. 에픽 아래는 일감, 그 외는 하위 일감을 먼저 고른다. 둘 수 없으면 undefined */
+export function defaultChildType(type: IssueType, hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY): IssueType | undefined {
+  const allowed = allowedChildTypes(type, hierarchy)
+  const preferred: IssueType = type === 'epic' ? 'task' : 'subtask'
+  return allowed.includes(preferred) ? preferred : allowed[0]
 }
 
 /**
- * 유형 규칙만으로 상하위가 가능한지 본다. 상위는 바로 윗 단계여야 한다
- * (하위 일감을 에픽 바로 아래에 둘 수 없다). 상위 없이 최상위에 두는 것은 모든 유형에 허용한다.
+ * 유형 규칙만으로 상하위가 가능한지 본다. 상위 유형의 하위 목록에 있어야 한다.
+ * 상위 없이 최상위에 두는 것은 모든 유형에 허용한다.
  */
-export function canBeChildOf(childType: IssueType, parentType: IssueType | undefined): boolean {
+export function canBeChildOf(
+  childType: IssueType,
+  parentType: IssueType | undefined,
+  hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY
+): boolean {
   if (parentType === undefined) return true
-  return TYPE_LEVEL[parentType] === TYPE_LEVEL[childType] - 1
+  return hierarchy[parentType]?.includes(childType) ?? false
 }
 
 /** 상위 연결을 쓸 수 없는 이유 */
@@ -62,7 +83,8 @@ function indexById(issues: Issue[]): Map<string, Issue> {
 export function validateParent(
   issues: Issue[],
   issueId: string,
-  parentId: string | null | undefined
+  parentId: string | null | undefined,
+  hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY
 ): ParentError | undefined {
   const byId = indexById(issues)
   const issue = byId.get(issueId)
@@ -72,13 +94,13 @@ export function validateParent(
   if (!parent) return 'missing'
   if (parent.projectId !== issue.projectId) return 'cross-project'
   if (parent.id === issue.id || reaches(parent.parentId, issue.id, byId)) return 'cycle'
-  if (!canBeChildOf(issue.type, parent.type)) return 'invalid-type'
+  if (!canBeChildOf(issue.type, parent.type, hierarchy)) return 'invalid-type'
   return undefined
 }
 
 /** issue 의 상위로 고를 수 있는 이슈 목록(상위 이슈 선택 UI 용). */
-export function allowedParents(issues: Issue[], issueId: string): Issue[] {
-  return [...indexById(issues).values()].filter((p) => validateParent(issues, issueId, p.id) === undefined)
+export function allowedParents(issues: Issue[], issueId: string, hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY): Issue[] {
+  return [...indexById(issues).values()].filter((p) => validateParent(issues, issueId, p.id, hierarchy) === undefined)
 }
 
 export interface WbsRollup {
@@ -159,12 +181,13 @@ function sumRollups(list: WbsRollup[]): WbsRollup {
   return finishRollup(weight, doneWeight, rest)
 }
 
-function rollupNode(issue: Issue, children: WbsNode[]): WbsRollup {
+function rollupNode(issue: Issue, children: WbsNode[], duplicate: boolean): WbsRollup {
   const estimate = hours(issue.estimateHours)
   const spent = hours(issue.spentHours)
   if (children.length === 0) {
     // 하위가 없는 에픽은 묶음일 뿐 작업이 아니므로 진척도에 넣지 않는다(시간 합계에는 넣는다).
-    const counted = issue.type !== 'epic'
+    // 다른 이슈의 중복도 넣지 않는다(원본만 센다).
+    const counted = issue.type !== 'epic' && !duplicate
     const weight = counted ? estimate || 1 : 0
     const done = counted && issue.status === 'done'
     return finishRollup(weight, done ? weight : 0, {
@@ -189,7 +212,9 @@ function rollupNode(issue: Issue, children: WbsNode[]): WbsRollup {
  * 잘못된 상위 연결(없는 상위, 다른 프로젝트, 순환, 유형 규칙 위반)은 버리고 그 이슈를 최상위에 둔다.
  * @param issues 전체 이슈(다른 프로젝트 이슈가 섞여 있어도 된다)
  */
-export function buildWbsTree(issues: Issue[], projectId: string): WbsTree {
+export function buildWbsTree(issues: Issue[], projectId: string, opts: WbsOptions = {}): WbsTree {
+  const hierarchy = opts.hierarchy ?? DEFAULT_ISSUE_HIERARCHY
+  const duplicates = duplicateIds(opts.links ?? [])
   const all = indexById(issues)
   const own = [...all.values()].filter((i) => i.projectId === projectId)
   const ownById = new Map(own.map((i) => [i.id, i]))
@@ -204,7 +229,7 @@ export function buildWbsTree(issues: Issue[], projectId: string): WbsTree {
       if (!parent) reason = 'missing'
       else if (parent.projectId !== projectId) reason = 'cross-project'
       else if (parent.id === issue.id || reaches(parent.parentId, issue.id, ownById)) reason = 'cycle'
-      else if (!canBeChildOf(issue.type, parent.type)) reason = 'invalid-type'
+      else if (!canBeChildOf(issue.type, parent.type, hierarchy)) reason = 'invalid-type'
       if (!reason) {
         const list = childrenOf.get(parent!.id)
         if (list) list.push(issue)
@@ -217,12 +242,12 @@ export function buildWbsTree(issues: Issue[], projectId: string): WbsTree {
   }
 
   const byId = new Map<string, WbsNode>()
-  // 유효한 연결은 유형 단계가 항상 한 칸씩 내려가므로 깊이는 최대 3 이고 재귀가 끝난다.
+  // 순환하는 상위 연결은 위에서 떼어 냈으므로 재귀가 끝난다(유형 구조가 같은 유형끼리의 중첩을 허용해도 마찬가지).
   const build = (list: Issue[], prefix: string, depth: number): WbsNode[] =>
     [...list].sort(compareSiblings).map((issue, index) => {
       const wbs = `${prefix}${index + 1}`
       const children = build(childrenOf.get(issue.id) ?? [], `${wbs}.`, depth + 1)
-      const node: WbsNode = { issue, wbs, depth, children, rollup: rollupNode(issue, children) }
+      const node: WbsNode = { issue, wbs, depth, children, rollup: rollupNode(issue, children, duplicates.has(issue.id)) }
       const reason = detached.get(issue.id)
       if (reason) node.detached = reason
       byId.set(issue.id, node)
@@ -247,8 +272,8 @@ export function flattenWbs(tree: WbsTree): WbsNode[] {
 }
 
 /** 프로젝트 전체 진척도·시간 합계 */
-export function rollupProject(issues: Issue[], projectId: string): WbsRollup {
-  return buildWbsTree(issues, projectId).rollup
+export function rollupProject(issues: Issue[], projectId: string, opts: WbsOptions = {}): WbsRollup {
+  return buildWbsTree(issues, projectId, opts).rollup
 }
 
 export interface MoveTarget {
@@ -265,13 +290,18 @@ export type MoveResult = { ok: true; changed: Issue[] } | { ok: false; reason: P
  * 이슈만 새 객체로 돌려준다(그대로 저장하면 된다). 옮겨 갈 곳의 형제는 0 부터 다시 번호를 매긴다.
  * 계층 규칙을 어기거나 순환이 생기는 이동은 거부한다.
  */
-export function moveIssue(issues: Issue[], issueId: string, target: MoveTarget): MoveResult {
+export function moveIssue(
+  issues: Issue[],
+  issueId: string,
+  target: MoveTarget,
+  hierarchy: IssueHierarchy = DEFAULT_ISSUE_HIERARCHY
+): MoveResult {
   const parentId = target.parentId ?? undefined
-  const error = validateParent(issues, issueId, parentId)
+  const error = validateParent(issues, issueId, parentId, hierarchy)
   if (error) return { ok: false, reason: error }
 
   const issue = indexById(issues).get(issueId)!
-  const tree = buildWbsTree(issues, issue.projectId)
+  const tree = buildWbsTree(issues, issue.projectId, { hierarchy })
   // 화면에 보이는 형제(잘못된 연결로 최상위에 올라온 이슈 포함)를 기준으로 순서를 매긴다.
   const siblingNodes = parentId === undefined ? tree.roots : (tree.byId.get(parentId)?.children ?? [])
   const siblings = siblingNodes.map((n) => n.issue).filter((i) => i.id !== issueId)
