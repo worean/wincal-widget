@@ -5,6 +5,7 @@ import { runE2E } from './e2e'
 import { attachDesktopPin } from './desktopPin'
 import { store, type WindowBounds } from './store'
 import { syncManager } from './sync/manager'
+import { googleAccount } from './sync/googleAccount'
 
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 320
@@ -275,7 +276,14 @@ function buildTrayMenu(): void {
 }
 
 function registerIpc(): void {
-  ipcMain.handle('data:load', () => ({ ...store.data(), external: syncManager.data() }))
+  ipcMain.handle('data:load', () => ({
+    ...store.data(),
+    external: syncManager.data(),
+    google: googleAccount.status()
+  }))
+  ipcMain.handle('google:connect', () => syncManager.connectGoogle())
+  ipcMain.on('google:cancelConnect', () => syncManager.cancelGoogleConnect())
+  ipcMain.handle('google:disconnect', () => syncManager.disconnectGoogle())
   ipcMain.handle('calendar:addIcs', (_e, input: { source: string; name?: string; color: string }) =>
     syncManager.addIcs(input)
   )

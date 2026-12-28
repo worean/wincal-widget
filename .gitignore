@@ -4,3 +4,8 @@ dist/
 *.log
 reports/latest/
 .claude/worktrees/
+
+# 비밀 값(Google OAuth 클라이언트 등). 저장소에 올리지 않는다.
+.env
+.env.*
+!.env.example

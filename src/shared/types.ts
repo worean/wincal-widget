@@ -34,7 +34,7 @@ export interface CalendarSource {
   color: string
   kind: CalendarKind
   visible: boolean
-  /** 외부 캘린더의 출처. ical: http(s)/webcal 주소 또는 로컬 파일 경로 */
+  /** 외부 캘린더의 출처. ical: http(s)/webcal 주소 또는 로컬 파일 경로, google: Google 쪽 캘린더 id */
   source?: string
 }
 
@@ -60,6 +60,18 @@ export interface CalendarsResult {
   calendars: CalendarSource[]
   external: ExternalData
 }
+
+/** Google 계정 연결 상태 */
+export interface GoogleStatus {
+  /** OAuth 클라이언트 정보(.env)가 있는지 */
+  configured: boolean
+  connected: boolean
+  /** 연결된 계정(메일 주소) */
+  account?: string
+}
+
+export type GoogleResult = CalendarsResult & { google: GoogleStatus }
+export type GoogleConnectResult = ({ ok: true } & GoogleResult) | { ok: false; error: string }
 
 export type AddCalendarResult = ({ ok: true } & CalendarsResult) | { ok: false; error: string }
 
@@ -135,6 +147,7 @@ export interface AppData extends IssueData {
   calendars: CalendarSource[]
   events: CalendarEvent[]
   external: ExternalData
+  google: GoogleStatus
 }
 
 export interface Api {
@@ -157,6 +170,12 @@ export interface Api {
   updateCalendar(patch: CalendarPatch): Promise<CalendarSource[]>
   removeCalendar(id: string): Promise<CalendarsResult>
   refreshCalendars(): Promise<ExternalData>
+  /** 기본 브라우저에서 Google 로그인을 진행하고 끝날 때까지 기다린다(최대 5분). */
+  connectGoogle(): Promise<GoogleConnectResult>
+  /** 진행 중인 Google 로그인 대기를 그만둔다. */
+  cancelGoogleConnect(): void
+  /** Google 연결을 끊고 그 계정의 캘린더를 모두 지운다. */
+  disconnectGoogle(): Promise<GoogleResult>
   /** 파일 선택 창을 띄워 .ics 파일 경로를 고른다. 취소하면 null */
   pickIcsFile(): Promise<string | null>
   onExternalChanged(cb: (data: ExternalData) => void): () => void

@@ -151,6 +151,17 @@ export function App() {
     setData((d) => (d ? { ...d, calendars: result.calendars, external: result.external } : d))
     return undefined
   }
+  const connectGoogle = async (): Promise<string | undefined> => {
+    const result = await window.api.connectGoogle()
+    if (!result.ok) return result.error
+    const { calendars, external, google } = result
+    setData((d) => (d ? { ...d, calendars, external, google } : d))
+    return undefined
+  }
+  const disconnectGoogle = async (): Promise<void> => {
+    const { calendars, external, google } = await window.api.disconnectGoogle()
+    setData((d) => (d ? { ...d, calendars, external, google } : d))
+  }
   const updateCalendar = async (patch: CalendarPatch): Promise<void> => {
     const calendars = await window.api.updateCalendar(patch)
     setData((d) => (d ? { ...d, calendars } : d))
@@ -283,6 +294,9 @@ export function App() {
           status={data.external.status}
           now={now}
           hour12={settings.hour12}
+          google={data.google}
+          onConnectGoogle={connectGoogle}
+          onDisconnectGoogle={disconnectGoogle}
           onAddIcs={addIcs}
           onUpdate={(patch) => void updateCalendar(patch)}
           onRemove={(id) => void removeCalendar(id)}

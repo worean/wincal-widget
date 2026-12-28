@@ -42,6 +42,13 @@ export default function scenario({ day, filesDir }) {
   const main = [
     { name: '캘린더 패널 열기', js: `t.click(t.byText('캘린더'))` },
     { name: '처음에는 로컬 캘린더만 있다', js: `t.text('.cal-name')`, expect: ['내 캘린더'], shot: '01-calendar-panel.png' },
+    // .env 에 클라이언트 정보가 있으면 연결 버튼, 없으면 설정 안내가 나온다. 실제 로그인은 브라우저가 필요해 여기서 하지 않는다.
+    {
+      name: 'Google 캘린더 구역에 연결 버튼(또는 설정 안내)이 있다',
+      js: `[t.text('.google-form .cal-form-title'), Boolean(t.byText('Google 계정 연결')) || t.text('.google-form .hint').some((h) => h.includes('클라이언트 정보가 없습니다'))]`,
+      expect: [['Google 캘린더'], true]
+    },
+    { name: '(Google 연결 버튼 여부)', js: `Boolean(t.byText('Google 계정 연결'))` },
 
     { name: '없는 파일 경로 입력', js: `t.set('[name=icsSource]', ${js(join(filesDir, 'missing.ics'))})` },
     { name: '(추가 시도)', js: submitAdd, wait: 700 },

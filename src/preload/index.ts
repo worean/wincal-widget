@@ -21,6 +21,9 @@ const api: Api = {
   updateCalendar: (patch) => ipcRenderer.invoke('calendar:update', patch),
   removeCalendar: (id) => ipcRenderer.invoke('calendar:remove', id),
   refreshCalendars: () => ipcRenderer.invoke('calendar:refresh'),
+  connectGoogle: () => ipcRenderer.invoke('google:connect'),
+  cancelGoogleConnect: () => ipcRenderer.send('google:cancelConnect'),
+  disconnectGoogle: () => ipcRenderer.invoke('google:disconnect'),
   pickIcsFile: () => ipcRenderer.invoke('calendar:pickFile'),
   onExternalChanged: (cb) => {
     const listener = (_e: unknown, data: ExternalData): void => cb(data)

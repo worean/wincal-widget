@@ -8,11 +8,14 @@ import type {
   CalendarEvent,
   CalendarSource,
   CalendarSyncStatus,
-  ExternalData
+  ExternalData,
+  GoogleConnectResult,
+  GoogleResult
 } from '../../shared/types'
 import { store } from '../store'
+import { googleAccount } from './googleAccount'
 import { IcsProvider } from './ics'
-import type { DateRange } from './provider'
+import type { CalendarProvider, DateRange } from './provider'
 
 interface CacheEntry {
   events: CalendarEvent[]
@@ -52,7 +55,12 @@ function saveCache(): void {
 }
 
 const externalCalendars = (): CalendarSource[] =>
-  store.data().calendars.filter((c) => c.kind === 'ical' && c.source)
+  store.data().calendars.filter((c) => (c.kind === 'ical' || c.kind === 'google') && c.source)
+
+const providerFor = (calendar: CalendarSource): CalendarProvider =>
+  calendar.kind === 'google'
+    ? googleAccount.provider()
+    : new IcsProvider({ id: calendar.id, kind: 'ical', name: calendar.name, source: calendar.source! })
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 const ymd = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -72,8 +80,7 @@ const errorText = (err: unknown): string => (err instanceof Error ? err.message 
 async function fetchOne(calendar: CalendarSource): Promise<CacheEntry> {
   const previous = entries().get(calendar.id)
   try {
-    const provider = new IcsProvider({ id: calendar.id, kind: 'ical', name: calendar.name, source: calendar.source! })
-    const { events, warnings } = await provider.fetchEvents(calendar.id, fetchRange())
+    const { events, warnings } = await providerFor(calendar).fetchEvents(calendar.id, fetchRange())
     return {
       events,
       status: {
@@ -152,7 +159,7 @@ export const syncManager = {
   async addIcs(input: { source: string; name?: string; color: string }): Promise<AddCalendarResult> {
     const source = input.source.trim().replace(/^"(.*)"$/, '$1')
     if (!source) return { ok: false, error: '주소 또는 파일 경로를 입력하세요.' }
-    if (externalCalendars().some((c) => c.source === source)) {
+    if (externalCalendars().some((c) => c.kind === 'ical' && c.source === source)) {
       return { ok: false, error: '이미 추가된 캘린더입니다.' }
     }
     const id = `ical-${crypto.randomUUID()}`
@@ -177,6 +184,43 @@ export const syncManager = {
     } catch (err) {
       return { ok: false, error: errorText(err) }
     }
+  },
+
+  /** 브라우저 로그인 → 계정의 캘린더를 모두 등록 → 첫 동기화까지 한다. */
+  async connectGoogle(): Promise<GoogleConnectResult> {
+    try {
+      const list = await googleAccount.connect()
+      const calendars = store.replaceCalendars(
+        'google',
+        list.map((c) => ({
+          id: c.id,
+          name: c.name,
+          color: c.color ?? '#4285f4',
+          kind: 'google' as const,
+          // Google 캘린더 화면에서 체크해 둔 캘린더만 처음부터 표시한다.
+          visible: c.selected || c.primary,
+          source: c.remoteId
+        }))
+      )
+      const external = await refresh()
+      return { ok: true, calendars, external, google: googleAccount.status() }
+    } catch (err) {
+      return { ok: false, error: errorText(err) }
+    }
+  },
+
+  cancelGoogleConnect(): void {
+    googleAccount.cancelConnect()
+  },
+
+  async disconnectGoogle(): Promise<GoogleResult> {
+    await googleAccount.disconnect()
+    const ids = store.data().calendars.filter((c) => c.kind === 'google').map((c) => c.id)
+    const calendars = store.replaceCalendars('google', [])
+    for (const id of ids) entries().delete(id)
+    if (entries().size) saveCache()
+    else rmSync(cacheFile(), { force: true })
+    return { calendars, external: data(), google: googleAccount.status() }
   },
 
   remove(id: string): { calendars: CalendarSource[]; external: ExternalData } {

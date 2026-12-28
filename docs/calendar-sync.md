@@ -6,21 +6,21 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-SYNC-01 | Google 계정을 연결하고 표시할 캘린더를 골라 그 일정을 달력에 표시한다 | 계획 | D-SYNC-01, D-SYNC-03 | - | - |
+| R-SYNC-01 | Google 계정을 연결하고 표시할 캘린더를 골라 그 일정을 달력에 표시한다 | 진행 | D-SYNC-01, D-SYNC-03, D-SYNC-07 | src/main/sync/google.ts, src/main/sync/googleAccount.ts | google.test.ts, e2e/ical.mjs (연결 버튼 표시만). 실제 계정 로그인은 수동(미검증) |
 | R-SYNC-02 | 외부 일정은 기본 5분 간격으로 자동 새로고침하고, 간격은 설정으로 바꿀 수 있다 | 완료 | D-SYNC-02 | src/main/sync/manager.ts, src/renderer/src/components/SettingsPanel.tsx | e2e/ical.mjs (자동 새로고침은 3초 주기로 확인, 설정 화면의 주기 변경은 수동) |
 | R-SYNC-03 | iCal(ICS) 주소나 파일을 캘린더로 추가할 수 있다 | 완료 | D-SYNC-01, D-SYNC-05, D-SYNC-06 | src/main/sync/ics.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs (파일 경로), ics.test.ts (주소: 로컬 서버), icsEvents.test.ts, icsParser.test.ts, timezone.test.ts |
 | R-SYNC-04 | CalDAV 서버 계정을 연결해 캘린더를 추가할 수 있다 | 계획 | D-SYNC-01 | - | - |
 | R-SYNC-05 | 서로 다른 출처의 캘린더를 한 달력에 섞어 표시하고, 캘린더별로 색상과 표시 여부를 정할 수 있다 | 진행 | D-SYNC-01, D-SYNC-06 | src/renderer/src/components/CalendarPanel.tsx, src/renderer/src/App.tsx | e2e/ical.mjs (표시 여부. 색상은 추가할 때만 정할 수 있고 변경 화면 미구현) |
 | R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts | e2e/ical.mjs (형식 오류·재시작 후 캐시) |
 | R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs |
-| R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 계획 | D-SYNC-03 | - | - |
+| R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 진행 | D-SYNC-03 | src/main/sync/googleAccount.ts | 수동(미검증) |
 | R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | src/main/sync/recurrence.ts, src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts, e2e/ical.mjs (매주 반복. "매월 N번째 요일" 등은 첫 발생만 표시) |
 
 ## 설계 사양
 
 ### D-SYNC-01 제공자(provider) 구조 ← R-SYNC-01, R-SYNC-03, R-SYNC-04, R-SYNC-05
 
-- main 에 제공자 인터페이스(`src/main/sync/provider.ts`)를 둔다: "캘린더 목록 조회"와 "기간 내 일정 조회" 두 가지. Google / ICS / CalDAV 가 각각 구현한다. 현재 구현은 ICS 뿐이다.
+- main 에 제공자 인터페이스(`src/main/sync/provider.ts`)를 둔다: "캘린더 목록 조회"와 "기간 내 일정 조회" 두 가지. Google / ICS / CalDAV 가 각각 구현한다. 현재 구현은 ICS 와 Google 이다.
 - 제공자는 결과를 `CalendarEvent` 로 정규화한다(로컬 시간 문자열, exclusive 종료). renderer 와 배치 로직은 바뀌지 않는다.
 - 조회 기간은 로컬 날짜(`YYYY-MM-DD`, 끝 exclusive)로 주고, 제공자는 기간과 겹치는 일정을 자르지 않고 통째로 돌려준다. 여러 날 일정의 막대를 그리려면 원래 시작·끝이 필요하기 때문이다.
 - 일정 조회는 일정과 함께 **경고 목록**을 돌려준다. 일부만 또는 근사로 표시한 사유(지원하지 않는 반복 규칙, 알 수 없는 시간대 등)를 조용히 버리지 않고 화면에 알릴 수 있게 하기 위함이다. 조회 자체의 실패는 종류 코드(시간 초과·인증·없음·형식 오류 등)가 붙은 오류로 던져 R-SYNC-06 의 오류 상태 표시에 쓴다.
@@ -41,7 +41,8 @@
 ### D-SYNC-03 인증 ← R-SYNC-01, R-SYNC-08
 
 - Google: 시스템 브라우저 + 로컬 루프백 리디렉션 + PKCE 방식의 OAuth. 범위는 읽기 전용(`calendar.readonly`).
-- 토큰과 CalDAV 비밀번호는 Electron `safeStorage`(Windows DPAPI)로 암호화해 저장한다.
+- refresh token 은 Electron `safeStorage`(Windows DPAPI)로 암호화해 `userData/wincal-google.json` 에 둔다. 암호화를 쓸 수 없으면 저장하지 않고 연결을 실패시킨다. access token 은 메모리에만 둔다. CalDAV 비밀번호도 같은 방식으로 저장할 예정이다.
+- OAuth 클라이언트 ID·보안 비밀은 저장소에 올리지 않는 `.env`(`MAIN_VITE_GOOGLE_*`, 예시는 `.env.example`)에 두고 빌드할 때 main 번들에 넣는다. 따라서 설치 파일에는 보안 비밀이 들어간다(개인용 배포 전제).
 
 ### D-SYNC-04 반복 일정 ← R-SYNC-09
 
@@ -81,10 +82,19 @@
 - 파일 선택 창은 위젯에 붙이지 않고 독립 창으로 띄운다(위젯은 항상 다른 창 아래에 있다).
 - 외부 일정을 누르면 같은 대화상자가 읽기 전용으로 열리고 어느 캘린더의 일정인지 표시한다.
 - 새로고침 주기는 설정 화면에서 1/5/15/30/60분 중에 고른다.
+### D-SYNC-07 Google 연동 ← R-SYNC-01
+
+- 클라이언트가 "웹 애플리케이션" 유형이라 리디렉션 주소가 고정이다(`http://localhost:4000/api/auth/google/callback`). 로그인하는 동안만 그 포트에서 듣고(127.0.0.1 과 ::1), `state` 가 같은 응답 하나를 받으면 닫는다. 포트를 다른 프로그램이 쓰고 있으면 포트 번호를 알려 주고 실패한다. 대기는 최대 5분이며 취소할 수 있다.
+- 계정은 하나만 연결한다. 연결하면 계정의 캘린더를 모두 `kind: google`, id `google/<Google 캘린더 id>` 로 등록하고, Google 캘린더 화면에서 체크해 둔 것과 기본 캘린더만 처음에 표시한다. 이후 표시 여부는 캘린더 화면의 체크로 정한다.
+- "캘린더 목록 다시 받기"는 로그인을 다시 거쳐 목록을 새로 받는다. 이미 있던 캘린더의 표시 여부·색·이름은 유지한다. 자동 새로고침은 일정만 받고 목록은 다시 받지 않는다.
+- 반복 일정은 Google 이 전개해 준 것(`singleEvents`)을 쓴다. 취소된 일정과 내가 거절한 일정은 표시하지 않는다. 시간 지정 일정은 이 PC 의 시간대로 바꾼다.
+- 새로고침·캐시·오류 표시는 ICS 와 같은 경로(D-SYNC-02)를 쓴다. 토큰이 취소·만료되면 캘린더마다 "다시 연결하세요" 오류가 표시되고 마지막으로 받은 일정이 유지된다.
+- 연결 해제는 Google 쪽 권한을 거두고(실패해도 계속) 토큰 파일, Google 캘린더 목록, 캐시를 지운다. Google 캘린더는 하나씩 삭제할 수 없다(체크를 꺼서 숨긴다).
 
 ## 미결 사항
 
-- Google OAuth 클라이언트 ID 를 앱에 내장할지, 사용자가 직접 발급해 입력할지.
+- Google 실제 계정으로 로그인부터 일정 표시까지 확인하지 않았다(브라우저 로그인이 필요해 자동 검증 불가).
+- Google 계정 여러 개 연결, 표시하지 않는 캘린더는 받지 않기(지금은 모두 받는다), 증분 동기화(syncToken)는 하지 않는다.
 - 외부 캘린더 일정의 쓰기(생성/수정/삭제) 지원 여부와 시점.
 - 실제 원격 ICS 주소(Google·Outlook·iCloud 내보내기)로는 확인하지 않았다. 화면 검증은 로컬 파일, 주소 요청은 단위 테스트의 로컬 서버로만 했다.
 - 추가한 캘린더의 이름·색상을 바꾸는 화면이 없다(IPC 는 있다).

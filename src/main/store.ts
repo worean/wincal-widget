@@ -23,7 +23,7 @@ export interface WindowBounds {
   height: number
 }
 
-interface StoreFile extends Omit<AppData, 'external'> {
+interface StoreFile extends Omit<AppData, 'external' | 'google'> {
   window?: WindowBounds
   /** 일감 관리 창의 위치·크기 */
   issueWindow?: WindowBounds
@@ -104,13 +104,27 @@ function persist(): void {
 
 export const store = {
   /** 외부 일정(external)은 sync/manager 가 채운다. */
-  data(): Omit<AppData, 'external'> {
+  data(): Omit<AppData, 'external' | 'google'> {
     const { settings, calendars, events, projects, issues } = get()
     return { settings, calendars, events, projects, issues }
   },
   addCalendar(calendar: CalendarSource): CalendarSource[] {
     const s = get()
     s.calendars.push(calendar)
+    persist()
+    return s.calendars
+  },
+  /** 한 종류의 외부 캘린더 목록을 통째로 바꾼다. 이미 있던 캘린더의 표시 여부·색·이름은 유지한다. */
+  replaceCalendars(kind: CalendarSource['kind'], next: CalendarSource[]): CalendarSource[] {
+    const s = get()
+    const old = new Map(s.calendars.filter((c) => c.kind === kind).map((c) => [c.id, c]))
+    s.calendars = [
+      ...s.calendars.filter((c) => c.kind !== kind),
+      ...next.map((c) => {
+        const prev = old.get(c.id)
+        return prev ? { ...c, name: prev.name, color: prev.color, visible: prev.visible } : c
+      })
+    ]
     persist()
     return s.calendars
   },

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { CalendarKind, CalendarPatch, CalendarSource, CalendarSyncStatus } from '../../../shared/types'
+import type { CalendarKind, CalendarPatch, CalendarSource, CalendarSyncStatus, GoogleStatus } from '../../../shared/types'
 import { formatTime } from '../lib/date'
 import { EVENT_COLORS } from './EventDialog'
 
@@ -8,6 +8,10 @@ interface Props {
   status: CalendarSyncStatus[]
   now: Date
   hour12: boolean
+  google: GoogleStatus
+  /** 연결에 실패하면 사유를 돌려준다. 성공하면 undefined */
+  onConnectGoogle(): Promise<string | undefined>
+  onDisconnectGoogle(): Promise<void>
   /** 추가에 실패하면 사유를 돌려준다. 성공하면 undefined */
   onAddIcs(input: { source: string; name?: string; color: string }): Promise<string | undefined>
   onUpdate(patch: CalendarPatch): void
@@ -33,8 +37,17 @@ function syncedAt(iso: string, now: Date, hour12: boolean): string {
   return `${sameDay ? '' : `${at.getMonth() + 1}월 ${at.getDate()}일 `}${formatTime(at, hour12)} 동기화`
 }
 
-/** 캘린더 목록(표시·색상·삭제)과 iCal 캘린더 추가 */
-export function CalendarPanel({ calendars, status, now, hour12, onAddIcs, onUpdate, onRemove, onRefresh, onClose }: Props) {
+/** 캘린더 목록(표시·색상·삭제), Google 계정 연결, iCal 캘린더 추가 */
+export function CalendarPanel({
+  calendars,
+  status,
+  now,
+  hour12,
+  google,
+  onConnectGoogle,
+  onDisconnectGoogle,
+  onAddIcs,
+  onUpdate, onRemove, onRefresh, onClose }: Props) {
   const [source, setSource] = useState('')
   const [name, setName] = useState('')
   const [color, setColor] = useState(EVENT_COLORS[4])
@@ -42,6 +55,21 @@ export function CalendarPanel({ calendars, status, now, hour12, onAddIcs, onUpda
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [confirmRemove, setConfirmRemove] = useState('')
+  const [connecting, setConnecting] = useState(false)
+  const [googleError, setGoogleError] = useState('')
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false)
+
+  const connect = async (): Promise<void> => {
+    setConnecting(true)
+    setGoogleError('')
+    const failure = await onConnectGoogle()
+    setConnecting(false)
+    if (failure) setGoogleError(failure)
+  }
+  const disconnect = async (): Promise<void> => {
+    setConfirmDisconnect(false)
+    await onDisconnectGoogle()
+  }
 
   const statusOf = new Map(status.map((s) => [s.calendarId, s]))
   const hasExternal = calendars.some((c) => c.kind !== 'local')
@@ -104,7 +132,9 @@ export function CalendarPanel({ calendars, status, now, hour12, onAddIcs, onUpda
                   <span className="dim">{KIND_LABEL[calendar.kind]}</span>
                 </label>
                 <span className="spacer" />
+                {/* Google 캘린더는 계정 단위로 연결을 해제한다. 하나만 숨기려면 체크를 끈다. */}
                 {calendar.kind !== 'local' &&
+                  calendar.kind !== 'google' &&
                   (confirmRemove === calendar.id ? (
                     <>
                       <button type="button" className="btn danger" onClick={() => onRemove(calendar.id)}>
@@ -146,6 +176,49 @@ export function CalendarPanel({ calendars, status, now, hour12, onAddIcs, onUpda
             </section>
           )
         })}
+
+        <section className="project-form google-form">
+          <strong className="cal-form-title">Google 캘린더</strong>
+          {!google.configured ? (
+            <p className="hint">Google 클라이언트 정보가 없습니다. 프로젝트의 .env 에 클라이언트 ID 와 보안 비밀을 넣고 다시 빌드하세요.</p>
+          ) : google.connected ? (
+            <>
+              <span className="grow google-account">{google.account ?? '연결됨'}</span>
+              <button type="button" className="btn" disabled={connecting} onClick={() => void connect()}>
+                {connecting ? '로그인 대기 중…' : '캘린더 목록 다시 받기'}
+              </button>
+              {confirmDisconnect ? (
+                <>
+                  <button type="button" className="btn danger" onClick={() => void disconnect()}>
+                    해제 확인
+                  </button>
+                  <button type="button" className="btn" onClick={() => setConfirmDisconnect(false)}>
+                    취소
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="btn" onClick={() => setConfirmDisconnect(true)}>
+                  연결 해제
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn" disabled={connecting} onClick={() => void connect()}>
+                {connecting ? '브라우저에서 로그인 대기 중…' : 'Google 계정 연결'}
+              </button>
+              {connecting && (
+                <button type="button" className="btn" onClick={() => window.api.cancelGoogleConnect()}>
+                  취소
+                </button>
+              )}
+            </>
+          )}
+          {googleError && <p className="cal-error">연결하지 못했습니다: {googleError}</p>}
+          {google.configured && (
+            <p className="hint">기본 브라우저에서 로그인합니다. 일정은 읽기만 하며 Google 로 내보내지 않습니다.</p>
+          )}
+        </section>
 
         <form className="project-form cal-form" onSubmit={(e) => void add(e)}>
           <strong className="cal-form-title">iCal 캘린더 추가</strong>

@@ -33,6 +33,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - UI 문구와 주석은 한국어.
 - renderer 에서 오류를 삼키지 않는다. 처리하지 못한 오류는 `components/ErrorBoundary.tsx` 가 창에 표시한다(`catch` 로 잡았으면 사용자에게 보여 줄 방법을 함께 둔다).
 - 화면 스타일은 디자인 시스템 토큰(`src/renderer/src/tokens.css`)만 쓴다. 색·간격·모서리 값을 CSS 에 직접 적지 않는다. 다크·라이트 두 테마에서 모두 보이는지 확인한다. 아이콘은 `components/Icon.tsx`, 기한 표시는 `issues/Due.tsx` 를 쓴다. 규칙은 `docs/architecture.md` 공통 규약.
+- 비밀 값(Google OAuth 클라이언트 등)은 `.env`(`MAIN_VITE_*`, gitignore 됨)에만 둔다. 코드·문서·보고서·커밋에 값을 적지 않는다. 항목을 추가하면 `.env.example` 과 `src/main/env.d.ts` 를 함께 고친다.
 - 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
 - main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
 - 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.
