@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, screen, Tray } from 'electron'
 import { join } from 'node:path'
-import type { CalendarEvent, CalendarPatch, Issue, IssueData, Project, Settings } from '../shared/types'
+import type { CalendarEvent, CalendarPatch, GoogleEventDraft, Issue, IssueData, Project, Settings } from '../shared/types'
 import { runE2E } from './e2e'
 import { attachDesktopPin } from './desktopPin'
 import { store, type WindowBounds } from './store'
@@ -284,6 +284,8 @@ function registerIpc(): void {
   ipcMain.handle('google:connect', () => syncManager.connectGoogle())
   ipcMain.on('google:cancelConnect', () => syncManager.cancelGoogleConnect())
   ipcMain.handle('google:disconnect', () => syncManager.disconnectGoogle())
+  ipcMain.handle('google:saveEvent', (_e, draft: GoogleEventDraft) => syncManager.saveGoogleEvent(draft))
+  ipcMain.handle('google:deleteEvent', (_e, target: GoogleEventDraft) => syncManager.deleteGoogleEvent(target))
   ipcMain.handle('calendar:addIcs', (_e, input: { source: string; name?: string; color: string }) =>
     syncManager.addIcs(input)
   )

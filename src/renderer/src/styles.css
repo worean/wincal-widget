@@ -591,7 +591,8 @@ input[type='checkbox'] {
 }
 
 .field-label {
-  width: 30px;
+  flex: none;
+  width: 42px;
   color: var(--ink-muted);
 }
 
@@ -1150,5 +1151,42 @@ html[data-window='issues'] .error-screen {
 
 .google-form .cal-error {
   flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---------- 일정 편집 ---------- */
+
+.event-dialog {
+  width: min(440px, calc(100% - 32px));
+}
+
+.event-dialog .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-dialog .text-field {
+  background: var(--surface-300);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 5px 8px;
+}
+
+.event-dialog .text-field::placeholder {
+  color: var(--ink-muted);
+}
+
+.event-dialog .field-row .dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.event-dialog .swatches {
+  flex-wrap: wrap;
+}
+
+.event-error {
   margin: 0;
 }

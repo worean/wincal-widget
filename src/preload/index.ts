@@ -24,6 +24,8 @@ const api: Api = {
   connectGoogle: () => ipcRenderer.invoke('google:connect'),
   cancelGoogleConnect: () => ipcRenderer.send('google:cancelConnect'),
   disconnectGoogle: () => ipcRenderer.invoke('google:disconnect'),
+  saveGoogleEvent: (draft) => ipcRenderer.invoke('google:saveEvent', draft),
+  deleteGoogleEvent: (target) => ipcRenderer.invoke('google:deleteEvent', target),
   pickIcsFile: () => ipcRenderer.invoke('calendar:pickFile'),
   onExternalChanged: (cb) => {
     const listener = (_e: unknown, data: ExternalData): void => cb(data)

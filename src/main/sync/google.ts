@@ -2,7 +2,14 @@
 // Electron 에 의존하지 않는다(테스트 가능). 토큰 보관과 브라우저 열기는 googleAccount.ts 가 맡는다.
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
-import type { CalendarEvent } from '../../shared/types'
+import {
+  GOOGLE_EVENT_COLORS,
+  type CalendarEvent,
+  type EventReminder,
+  type GoogleEventDraft,
+  type RecurringScope,
+  type RepeatPreset
+} from '../../shared/types'
 import {
   assertDateRange,
   ProviderError,
@@ -11,7 +18,15 @@ import {
   type FetchEventsResult,
   type ProviderCalendar
 } from './provider'
-import { formatDateTime, instantToWall, parseDateString, wallToInstant } from './timezone'
+import {
+  DAY_MS,
+  formatDate,
+  formatDateTime,
+  instantToWall,
+  parseDateString,
+  parseDateTimeString,
+  wallToInstant
+} from './timezone'
 
 export interface GoogleCredentials {
   clientId: string
@@ -20,8 +35,16 @@ export interface GoogleCredentials {
   redirectUri: string
 }
 
-/** 읽기 전용. 외부 캘린더는 가져오기만 하고 이슈·로컬 일정을 내보내지 않는다(R-SYNC-08). */
-export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly'
+const READ_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly'
+const EVENTS_SCOPE = 'https://www.googleapis.com/auth/calendar.events'
+/** 캘린더 목록 읽기 + 일정 읽기·쓰기. 캘린더 자체를 만들거나 지우는 권한은 받지 않는다. */
+export const GOOGLE_SCOPE = `${READ_SCOPE} ${EVENTS_SCOPE}`
+
+/** 허용받은 범위에 일정 쓰기가 들어 있는지 */
+export function canWriteEvents(scope: string | undefined): boolean {
+  const granted = (scope ?? '').split(' ')
+  return granted.includes(EVENTS_SCOPE) || granted.includes('https://www.googleapis.com/auth/calendar')
+}
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -154,6 +177,7 @@ interface TokenResponse {
   access_token?: string
   refresh_token?: string
   expires_in?: number
+  scope?: string
   error?: string
   error_description?: string
 }
@@ -206,7 +230,7 @@ export async function exchangeCode(
   code: string,
   verifier: string,
   fetchImpl: Fetch = fetch
-): Promise<{ access: AccessToken; refreshToken: string }> {
+): Promise<{ access: AccessToken; refreshToken: string; scope: string }> {
   const json = await tokenRequest(fetchImpl, {
     grant_type: 'authorization_code',
     code,
@@ -218,7 +242,7 @@ export async function exchangeCode(
   if (!json.refresh_token) {
     throw new ProviderError('auth', 'Google 이 계속 연결에 필요한 토큰을 주지 않았습니다. 다시 시도하세요.')
   }
-  return { access: toAccessToken(json), refreshToken: json.refresh_token }
+  return { access: toAccessToken(json), refreshToken: json.refresh_token, scope: json.scope ?? '' }
 }
 
 export async function refreshAccessToken(
@@ -248,6 +272,12 @@ export async function revokeToken(token: string, fetchImpl: Fetch = fetch): Prom
 interface GoogleTime {
   date?: string
   dateTime?: string
+  timeZone?: string
+}
+
+interface GoogleReminders {
+  useDefault?: boolean
+  overrides?: { method: string; minutes: number }[]
 }
 
 export interface GoogleEvent {
@@ -255,9 +285,122 @@ export interface GoogleEvent {
   status?: string
   summary?: string
   description?: string
+  location?: string
+  colorId?: string
+  recurringEventId?: string
+  recurrence?: string[]
+  reminders?: GoogleReminders
+  transparency?: string
+  visibility?: string
   start?: GoogleTime
   end?: GoogleTime
   attendees?: { self?: boolean; responseStatus?: string }[]
+}
+
+const eventColor = (colorId: string | undefined): string | undefined =>
+  GOOGLE_EVENT_COLORS.find((c) => c.id === colorId)?.color
+
+function toReminder(reminders: GoogleReminders | undefined): EventReminder {
+  if (!reminders || reminders.useDefault) return 'default'
+  // 알림이 여러 개면 가장 이른 것 하나만 보여 준다.
+  const minutes = (reminders.overrides ?? []).map((o) => o.minutes)
+  return minutes.length ? Math.max(...minutes) : 'none'
+}
+
+const RRULE_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
+
+/** 반복 선택 → RRULE. 매주는 시작일의 요일에 반복한다. */
+function recurrenceOf(repeat: RepeatPreset, startWall: number): string[] {
+  switch (repeat) {
+    case 'daily':
+      return ['RRULE:FREQ=DAILY']
+    case 'weekly':
+      return [`RRULE:FREQ=WEEKLY;BYDAY=${RRULE_DAYS[new Date(startWall).getUTCDay()]}`]
+    case 'monthly':
+      return ['RRULE:FREQ=MONTHLY']
+    case 'yearly':
+      return ['RRULE:FREQ=YEARLY']
+    case 'weekdays':
+      return ['RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR']
+    default:
+      return []
+  }
+}
+
+type EventBody = Record<string, unknown>
+
+/** 시각을 뺀 나머지 항목. 빈 값은 Google 쪽 값을 지우도록 그대로 보낸다(PATCH 에서 null 은 삭제). */
+function detailBody(draft: GoogleEventDraft): EventBody {
+  return {
+    summary: draft.title,
+    location: draft.location,
+    description: draft.description,
+    colorId: draft.colorId ?? null,
+    transparency: draft.transparency,
+    visibility: draft.visibility,
+    reminders:
+      draft.reminders === 'default'
+        ? { useDefault: true }
+        : { useDefault: false, overrides: draft.reminders === 'none' ? [] : [{ method: 'popup', minutes: draft.reminders }] }
+  }
+}
+
+/** 시작·끝. 시간 지정 일정은 이 PC 의 시간대로 보낸다(반복 일정에는 시간대가 꼭 필요하다). */
+function timeBody(draft: Pick<GoogleEventDraft, 'allDay' | 'start' | 'end'>, timeZone: string): EventBody {
+  if (draft.allDay) {
+    // 종일과 시간 지정을 오갈 때 반대쪽 값을 지워야 한다.
+    return { start: { date: draft.start, dateTime: null, timeZone: null }, end: { date: draft.end, dateTime: null, timeZone: null } }
+  }
+  const iso = (value: string): string => new Date(wallToInstant(parseDateTimeString(value), undefined)).toISOString()
+  return {
+    start: { dateTime: iso(draft.start), date: null, timeZone },
+    end: { dateTime: iso(draft.end), date: null, timeZone }
+  }
+}
+
+/** 새 일정 또는 일정 하나를 고칠 때 보내는 내용 */
+export function buildEventBody(draft: GoogleEventDraft, timeZone: string): EventBody {
+  const startWall = draft.allDay ? parseDateString(draft.start) : parseDateTimeString(draft.start)
+  return {
+    ...detailBody(draft),
+    ...timeBody(draft, timeZone),
+    // repeat 이 없으면 반복 규칙을 건드리지 않는다.
+    ...(draft.repeat === undefined ? {} : { recurrence: recurrenceOf(draft.repeat, startWall) })
+  }
+}
+
+/**
+ * 반복 일정 전체를 고칠 때 원본 일정의 새 시작·끝.
+ * 고친 회차가 원래 시각에서 옮겨진 만큼 원본을 옮기고, 길이는 고친 회차의 길이로 맞춘다. 시각을 안 바꿨으면 null.
+ */
+export function shiftMaster(
+  draft: Pick<GoogleEventDraft, 'allDay' | 'start' | 'end'>,
+  instance: GoogleEvent,
+  master: GoogleEvent
+): EventBody | null {
+  const current = normalizeGoogleEvent(instance, '')
+  if (!current || !master.start || !master.end) {
+    throw new ProviderError('parse', '반복 일정의 원래 시각을 알 수 없어 전체를 고치지 못했습니다.')
+  }
+  if (current.allDay !== draft.allDay || Boolean(master.start.date) !== draft.allDay) {
+    throw new ProviderError('config', '반복 일정 전체의 종일 여부는 Google 캘린더에서 바꾸세요.')
+  }
+  if (current.start === draft.start && current.end === draft.end) return null
+  if (draft.allDay) {
+    const delta = parseDateString(draft.start) - parseDateString(current.start)
+    const length = parseDateString(draft.end) - parseDateString(draft.start)
+    const start = parseDateString(master.start.date!) + delta
+    return { start: { date: formatDate(start) }, end: { date: formatDate(start + Math.max(length, DAY_MS)) } }
+  }
+  const wall = (value: string): number => wallToInstant(parseDateTimeString(value), undefined)
+  const delta = wall(draft.start) - wall(current.start)
+  const length = wall(draft.end) - wall(draft.start)
+  const start = Date.parse(master.start.dateTime!) + delta
+  const zone = master.start.timeZone ? { timeZone: master.start.timeZone } : {}
+  return {
+    start: { dateTime: new Date(start).toISOString(), ...zone },
+    end: { dateTime: new Date(start + length).toISOString(), ...zone }
+  }
 }
 
 /**
@@ -271,7 +414,19 @@ export function normalizeGoogleEvent(event: GoogleEvent, calendarId: string): Ca
     id: `${calendarId}:${event.id}`,
     calendarId,
     title: event.summary ?? '',
-    ...(event.description ? { description: event.description } : {})
+    ...(event.description ? { description: event.description } : {}),
+    ...(event.location ? { location: event.location } : {}),
+    // 일정에 색을 따로 정했으면 그 색, 아니면 캘린더 색(화면에서 채운다).
+    ...(eventColor(event.colorId) ? { color: eventColor(event.colorId) } : {}),
+    google: {
+      eventId: event.id,
+      ...(event.recurringEventId ? { recurringEventId: event.recurringEventId } : {}),
+      ...(event.colorId ? { colorId: event.colorId } : {}),
+      reminders: toReminder(event.reminders),
+      transparency: event.transparency === 'transparent' ? ('transparent' as const) : ('opaque' as const),
+      visibility:
+        event.visibility === 'public' ? ('public' as const) : event.visibility === 'private' ? ('private' as const) : ('default' as const)
+    }
   }
   if (event.start.date && event.end.date) {
     // Google 의 종일 일정 종료일도 exclusive 다.
@@ -295,6 +450,7 @@ interface CalendarListEntry {
   summary?: string
   summaryOverride?: string
   backgroundColor?: string
+  accessRole?: string
   primary?: boolean
   selected?: boolean
   deleted?: boolean
@@ -320,15 +476,32 @@ export class GoogleProvider implements CalendarProvider {
     private readonly fetchImpl: Fetch = fetch
   ) {}
 
-  private async get<T>(path: string, params: Record<string, string>): Promise<T> {
-    const res = await request(this.fetchImpl, `${API}${path}?${new URLSearchParams(params)}`, {
-      headers: { authorization: `Bearer ${await this.accessToken()}` }
+  private get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+    return this.call<T>('GET', path, params)
+  }
+
+  private async call<T>(method: string, path: string, params: Record<string, string> = {}, body?: unknown): Promise<T> {
+    const query = new URLSearchParams(params).toString()
+    const res = await request(this.fetchImpl, `${API}${path}${query ? `?${query}` : ''}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' })
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) })
     })
+    // 삭제는 내용 없이 204 로 끝난다.
+    if (res.status === 204) return undefined as T
     if (res.ok) return (await res.json()) as T
     const detail = ((await res.json().catch(() => ({}))) as { error?: { message?: string } }).error?.message
     if (res.status === 401) {
       throw new ProviderError('auth', 'Google 계정 연결이 만료되었습니다. 캘린더 화면에서 다시 연결하세요.')
     }
+    if (res.status === 403 && /insufficient/i.test(detail ?? '')) {
+      throw new ProviderError('auth', '일정을 바꿀 권한이 없습니다. 캘린더 화면에서 Google 계정을 다시 연결해 권한을 허용하세요.')
+    }
+    // 이미 지워진 일정을 다시 지우면 410 이다.
+    if (res.status === 410) throw new ProviderError('not-found', '이미 삭제된 일정입니다.')
     if (res.status === 403) {
       // 주로 Cloud 프로젝트에서 Calendar API 를 켜지 않았을 때다. Google 이 준 사유를 그대로 보여 준다.
       throw new ProviderError('auth', `Google 이 요청을 거부했습니다: ${detail ?? 'HTTP 403'}`)
@@ -352,7 +525,7 @@ export class GoogleProvider implements CalendarProvider {
           remoteId: item.id,
           name: item.summaryOverride ?? item.summary ?? item.id,
           color: item.backgroundColor,
-          readOnly: true,
+          readOnly: item.accessRole !== 'owner' && item.accessRole !== 'writer',
           primary: Boolean(item.primary),
           selected: Boolean(item.selected)
         })
@@ -362,18 +535,50 @@ export class GoogleProvider implements CalendarProvider {
     return calendars
   }
 
+  private eventsPath(calendarId: string, eventId?: string): string {
+    const prefix = `${GOOGLE_ACCOUNT_ID}/`
+    if (!calendarId.startsWith(prefix)) throw new ProviderError('config', `Google 캘린더가 아닙니다: ${calendarId}`)
+    const base = `/calendars/${encodeURIComponent(calendarId.slice(prefix.length))}/events`
+    return eventId ? `${base}/${encodeURIComponent(eventId)}` : base
+  }
+
+  /** 일정을 만들거나 고친다. timeZone 은 이 PC 의 IANA 시간대 이름. */
+  async saveEvent(draft: GoogleEventDraft, timeZone: string): Promise<void> {
+    if (!draft.eventId) {
+      await this.call('POST', this.eventsPath(draft.calendarId), {}, buildEventBody(draft, timeZone))
+      return
+    }
+    if (draft.scope === 'all' && draft.recurringEventId) {
+      // 회차가 아니라 원본을 고친다. 반복 규칙은 그대로 둔다.
+      const [instance, master] = await Promise.all([
+        this.get<GoogleEvent>(this.eventsPath(draft.calendarId, draft.eventId)),
+        this.get<GoogleEvent>(this.eventsPath(draft.calendarId, draft.recurringEventId))
+      ])
+      const body = { ...detailBody(draft), ...(shiftMaster(draft, instance, master) ?? {}) }
+      await this.call('PATCH', this.eventsPath(draft.calendarId, draft.recurringEventId), {}, body)
+      return
+    }
+    // 회차 하나를 고칠 때는 반복 규칙을 보내지 않는다(회차에는 규칙이 없다).
+    const single = draft.recurringEventId ? { ...draft, repeat: undefined } : draft
+    await this.call('PATCH', this.eventsPath(draft.calendarId, draft.eventId), {}, buildEventBody(single, timeZone))
+  }
+
+  async deleteEvent(target: { calendarId: string; eventId?: string; recurringEventId?: string; scope?: RecurringScope }): Promise<void> {
+    const id = target.scope === 'all' && target.recurringEventId ? target.recurringEventId : target.eventId
+    if (!id) throw new ProviderError('config', '삭제할 일정이 없습니다.')
+    await this.call('DELETE', this.eventsPath(target.calendarId, id))
+  }
+
   /** 반복 일정은 Google 이 발생일마다 전개해 준다(singleEvents). */
   async fetchEvents(calendarId: string, range: DateRange): Promise<FetchEventsResult> {
     assertDateRange(range)
-    const prefix = `${GOOGLE_ACCOUNT_ID}/`
-    if (!calendarId.startsWith(prefix)) throw new ProviderError('config', `Google 캘린더가 아닙니다: ${calendarId}`)
-    const remoteId = calendarId.slice(prefix.length)
+    const path = this.eventsPath(calendarId)
     const iso = (date: string): string => new Date(wallToInstant(parseDateString(date), undefined)).toISOString()
     const events: CalendarEvent[] = []
     let pageToken: string | undefined
     do {
       const body = await this.get<{ items?: GoogleEvent[]; nextPageToken?: string }>(
-        `/calendars/${encodeURIComponent(remoteId)}/events`,
+        path,
         {
           singleEvents: 'true',
           timeMin: iso(range.start),

@@ -6,6 +6,7 @@ import {
   type AppData,
   type CalendarEvent,
   type CalendarPatch,
+  type GoogleEventDraft,
   type Issue,
   type IssueData,
   type Settings
@@ -128,6 +129,21 @@ export function App() {
     setEditing(null)
   }
 
+  const saveGoogleEvent = async (draft: GoogleEventDraft): Promise<string | undefined> => {
+    const result = await window.api.saveGoogleEvent(draft)
+    if (!result.ok) return result.error
+    setData((d) => (d ? { ...d, external: result.external } : d))
+    setEditing(null)
+    return undefined
+  }
+  const deleteGoogleEvent = async (target: Parameters<typeof window.api.deleteGoogleEvent>[0]): Promise<string | undefined> => {
+    const result = await window.api.deleteGoogleEvent(target)
+    if (!result.ok) return result.error
+    setData((d) => (d ? { ...d, external: result.external } : d))
+    setEditing(null)
+    return undefined
+  }
+
   const applyIssueData = (next: IssueData): void => {
     setData((d) => (d ? { ...d, ...next } : d))
     setIssueEditing(null)
@@ -141,8 +157,9 @@ export function App() {
     if (issue) return setIssueEditing({ issue, isNew: false })
     if (event.issue) return
     const calendar = data.calendars.find((c) => c.id === event.calendarId)
-    const external = calendar && calendar.kind !== 'local'
-    setEditing({ event, isNew: false, readOnlyFrom: external ? calendar.name : undefined })
+    // 로컬 캘린더와, 쓸 수 있는 Google 캘린더의 일정만 고칠 수 있다.
+    const editable = calendar?.kind === 'local' || (calendar?.kind === 'google' && !calendar.readOnly && event.google)
+    setEditing({ event, isNew: false, readOnlyFrom: editable ? undefined : (calendar?.name ?? '외부 캘린더') })
   }
 
   const addIcs = async (input: { source: string; name?: string; color: string }): Promise<string | undefined> => {
@@ -282,9 +299,11 @@ export function App() {
           event={editing.event}
           isNew={editing.isNew}
           readOnlyFrom={editing.readOnlyFrom}
-          defaultColor={calendarColors.get(editing.event.calendarId) ?? FALLBACK_COLOR}
+          calendars={data.calendars.filter((c) => c.kind === 'local' || (c.kind === 'google' && !c.readOnly))}
           onSave={save}
           onDelete={remove}
+          onSaveGoogle={saveGoogleEvent}
+          onDeleteGoogle={deleteGoogleEvent}
           onClose={closeEditing}
         />
       )}

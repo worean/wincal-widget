@@ -14,6 +14,7 @@
 | R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts | e2e/ical.mjs (형식 오류·재시작 후 캐시) |
 | R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs |
 | R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 진행 | D-SYNC-03 | src/main/sync/googleAccount.ts | 수동(미검증) |
+| R-SYNC-10 | Google 캘린더에 일정을 만들고 고치고 지울 수 있으며, 편집 항목은 Google 캘린더의 일정 편집 화면(캘린더 선택, 반복, 위치, 알림, 색상, 바쁨/한가함, 공개 설정, 설명)을 따른다 | 진행 | D-SYNC-08 | src/main/sync/google.ts, src/renderer/src/components/EventDialog.tsx | google.test.ts, e2e/google-event.mjs (화면·저장 실패 표시). 실제 Google 로 저장은 수동(미검증) |
 | R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | src/main/sync/recurrence.ts, src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts, e2e/ical.mjs (매주 반복. "매월 N번째 요일" 등은 첫 발생만 표시) |
 
 ## 설계 사양
@@ -40,7 +41,7 @@
 
 ### D-SYNC-03 인증 ← R-SYNC-01, R-SYNC-08
 
-- Google: 시스템 브라우저 + 로컬 루프백 리디렉션 + PKCE 방식의 OAuth. 범위는 읽기 전용(`calendar.readonly`).
+- Google: 시스템 브라우저 + 로컬 루프백 리디렉션 + PKCE 방식의 OAuth. 범위는 캘린더 목록 읽기(`calendar.readonly`)와 일정 읽기·쓰기(`calendar.events`). 허용받은 범위를 토큰과 함께 저장해 쓰기 가능 여부를 판단한다.
 - refresh token 은 Electron `safeStorage`(Windows DPAPI)로 암호화해 `userData/wincal-google.json` 에 둔다. 암호화를 쓸 수 없으면 저장하지 않고 연결을 실패시킨다. access token 은 메모리에만 둔다. CalDAV 비밀번호도 같은 방식으로 저장할 예정이다.
 - OAuth 클라이언트 ID·보안 비밀은 저장소에 올리지 않는 `.env`(`MAIN_VITE_GOOGLE_*`, 예시는 `.env.example`)에 두고 빌드할 때 main 번들에 넣는다. 따라서 설치 파일에는 보안 비밀이 들어간다(개인용 배포 전제).
 
@@ -90,12 +91,23 @@
 - 반복 일정은 Google 이 전개해 준 것(`singleEvents`)을 쓴다. 취소된 일정과 내가 거절한 일정은 표시하지 않는다. 시간 지정 일정은 이 PC 의 시간대로 바꾼다.
 - 새로고침·캐시·오류 표시는 ICS 와 같은 경로(D-SYNC-02)를 쓴다. 토큰이 취소·만료되면 캘린더마다 "다시 연결하세요" 오류가 표시되고 마지막으로 받은 일정이 유지된다.
 - 연결 해제는 Google 쪽 권한을 거두고(실패해도 계속) 토큰 파일, Google 캘린더 목록, 캐시를 지운다. Google 캘린더는 하나씩 삭제할 수 없다(체크를 꺼서 숨긴다).
+### D-SYNC-08 Google 일정 쓰기와 편집 화면 ← R-SYNC-10
+
+- 일정 추가는 Google 캘린더가 기본이다. 새 일정의 캘린더는 Google 기본 캘린더 → 다른 Google 캘린더 → 로컬 순으로 고른다. 쓰기 권한이 없는 캘린더(공휴일, 구독 캘린더)는 선택지에 없고 그 일정은 읽기 전용으로 열린다.
+- 로컬 캘린더를 고르면 Google 전용 항목(반복·알림·바쁨/한가함·공개 설정)을 숨긴다. 로컬 일정은 이 PC 에만 저장된다.
+- 색상은 Google 의 일정 색 11가지(`colorId`)를 쓰고, 고르지 않으면 캘린더 색이다. 달력에는 일정 색이 캘린더 색보다 우선한다.
+- 반복은 새 일정과 반복이 없는 일정에만 정할 수 있다(매일, 매주 같은 요일, 매월, 매년, 주중 매일). 이미 반복 중인 일정의 규칙은 바꾸지 않는다.
+- 반복 일정의 회차는 "이 일정" 또는 "모든 일정"으로 고치거나 지운다. "모든 일정"은 원본을 고치며, 회차를 옮긴 만큼 원본의 시각도 옮긴다. 종일 여부는 전체로 바꿀 수 없다. "이후 모든 일정"은 없다.
+- 저장·삭제 뒤에는 바로 다시 받아 화면에 반영한다. 실패하면 대화상자를 닫지 않고 사유를 보여 주며 입력한 내용을 유지한다.
+- 이슈는 여전히 Google 로 내보내지 않는다. 이 화면으로 만든 일정만 Google 에 쓴다.
+- Google 편집 화면에 있지만 넣지 않은 것: 참석자, Google Meet, 알림 여러 개, 맞춤 반복, 시간대 선택, 다른 캘린더로 옮기기, 첨부.
 
 ## 미결 사항
 
 - Google 실제 계정으로 로그인부터 일정 표시까지 확인하지 않았다(브라우저 로그인이 필요해 자동 검증 불가).
 - Google 계정 여러 개 연결, 표시하지 않는 캘린더는 받지 않기(지금은 모두 받는다), 증분 동기화(syncToken)는 하지 않는다.
-- 외부 캘린더 일정의 쓰기(생성/수정/삭제) 지원 여부와 시점.
+- iCal·CalDAV 일정의 쓰기 지원 여부. Google 은 지원한다(D-SYNC-08).
+- Google 로 실제 저장·수정·삭제는 확인하지 않았다(쓰기 권한 재동의와 실제 계정이 필요).
 - 실제 원격 ICS 주소(Google·Outlook·iCloud 내보내기)로는 확인하지 않았다. 화면 검증은 로컬 파일, 주소 요청은 단위 테스트의 로컬 서버로만 했다.
 - 추가한 캘린더의 이름·색상을 바꾸는 화면이 없다(IPC 는 있다).
 - 달력을 조회 범위(6개월 전 ~ 12개월 뒤) 밖으로 넘기면 외부 일정이 비어 보인다. 범위를 동적으로 넓힐지.

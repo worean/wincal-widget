@@ -10,7 +10,9 @@ import type {
   CalendarSyncStatus,
   ExternalData,
   GoogleConnectResult,
-  GoogleResult
+  GoogleEventDraft,
+  GoogleResult,
+  GoogleWriteResult
 } from '../../shared/types'
 import { store } from '../store'
 import { googleAccount } from './googleAccount'
@@ -199,11 +201,34 @@ export const syncManager = {
           kind: 'google' as const,
           // Google 캘린더 화면에서 체크해 둔 캘린더만 처음부터 표시한다.
           visible: c.selected || c.primary,
-          source: c.remoteId
+          source: c.remoteId,
+          readOnly: c.readOnly,
+          primary: c.primary
         }))
       )
       const external = await refresh()
       return { ok: true, calendars, external, google: googleAccount.status() }
+    } catch (err) {
+      return { ok: false, error: errorText(err) }
+    }
+  },
+
+/** Google 일정을 만들거나 고친 뒤 바로 다시 받아 화면에 반영한다. */
+  async saveGoogleEvent(draft: GoogleEventDraft): Promise<GoogleWriteResult> {
+    try {
+      await googleAccount.provider().saveEvent(draft, Intl.DateTimeFormat().resolvedOptions().timeZone)
+      return { ok: true, external: await refresh() }
+    } catch (err) {
+      return { ok: false, error: errorText(err) }
+    }
+  },
+
+  async deleteGoogleEvent(
+    target: Pick<GoogleEventDraft, 'calendarId' | 'eventId' | 'recurringEventId' | 'scope'>
+  ): Promise<GoogleWriteResult> {
+    try {
+      await googleAccount.provider().deleteEvent(target)
+      return { ok: true, external: await refresh() }
     } catch (err) {
       return { ok: false, error: errorText(err) }
     }

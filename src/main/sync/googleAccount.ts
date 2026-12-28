@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import type { GoogleStatus } from '../../shared/types'
 import {
   buildAuthUrl,
+  canWriteEvents,
   createAuthSession,
   exchangeCode,
   GoogleProvider,
@@ -24,6 +25,8 @@ interface Saved {
   refreshToken: string
   /** 표시용 계정 이름(기본 캘린더 id = 계정 메일 주소) */
   account?: string
+  /** 허용받은 범위(공백으로 구분) */
+  scope?: string
 }
 
 const tokenFile = (): string => join(app.getPath('userData'), 'wincal-google.json')
@@ -69,12 +72,12 @@ function refreshTokenOf(s: Saved): string {
   }
 }
 
-function save(refreshToken: string, account?: string): void {
+function save(refreshToken: string, account: string | undefined, scope: string): void {
   // 평문으로는 저장하지 않는다.
   if (!safeStorage.isEncryptionAvailable()) {
     throw new ProviderError('config', '이 PC 에서 토큰을 암호화해 저장할 수 없어 연결을 완료하지 못했습니다.')
   }
-  saved = { refreshToken: safeStorage.encryptString(refreshToken).toString('base64'), account }
+  saved = { refreshToken: safeStorage.encryptString(refreshToken).toString('base64'), account, scope }
   mkdirSync(dirname(tokenFile()), { recursive: true })
   writeFileSync(tokenFile(), JSON.stringify(saved), 'utf8')
 }
@@ -91,7 +94,7 @@ async function accessToken(): Promise<string> {
 export const googleAccount = {
   status(): GoogleStatus {
     const s = load()
-    return { configured: credentials() !== null, connected: s !== null, account: s?.account }
+    return { configured: credentials() !== null, connected: s !== null, canWrite: canWriteEvents(s?.scope), account: s?.account }
   },
 
   provider(): GoogleProvider {
@@ -116,7 +119,7 @@ export const googleAccount = {
       const tokens = await exchangeCode(c, code, session.verifier)
       access = tokens.access
       const calendars = await new GoogleProvider(async () => tokens.access.token).listCalendars()
-      save(tokens.refreshToken, calendars.find((cal) => cal.primary)?.remoteId)
+      save(tokens.refreshToken, calendars.find((cal) => cal.primary)?.remoteId, tokens.scope)
       return calendars
     } finally {
       if (pending === controller) pending = null

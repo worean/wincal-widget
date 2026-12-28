@@ -20,6 +20,13 @@ export function parseDateString(date: string): number {
   return Date.UTC(y, m - 1, d)
 }
 
+/** 'YYYY-MM-DDTHH:mm' → 벽시계 시각 */
+export function parseDateTimeString(value: string): number {
+  const [date, time = '00:00'] = value.split('T')
+  const [h, m] = time.split(':').map(Number)
+  return parseDateString(date) + (h * 60 + m) * 60_000
+}
+
 /** 벽시계 시각 → 'YYYY-MM-DD' */
 export function formatDate(wall: number): string {
   const d = new Date(wall)

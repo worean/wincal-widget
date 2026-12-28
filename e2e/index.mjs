@@ -1,7 +1,7 @@
 // E2E 실행기. 빌드된 앱을 임시 데이터 폴더로 실제 실행해서 시나리오를 수행하고
 // 단계별 결과(results.json)와 화면 캡처(screenshots/)를 남긴다.
 //   사용: npm run e2e -- <시나리오 이름> [결과 폴더]     (기본 결과 폴더: reports/latest/<시나리오>)
-//   시나리오: e2e/<이름>.mjs 가 ({ day, filesDir }) => ({ seed, runs, checkSaved? }) 를 default export 한다.
+//   시나리오: e2e/<이름>.mjs 가 ({ day, filesDir }) => ({ seed, seedCache?, runs, checkSaved? }) 를 default export 한다.
 import electronPath from 'electron'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -34,9 +34,11 @@ const filesDir = join(userData, 'files')
 mkdirSync(filesDir)
 
 const { default: scenario } = await import(pathToFileURL(join(here, `${name}.mjs`)).href)
-const { seed, runs, checkSaved } = scenario({ day, filesDir })
+const { seed, seedCache, runs, checkSaved } = scenario({ day, filesDir })
 const dataFile = join(userData, 'wincal-data.json')
 writeFileSync(dataFile, JSON.stringify(seed ?? {}))
+// 외부 캘린더에서 이미 받아 둔 일정(로그인 없이 Google 일정 화면을 확인할 때 쓴다)
+if (seedCache) writeFileSync(join(userData, 'wincal-external-cache.json'), JSON.stringify(seedCache))
 rmSync(join(outDir, 'screenshots'), { recursive: true, force: true })
 mkdirSync(join(outDir, 'screenshots'), { recursive: true })
 

@@ -214,9 +214,14 @@ export function CalendarPanel({
               )}
             </>
           )}
+          {google.connected && !google.canWrite && (
+            <p className="cal-error">
+              지금 연결은 읽기 전용입니다. 일정을 추가·수정하려면 "캘린더 목록 다시 받기"로 다시 로그인해 권한을 허용하세요.
+            </p>
+          )}
           {googleError && <p className="cal-error">연결하지 못했습니다: {googleError}</p>}
           {google.configured && (
-            <p className="hint">기본 브라우저에서 로그인합니다. 일정은 읽기만 하며 Google 로 내보내지 않습니다.</p>
+            <p className="hint">기본 브라우저에서 로그인합니다. 여기서 만든 일정은 Google 캘린더에 저장되고, 일감(이슈)은 내보내지 않습니다.</p>
           )}
         </section>
 

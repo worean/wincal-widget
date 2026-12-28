@@ -36,6 +36,10 @@ export interface CalendarSource {
   visible: boolean
   /** 외부 캘린더의 출처. ical: http(s)/webcal 주소 또는 로컬 파일 경로, google: Google 쪽 캘린더 id */
   source?: string
+  /** 일정을 만들거나 고칠 수 없는 캘린더(공휴일, 구독한 캘린더 등). google 에서만 쓴다. */
+  readOnly?: boolean
+  /** Google 계정의 기본 캘린더 */
+  primary?: boolean
 }
 
 /** 외부 캘린더 하나의 동기화 상태 */
@@ -66,6 +70,8 @@ export interface GoogleStatus {
   /** OAuth 클라이언트 정보(.env)가 있는지 */
   configured: boolean
   connected: boolean
+  /** 일정 쓰기 권한까지 허용받았는지. 읽기 전용으로 연결했던 계정은 다시 연결해야 한다. */
+  canWrite: boolean
   /** 연결된 계정(메일 주소) */
   account?: string
 }
@@ -76,6 +82,67 @@ export type GoogleConnectResult = ({ ok: true } & GoogleResult) | { ok: false; e
 export type AddCalendarResult = ({ ok: true } & CalendarsResult) | { ok: false; error: string }
 
 export type CalendarPatch = Pick<CalendarSource, 'id'> & Partial<Pick<CalendarSource, 'name' | 'color' | 'visible'>>
+
+/** Google 캘린더의 일정 색상(colorId). 이름은 Google 캘린더 화면의 이름과 같다. */
+export const GOOGLE_EVENT_COLORS: { id: string; name: string; color: string }[] = [
+  { id: '11', name: '토마토', color: '#d50000' },
+  { id: '4', name: '플라밍고', color: '#e67c73' },
+  { id: '6', name: '귤', color: '#f4511e' },
+  { id: '5', name: '바나나', color: '#f6bf26' },
+  { id: '2', name: '세이지', color: '#33b679' },
+  { id: '10', name: '바질', color: '#0b8043' },
+  { id: '7', name: '공작', color: '#039be5' },
+  { id: '9', name: '블루베리', color: '#3f51b5' },
+  { id: '1', name: '라벤더', color: '#7986cb' },
+  { id: '3', name: '포도', color: '#8e24aa' },
+  { id: '8', name: '흑연', color: '#616161' }
+]
+
+/** 알림: 캘린더 기본값, 없음, 또는 시작 몇 분 전 */
+export type EventReminder = 'default' | 'none' | number
+export type EventTransparency = 'opaque' | 'transparent'
+export type EventVisibility = 'default' | 'public' | 'private'
+/** 새 일정에서 고를 수 있는 반복 */
+export type RepeatPreset = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'weekdays'
+/** 반복 일정을 고치거나 지울 때의 범위 */
+export type RecurringScope = 'this' | 'all'
+
+/** Google 일정에만 있는 값 */
+export interface GoogleEventInfo {
+  eventId: string
+  /** 반복 일정의 한 회차이면 원본 일정의 id */
+  recurringEventId?: string
+  colorId?: string
+  reminders: EventReminder
+  transparency: EventTransparency
+  visibility: EventVisibility
+}
+
+/** Google 캘린더에 만들거나 고칠 일정. 시각 형식은 CalendarEvent 와 같다. */
+export interface GoogleEventDraft {
+  /** 앱의 캘린더 id (google/...) */
+  calendarId: string
+  /** 있으면 수정, 없으면 새 일정 */
+  eventId?: string
+  recurringEventId?: string
+  /** 반복 일정의 회차를 고칠 때만 쓴다. 기본 this */
+  scope?: RecurringScope
+  title: string
+  allDay: boolean
+  start: string
+  end: string
+  location: string
+  description: string
+  /** 비우면 캘린더 색 */
+  colorId?: string
+  /** 반복이 없는 일정에만 줄 수 있다. 이미 반복 중인 일정의 규칙은 바꾸지 않는다. */
+  repeat?: RepeatPreset
+  reminders: EventReminder
+  transparency: EventTransparency
+  visibility: EventVisibility
+}
+
+export type GoogleWriteResult = { ok: true; external: ExternalData } | { ok: false; error: string }
 
 export interface CalendarEvent {
   id: string
@@ -88,6 +155,9 @@ export interface CalendarEvent {
   end: string
   color?: string
   description?: string
+  location?: string
+  /** Google 캘린더 일정이면 채워진다. */
+  google?: GoogleEventInfo
   /** 이슈에서 만들어진 일정이면 채워진다(저장되지 않고 표시용으로만 생성). */
   issue?: { id: string; key: string; done: boolean }
 }
@@ -176,6 +246,9 @@ export interface Api {
   cancelGoogleConnect(): void
   /** Google 연결을 끊고 그 계정의 캘린더를 모두 지운다. */
   disconnectGoogle(): Promise<GoogleResult>
+  /** Google 캘린더에 일정을 만들거나 고친 뒤 새로 받은 외부 일정을 돌려준다. */
+  saveGoogleEvent(draft: GoogleEventDraft): Promise<GoogleWriteResult>
+  deleteGoogleEvent(target: Pick<GoogleEventDraft, 'calendarId' | 'eventId' | 'recurringEventId' | 'scope'>): Promise<GoogleWriteResult>
   /** 파일 선택 창을 띄워 .ics 파일 경로를 고른다. 취소하면 null */
   pickIcsFile(): Promise<string | null>
   onExternalChanged(cb: (data: ExternalData) => void): () => void
