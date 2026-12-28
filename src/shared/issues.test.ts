@@ -26,6 +26,28 @@ const issue = (over: Partial<Issue>): Issue => ({
 })
 
 describe('issuesToEvents', () => {
+  it('숨긴 유형의 이슈는 빼고, 유형과 프로젝트 조건을 함께 적용한다', () => {
+    const projects = [project(), project({ id: 'p2', key: 'DOC' })]
+    const issues = [
+      issue({ id: 'a', type: 'task', dueDate: '2026-12-29' }),
+      issue({ id: 'b', type: 'bug', dueDate: '2026-12-29' }),
+      issue({ id: 'c', type: 'story', dueDate: '2026-12-29' }),
+      issue({ id: 'd', type: 'epic', dueDate: '2026-12-29' }),
+      issue({ id: 'e', type: 'bug', projectId: 'p2', dueDate: '2026-12-29' })
+    ]
+    const ids = (hidden?: Parameters<typeof issuesToEvents>[2], ps = projects): string[] =>
+      issuesToEvents(ps, issues, hidden).map((e) => e.issue!.id)
+    // 기본: 에픽만 숨긴다.
+    expect(ids()).toEqual(['a', 'b', 'c', 'e'])
+    // 일감 + 버그만
+    expect(ids(['story', 'subtask', 'epic'])).toEqual(['a', 'b', 'e'])
+    // 에픽도 고르면 표시된다.
+    expect(ids([])).toEqual(['a', 'b', 'c', 'd', 'e'])
+    // 버그만 + 프로젝트 하나만 → 그 프로젝트의 버그만
+    const onlyFirst = [projects[0], { ...projects[1], visible: false }]
+    expect(ids(['task', 'story', 'subtask', 'epic'], onlyFirst)).toEqual(['b'])
+  })
+
   it('시작일과 기한이 있으면 그 기간의 종일 일정이 된다(종료는 exclusive)', () => {
     const [e] = issuesToEvents([project()], [issue({ startDate: '2026-12-28', dueDate: '2026-12-31' })])
     expect(e).toMatchObject({

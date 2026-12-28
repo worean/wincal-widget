@@ -34,14 +34,19 @@ function nextDay(date: string): string {
 /**
  * 이슈를 달력에 그릴 종일 일정으로 바꾼다(저장하지 않는 표시용 데이터).
  *  - 시작일·기한이 모두 있으면 그 기간, 하나만 있으면 그 날 하루.
- *  - 날짜가 없는 이슈, 에픽, 표시를 끈 프로젝트의 이슈는 제외한다.
+ *  - 날짜가 없는 이슈, 숨긴 유형의 이슈, 표시를 끈 프로젝트의 이슈는 제외한다(유형과 프로젝트는 함께 만족해야 한다).
+ *  - hiddenTypes 를 주지 않으면 에픽만 숨긴다.
  */
-export function issuesToEvents(projects: Project[], issues: Issue[]): CalendarEvent[] {
+export function issuesToEvents(
+  projects: Project[],
+  issues: Issue[],
+  hiddenTypes: readonly IssueType[] = ['epic']
+): CalendarEvent[] {
   const visible = new Map(projects.filter((p) => p.visible).map((p) => [p.id, p]))
   const events: CalendarEvent[] = []
   for (const issue of issues) {
     const project = visible.get(issue.projectId)
-    if (!project || issue.type === 'epic') continue
+    if (!project || hiddenTypes.includes(issue.type)) continue
     const first = issue.startDate ?? issue.dueDate
     const last = issue.dueDate ?? issue.startDate
     if (!first || !last) continue

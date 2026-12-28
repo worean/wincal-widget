@@ -247,19 +247,30 @@ function changeSettings(patch: Partial<Settings>): Settings {
   return settings
 }
 
+/**
+ * 트레이 메뉴 항목의 아이콘(resources/menu, `npm run menu-icons` 로 생성).
+ * 메뉴 배경은 Windows 테마를 따르므로 그에 맞는 색의 그림을 고른다. 파일이 없으면 아이콘 없이 표시한다.
+ */
+function menuIcon(name: string): Electron.NativeImage | undefined {
+  const theme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
+  const image = nativeImage.createFromPath(join(app.getAppPath(), 'resources', 'menu', `${name}-${theme}.png`))
+  return image.isEmpty() ? undefined : image
+}
+
 function buildTrayMenu(): void {
   if (!tray) return
   const s = store.settings()
   tray.setContextMenu(
     Menu.buildFromTemplate([
+      // 체크 표시 대신 지금 상태의 반대 동작을 아이콘과 함께 보여 준다(체크 항목에는 아이콘을 붙일 수 없다).
       {
-        label: '위치/크기 잠금',
-        type: 'checkbox',
-        checked: s.locked,
-        click: (item) => changeSettings({ locked: item.checked })
+        label: s.locked ? '위치/크기 잠금 해제' : '위치/크기 잠금',
+        icon: menuIcon(s.locked ? 'lock-open' : 'lock'),
+        click: () => changeSettings({ locked: !s.locked })
       },
       {
         label: '위젯 위치 초기화',
+        icon: menuIcon('rotate-ccw'),
         click: () => {
           if (!win) return
           const area = screen.getPrimaryDisplay().workArea
@@ -268,9 +279,9 @@ function buildTrayMenu(): void {
           store.setWindowBounds(win.getBounds())
         }
       },
-      { label: '일감 관리 열기', click: () => openIssueWindow() },
+      { label: '일감 관리 열기', icon: menuIcon('kanban'), click: () => openIssueWindow() },
       { type: 'separator' },
-      { label: '종료', click: () => app.quit() }
+      { label: '종료', icon: menuIcon('power'), click: () => app.quit() }
     ])
   )
 }
@@ -339,6 +350,8 @@ if (!app.requestSingleInstanceLock()) {
     syncManager.init((data) => win?.webContents.send('external:changed', data))
     tray = new Tray(trayIcon())
     tray.setToolTip('WinCal 위젯')
+    // Windows 테마가 바뀌면 메뉴 아이콘 색을 다시 고른다.
+    nativeTheme.on('updated', buildTrayMenu)
     applySettings(store.settings())
   })
 }

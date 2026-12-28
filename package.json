@@ -13,7 +13,8 @@
     "e2e": "electron-vite build && node e2e/index.mjs",
     "icon": "node scripts/make-icon.mjs",
     "pack": "electron-vite build && electron-builder --win --x64 --dir",
-    "dist": "electron-vite build && electron-builder --win --x64"
+    "dist": "electron-vite build && electron-builder --win --x64",
+    "menu-icons": "electron scripts/make-menu-icons.cjs"
   },
   "dependencies": {
     "koffi": "^3.5.1"

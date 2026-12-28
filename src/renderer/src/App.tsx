@@ -9,6 +9,8 @@ import {
   type GoogleEventDraft,
   type Issue,
   type IssueData,
+  type IssueType,
+  type Project,
   type Settings
 } from '../../shared/types'
 import { IssueDialog } from './components/IssueDialog'
@@ -16,6 +18,7 @@ import { Icon } from './components/Icon'
 import { BriefingPanel } from './components/BriefingPanel'
 import { CalendarPanel } from './components/CalendarPanel'
 import { EventDialog } from './components/EventDialog'
+import { FILTER_ISSUE_TYPES, FilterPanel } from './components/FilterPanel'
 import { MonthView } from './components/MonthView'
 import { SettingsPanel } from './components/SettingsPanel'
 import { WeekView } from './components/WeekView'
@@ -38,6 +41,7 @@ export function App() {
   const [editing, setEditing] = useState<Editing | null>(null)
   const [showSettings, setShowSettings] = useState(false)
   const [showCalendars, setShowCalendars] = useState(false)
+  const [showFilter, setShowFilter] = useState(false)
   const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export function App() {
     // 이슈는 표시용 일정으로 바꿔 일반 일정과 함께 그린다.
     return [
       ...[...data.events, ...data.external.events].filter((e) => visible.has(e.calendarId)),
-      ...issuesToEvents(data.projects, data.issues)
+      ...issuesToEvents(data.projects, data.issues, data.settings.hiddenIssueTypes)
     ]
   }, [data])
 
@@ -85,6 +89,7 @@ export function App() {
     [data, events, today]
   )
 
+  const closeFilter = useCallback(() => setShowFilter(false), [])
   const closeEditing = useCallback(() => setEditing(null), [])
   const closeIssueEditing = useCallback(() => setIssueEditing(null), [])
 
@@ -192,6 +197,28 @@ export function App() {
     setData((d) => (d ? { ...d, external } : d))
   }
 
+  // 필터: 캘린더와 프로젝트는 각자의 표시 여부를, 이슈 유형은 설정을 쓴다(따로 겹치는 상태를 두지 않는다).
+  const hiddenTypes = settings.hiddenIssueTypes
+  /** 숨긴 것의 수. 에픽은 기본으로 숨기므로 세지 않는다. */
+  const filterCount =
+    data.calendars.filter((c) => !c.visible).length +
+    data.projects.filter((p) => !p.visible).length +
+    hiddenTypes.filter((t) => t !== 'epic').length
+  const toggleIssueType = (type: IssueType): void =>
+    updateSettings({
+      hiddenIssueTypes: hiddenTypes.includes(type)
+        ? hiddenTypes.filter((t) => t !== type)
+        : FILTER_ISSUE_TYPES.filter((t) => t === type || hiddenTypes.includes(t))
+    })
+  const toggleProject = (project: Project): void => {
+    void window.api.saveProject({ ...project, visible: !project.visible }).then((next) => setData((d) => (d ? { ...d, ...next } : d)))
+  }
+  const resetFilter = (): void => {
+    updateSettings({ hiddenIssueTypes: ['epic'] })
+    for (const c of data.calendars) if (!c.visible) void updateCalendar({ id: c.id, visible: true })
+    for (const p of data.projects) if (!p.visible) toggleProject(p)
+  }
+
   const startResize = (e: PointerEvent<HTMLDivElement>): void => {
     const el = e.currentTarget
     const origin = { x: e.screenX, y: e.screenY, w: window.innerWidth, h: window.innerHeight }
@@ -261,6 +288,16 @@ export function App() {
         >
           브리핑
         </button>
+        <button
+          type="button"
+          className={`btn filter-toggle ${showFilter || filterCount > 0 ? 'on' : ''}`}
+          aria-expanded={showFilter}
+          title="달력에 표시할 캘린더·이슈 고르기"
+          onClick={() => setShowFilter((v) => !v)}
+        >
+          <Icon name="filter" size={14} />
+          필터{filterCount > 0 && <span className="filter-count-badge">{filterCount}</span>}
+        </button>
         <button type="button" className="btn" onClick={() => setShowCalendars(true)}>
           캘린더
         </button>
@@ -290,6 +327,19 @@ export function App() {
           />
         )}
       </div>
+
+      {showFilter && (
+        <FilterPanel
+          calendars={data.calendars}
+          projects={data.projects}
+          hiddenIssueTypes={settings.hiddenIssueTypes}
+          onToggleCalendar={(c) => void updateCalendar({ id: c.id, visible: !c.visible })}
+          onToggleProject={toggleProject}
+          onToggleIssueType={toggleIssueType}
+          onReset={resetFilter}
+          onClose={closeFilter}
+        />
+      )}
 
       {!settings.locked && <div className="resize-grip" onPointerDown={startResize} />}
 

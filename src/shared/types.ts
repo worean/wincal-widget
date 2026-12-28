@@ -23,6 +23,8 @@ export interface Settings {
   /** 외부 캘린더 새로고침 주기(분) */
   refreshMinutes: number
   theme: Theme
+  /** 달력에서 숨길 이슈 유형(필터). 에픽은 기간이 길어 기본으로 숨긴다. */
+  hiddenIssueTypes: IssueType[]
 }
 
 /** 일정의 출처. local 외에는 이후 단계에서 연동된다. */
@@ -268,7 +270,8 @@ export const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   showBriefing: true,
   refreshMinutes: 5,
-  theme: 'dark'
+  theme: 'dark',
+  hiddenIssueTypes: ['epic']
 }
 
 export const LOCAL_CALENDAR_ID = 'local'

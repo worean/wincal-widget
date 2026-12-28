@@ -16,7 +16,7 @@ Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니
 | 2 | Google 캘린더 연동(계정 연결, 자동 새로고침), Google 캘린더에 일정 추가·수정·삭제(반복, 위치, 알림, 색상, 공개 설정) | 구현됨 · 실제 저장은 수동 검증 필요 |
 | 2 | CalDAV 연동 | 계획 |
 | 3 | 일감 관리 창(별도 창): 전체 현황, 프로젝트별 목록·보드·WBS 보기, 프로젝트 추가/설정/삭제, 이슈 등록/편집/삭제(유형·상태·우선순위·기간·추정/소요 시간·상위 이슈) | 구현됨 · 보드 끌어 놓기는 수동 검증 필요 |
-| 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음) | 구현됨 |
+| 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음), 달력 필터(이슈 유형·캘린더·프로젝트 중첩) | 구현됨 |
 | 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
 | 3 | 일감 관리 확장(워크플로 편집, 레이블, 이슈 링크·댓글, 스프린트, 타임라인) | 계획 |
 | - | Windows 설치 파일 패키징 | 구현됨 · 설치 동작은 수동 검증 필요 |
@@ -88,7 +88,7 @@ src/
     src/App.tsx        위젯: 상단 바, 화면 전환, 상태 관리
     src/tokens.css     디자인 시스템 토큰(색·글꼴·간격·모서리, 다크·라이트 테마)과 글꼴 등록
     src/assets/fonts/  IBM Plex Sans KR, MesloLGS NF (라이선스: public/licenses/)
-    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, Icon(Lucide 아이콘), ErrorBoundary(오류 표시)
+    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, FilterPanel(달력 필터), Icon(Lucide 아이콘), ErrorBoundary(오류 표시)
     src/issues/        일감 관리 창: IssueApp, Overview(전체 현황), IssueList(목록), Board(보드), WbsTable(WBS), ProjectDialog, Due(기한 표시)
     src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트, theme.ts(테마 적용)
   shared/
@@ -98,6 +98,7 @@ src/
     wbs.ts           WBS 트리, 계층 규칙, 진척도 롤업 + 테스트
 e2e/               E2E 실행기(index.mjs)와 시나리오
 scripts/           test.mjs(테스트 실행 래퍼), make-icon.mjs(아이콘 생성)
+resources/         앱에 포함되는 리소스: menu/(트레이 메뉴 아이콘, `npm run menu-icons` 로 생성)
 build/             설치 파일 리소스 (icon.ico, installer.nsh)
 electron-builder.yml  패키징 설정
 reports/           검증 결과 보고(보고서, 결과, 화면 캡처)

@@ -13,6 +13,8 @@ npmRebuild: false
 # renderer(React 포함)는 vite 가 out/ 에 묶어 넣는다. node_modules 에서는 dependencies(koffi)만 들어간다.
 files:
   - out/**
+  # 트레이 메뉴 아이콘
+  - resources/**
   # koffi: 실행에 필요 없는 문서·C 소스·빌드 도구를 뺀다.
   - "!node_modules/koffi/{doc,vendor,lib}/**"
   - "!node_modules/koffi/cnoke.cjs"
