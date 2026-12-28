@@ -1,0 +1,117 @@
+import type { Briefing, BriefingIssue } from '../../../shared/briefing'
+import { ISSUE_PRIORITY_LABEL } from '../../../shared/issues'
+import type { CalendarEvent, Issue } from '../../../shared/types'
+import { formatTime, parseLocal, WEEKDAYS, ymd } from '../lib/date'
+
+interface Props {
+  briefing: Briefing
+  now: Date
+  hour12: boolean
+  onComplete(issue: Issue): void
+  onOpenIssue(issue: Issue): void
+  onOpenEvent(event: CalendarEvent): void
+}
+
+function dday(daysLeft: number): string {
+  if (daysLeft === 0) return 'D-Day'
+  return daysLeft > 0 ? `D-${daysLeft}` : `D+${-daysLeft}`
+}
+
+/** 오늘 할 일 브리핑: 프로젝트 요약 → 지연 → 오늘 기한 → 진행 중 → 오늘 일정 */
+export function BriefingPanel({ briefing, now, hour12, onComplete, onOpenIssue, onOpenEvent }: Props) {
+  const today = ymd(now)
+  const { projects, overdue, dueToday, doing, events } = briefing
+  const nothing = !overdue.length && !dueToday.length && !doing.length && !events.length
+
+  const issueSection = (kind: string, title: string, list: BriefingIssue[]) =>
+    list.length > 0 && (
+      <section className={`brief-section brief-${kind}`}>
+        <h3>
+          {title} <span className="count">{list.length}</span>
+        </h3>
+        {list.map(({ issue, project, overdueDays }) => (
+          <div className="brief-row" key={issue.id}>
+            <input
+              type="checkbox"
+              title="완료 처리"
+              aria-label={`${issue.key} 완료 처리`}
+              checked={false}
+              onChange={() => onComplete(issue)}
+            />
+            <button
+              type="button"
+              className="brief-open"
+              title={`${issue.key} ${issue.title} · 우선순위 ${ISSUE_PRIORITY_LABEL[issue.priority]}`}
+              onClick={() => onOpenIssue(issue)}
+            >
+              <span className="dot" style={{ background: project.color }} />
+              <span className="brief-key">{issue.key}</span>
+              <span className="brief-title">{issue.title}</span>
+              {overdueDays !== undefined && <span className="brief-late">{overdueDays}일 지남</span>}
+              {kind === 'doing' && issue.dueDate && <span className="brief-meta">~{issue.dueDate.slice(5)}</span>}
+            </button>
+          </div>
+        ))}
+      </section>
+    )
+
+  return (
+    <aside className="briefing">
+      <header className="brief-head">
+        <strong>오늘 할 일</strong>
+        <span className="dim">
+          {now.getMonth() + 1}월 {now.getDate()}일 {WEEKDAYS[now.getDay()]}요일
+        </span>
+      </header>
+
+      {projects.length > 0 && (
+        <section className="brief-projects">
+          {projects.map(({ project, total, done, progress, daysLeft, delayed }) => (
+            <div className="brief-project" key={project.id}>
+              <div className="brief-project-line">
+                <span className="dot" style={{ background: project.color }} />
+                <span className="brief-project-name">{project.name}</span>
+                {delayed && <span className="badge">지연</span>}
+                {daysLeft !== undefined && <span className="brief-dday">{dday(daysLeft)}</span>}
+              </div>
+              <div className="brief-project-line">
+                <div className="progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                  <div style={{ width: `${progress}%`, background: project.color }} />
+                </div>
+                <span className="brief-progress-text">
+                  {done}/{total} · {progress}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="brief-body">
+        {issueSection('overdue', '지연', overdue)}
+        {issueSection('today', '오늘 기한', dueToday)}
+        {issueSection('doing', '진행 중', doing)}
+        {events.length > 0 && (
+          <section className="brief-section brief-events">
+            <h3>
+              오늘 일정 <span className="count">{events.length}</span>
+            </h3>
+            {events.map((event) => (
+              <button type="button" className="brief-open brief-event" key={event.id} onClick={() => onOpenEvent(event)}>
+                <span className="brief-time">
+                  {event.allDay
+                    ? '종일'
+                    : event.start.slice(0, 10) === today
+                      ? formatTime(parseLocal(event.start), hour12)
+                      : '계속'}
+                </span>
+                <span className="brief-title">{event.title || '(제목 없음)'}</span>
+              </button>
+            ))}
+          </section>
+        )}
+        {nothing && <p className="hint">오늘 할 일과 일정이 없습니다.</p>}
+      </div>
+    </aside>
+  )
+}

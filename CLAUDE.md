@@ -1,0 +1,41 @@
+# WinCal 위젯 — 개발 지침
+
+Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + TypeScript (electron-vite).
+
+## 명령
+
+- `npm run dev` — 개발 실행(HMR)
+- `npm run typecheck` — main/preload 와 renderer 를 각각 검사
+- `npm test` — vitest (`scripts/test.mjs` 래퍼)
+- `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
+- `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`
+
+코드를 바꾸면 `typecheck` 와 `test` 를 통과시킨 뒤 끝낸다.
+테스트는 반드시 `npm test` 로 실행한다. `npx vitest` 를 직접 실행하면 작업 폴더의 드라이브 문자가 소문자(`d:\\...`)일 때 모든 테스트가 "Cannot read properties of undefined (reading 'config')" 로 실패한다(`scripts/test.mjs` 가 보정).
+
+## 문서
+
+- 요구사항/설계 사양: `docs/` (색인 `docs/README.md` 부터 읽는다). 읽거나 고칠 때는 **spec-doc 스킬**을 먼저 사용한다.
+- 전체 구조·공통 규약: `docs/architecture.md`
+- 기능을 추가·변경하면 같은 작업 안에서 해당 문서의 추적표(상태·코드·테스트)를 갱신한다.
+- 프로젝트 소개·구조·실행 방법: `README.md`
+
+## 규칙
+
+- 데이터 모델·`Api`·기본값은 `src/shared/types.ts` 가 유일한 정의다.
+- IPC 를 추가할 때는 `shared/types.ts`(`Api`) → `src/preload/index.ts` → `src/main/index.ts`(`registerIpc`) 를 함께 고친다. 채널 이름은 `영역:동작`.
+- renderer 는 sandbox 다. Node/Electron 모듈을 import 하지 않고 `window.api` 만 쓴다.
+- 날짜: 종일 `YYYY-MM-DD`, 시간 지정 `YYYY-MM-DDTHH:mm`(로컬). **종료는 exclusive.** 날짜 계산은 `src/renderer/src/lib/date.ts` 함수만 사용한다.
+- 달력 배치 로직(`src/renderer/src/lib/`)은 순수 함수로 두고 바꾸면 테스트를 추가한다.
+- Win32 호출은 `src/main/desktopPin.ts` 처럼 koffi 로 하고, 실패해도 앱이 계속 동작하게 한다.
+- UI 문구와 주석은 한국어.
+- 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
+
+## 화면 확인 (E2E)
+
+- 실행기: `e2e/index.mjs` + `src/main/e2e.ts` (`WINCAL_E2E=<시나리오 json>`, 패키징된 앱에서는 동작하지 않음). 시나리오: `e2e/<이름>.mjs`.
+- 화면을 바꾸면 기존 시나리오도 모두 다시 돌린다.
+- 시나리오는 실제 창에서 DOM 을 조작하고 단계마다 기대값 비교와 캡처를 남긴다. `WINCAL_USER_DATA` 로 데이터 폴더를 분리하므로 사용자 데이터를 건드리지 않는다.
+- 화면이 바뀌는 기능을 만들면 시나리오에 단계를 추가하고, 캡처를 직접 열어 확인한다.
+- 결과 보고는 `reports/<날짜>-<주제>/` 에 `report.md`, `results.json`, `screenshots/` 로 남긴다.
+- 배경화면 고정, 트레이, 드래그/리사이즈는 이 방식으로 확인할 수 없으므로 수동 확인이 필요하다고 보고한다.

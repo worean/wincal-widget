@@ -1,0 +1,429 @@
+[
+  {
+    "name": "시작: 이슈 없는 달력(로컬 일정만 표시)",
+    "pass": true,
+    "shot": "01-month-before.png",
+    "value": 0,
+    "checked": true,
+    "expect": 0
+  },
+  {
+    "name": "일감 패널 열기",
+    "pass": true,
+    "shot": "02-issue-panel-empty.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "프로젝트 입력",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "프로젝트 추가",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "프로젝트가 목록에 생기고 키는 대문자로 저장된다",
+    "pass": true,
+    "shot": "03-project-added.png",
+    "value": [
+      [
+        "위젯 개발"
+      ],
+      [
+        "WCW"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "위젯 개발"
+      ],
+      [
+        "WCW"
+      ]
+    ]
+  },
+  {
+    "name": "이슈 1: 추가 대화상자 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 1: 입력 (로그인 화면 구현)",
+    "pass": true,
+    "shot": "04-issue-dialog.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 1: 저장",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 키 WCW-1 이 자동 부여된다",
+    "pass": true,
+    "value": [
+      "WCW-1"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1"
+    ]
+  },
+  {
+    "name": "이슈 2: 추가 대화상자 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 2: 입력 (결제 오류 수정)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 2: 저장",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 3: 추가 대화상자 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 3: 입력 (릴리스 노트 작성)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 3: 저장",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 3건이 목록에 표시된다",
+    "pass": true,
+    "shot": "05-issue-list.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ]
+  },
+  {
+    "name": "패널 닫기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "월간 달력에 이슈 3건이 일정과 함께 표시된다",
+    "pass": true,
+    "shot": "06-month-with-issues.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ]
+  },
+  {
+    "name": "기간이 있는 이슈(WCW-1, 3일)는 3일에 걸친 카드로 표시된다",
+    "pass": true,
+    "value": 3,
+    "checked": true,
+    "expect": 3
+  },
+  {
+    "name": "기한만 있는 이슈(WCW-2)는 하루짜리 카드로 표시된다",
+    "pass": true,
+    "value": [
+      1
+    ],
+    "checked": true,
+    "expect": [
+      1
+    ]
+  },
+  {
+    "name": "로컬 일정도 그대로 표시된다",
+    "pass": true,
+    "value": [
+      "워크숍",
+      "주간 회의"
+    ],
+    "checked": true,
+    "expect": [
+      "워크숍",
+      "주간 회의"
+    ]
+  },
+  {
+    "name": "주간 달력으로 전환",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 종일 영역에 이슈가 표시된다",
+    "pass": true,
+    "shot": "07-week-with-issues.png",
+    "value": true,
+    "checked": true,
+    "expect": true
+  },
+  {
+    "name": "월간 달력으로 복귀",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "달력의 이슈 카드(WCW-2) 클릭",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "일정 편집이 아니라 이슈 상세가 열린다",
+    "pass": true,
+    "shot": "08-issue-opened-from-calendar.png",
+    "value": [
+      [
+        "WCW-2"
+      ],
+      "결제 오류 수정"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "WCW-2"
+      ],
+      "결제 오류 수정"
+    ]
+  },
+  {
+    "name": "상태를 완료로 변경 후 저장",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "완료된 이슈는 달력에서 흐리게(취소선) 표시된다",
+    "pass": true,
+    "shot": "09-issue-done.png",
+    "value": [
+      "WCW-2"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-2"
+    ]
+  },
+  {
+    "name": "일감 패널에서 프로젝트 달력 표시 끄기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(표시 체크 해제)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "표시를 끄면 달력에서 이슈가 사라지고 로컬 일정은 남는다",
+    "pass": true,
+    "shot": "10-project-hidden.png",
+    "value": [
+      0,
+      true
+    ],
+    "checked": true,
+    "expect": [
+      0,
+      true
+    ]
+  },
+  {
+    "name": "(표시 다시 켜기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "다시 켜면 이슈가 돌아온다",
+    "pass": true,
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-3"
+    ]
+  },
+  {
+    "name": "이슈 WCW-3 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 WCW-3 삭제",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "삭제된 이슈는 목록과 달력에서 사라진다",
+    "pass": true,
+    "value": [
+      [
+        "WCW-1",
+        "WCW-2"
+      ],
+      [
+        "WCW-1",
+        "WCW-2"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "WCW-1",
+        "WCW-2"
+      ],
+      [
+        "WCW-1",
+        "WCW-2"
+      ]
+    ]
+  },
+  {
+    "name": "이슈 4: 추가 대화상자 열기",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 4: 입력 (배포 점검)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "이슈 4: 저장",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "삭제한 번호는 재사용하지 않는다(새 이슈는 WCW-4)",
+    "pass": true,
+    "shot": "11-issue-list-final.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-4"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-4"
+    ]
+  },
+  {
+    "name": "패널 닫기",
+    "pass": true,
+    "shot": "12-month-final.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 이슈가 달력에 표시된다",
+    "pass": true,
+    "shot": "13-after-restart.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-4"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "WCW-4"
+    ]
+  },
+  {
+    "name": "재시작 후에도 완료 상태가 유지된다",
+    "pass": true,
+    "value": [
+      "WCW-2"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-2"
+    ]
+  },
+  {
+    "name": "저장 파일: 이슈 3건이 저장되고 일정 목록에는 이슈가 섞이지 않는다",
+    "value": [
+      [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ],
+      [
+        "e1",
+        "e2"
+      ],
+      5
+    ],
+    "expect": [
+      [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ],
+      [
+        "e1",
+        "e2"
+      ],
+      5
+    ],
+    "checked": true,
+    "pass": true
+  }
+]

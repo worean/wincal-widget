@@ -1,0 +1,278 @@
+import { useCallback, useEffect, useMemo, useState, type PointerEvent } from 'react'
+import { buildBriefing } from '../../shared/briefing'
+import { issuesToEvents } from '../../shared/issues'
+import {
+  LOCAL_CALENDAR_ID,
+  type AppData,
+  type CalendarEvent,
+  type Issue,
+  type IssueData,
+  type Project,
+  type Settings
+} from '../../shared/types'
+import { IssueDialog } from './components/IssueDialog'
+import { IssuePanel } from './components/IssuePanel'
+import { BriefingPanel } from './components/BriefingPanel'
+import { EventDialog } from './components/EventDialog'
+import { MonthView } from './components/MonthView'
+import { SettingsPanel } from './components/SettingsPanel'
+import { WeekView } from './components/WeekView'
+import { addDays, addMonths, localInput, startOfWeek, ymd } from './lib/date'
+
+const FALLBACK_COLOR = '#4285f4'
+
+interface Editing {
+  event: CalendarEvent
+  isNew: boolean
+}
+
+export function App() {
+  const [data, setData] = useState<AppData | null>(null)
+  const [anchor, setAnchor] = useState(() => new Date())
+  const [now, setNow] = useState(() => new Date())
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
+  const [showIssues, setShowIssues] = useState(false)
+  const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
+
+  useEffect(() => {
+    void window.api.load().then(setData)
+    return window.api.onSettingsChanged((settings) => setData((d) => (d ? { ...d, settings } : d)))
+  }, [])
+
+  // 현재 시각 표시선과 "오늘" 강조를 갱신한다.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const updateSettings = useCallback((patch: Partial<Settings>) => {
+    setData((d) => (d ? { ...d, settings: { ...d.settings, ...patch } } : d))
+    void window.api.updateSettings(patch)
+  }, [])
+
+  const calendarColors = useMemo(
+    () => new Map(data?.calendars.map((c) => [c.id, c.color])),
+    [data?.calendars]
+  )
+  const events = useMemo(() => {
+    if (!data) return []
+    const visible = new Set(data.calendars.filter((c) => c.visible).map((c) => c.id))
+    // 이슈는 표시용 일정으로 바꿔 일반 일정과 함께 그린다.
+    return [
+      ...data.events.filter((e) => visible.has(e.calendarId)),
+      ...issuesToEvents(data.projects, data.issues)
+    ]
+  }, [data])
+
+  const today = ymd(now)
+  const briefing = useMemo(
+    () => (data ? buildBriefing(data.projects, data.issues, events, today) : null),
+    [data, events, today]
+  )
+
+  const closeEditing = useCallback(() => setEditing(null), [])
+  const closeIssueEditing = useCallback(() => setIssueEditing(null), [])
+
+  if (!data) return null
+  const { settings } = data
+
+  const colorOf = (e: CalendarEvent): string => e.color ?? calendarColors.get(e.calendarId) ?? FALLBACK_COLOR
+
+  const move = (dir: -1 | 1): void =>
+    setAnchor((a) => (settings.view === 'month' ? addMonths(a, dir) : addDays(a, dir * 7)))
+
+  const title = (): string => {
+    if (settings.view === 'month') return `${anchor.getFullYear()}년 ${anchor.getMonth() + 1}월`
+    const s = startOfWeek(anchor, settings.weekStart)
+    const e = addDays(s, 6)
+    const head = `${s.getFullYear()}년 ${s.getMonth() + 1}월`
+    if (s.getMonth() === e.getMonth()) return head
+    return `${head} – ${s.getFullYear() === e.getFullYear() ? '' : `${e.getFullYear()}년 `}${e.getMonth() + 1}월`
+  }
+
+  const create = (start: Date, allDay: boolean): void => {
+    const range = allDay
+      ? { start: ymd(start), end: ymd(addDays(start, 1)) }
+      : { start: localInput(start), end: localInput(new Date(start.getTime() + 3_600_000)) }
+    setEditing({
+      isNew: true,
+      event: { id: crypto.randomUUID(), calendarId: LOCAL_CALENDAR_ID, title: '', allDay, ...range }
+    })
+  }
+
+  const save = async (event: CalendarEvent): Promise<void> => {
+    const next = await window.api.saveEvent(event)
+    setData((d) => (d ? { ...d, events: next } : d))
+    setEditing(null)
+  }
+
+  const remove = async (id: string): Promise<void> => {
+    const next = await window.api.deleteEvent(id)
+    setData((d) => (d ? { ...d, events: next } : d))
+    setEditing(null)
+  }
+
+  const applyIssueData = (next: IssueData): void => {
+    setData((d) => (d ? { ...d, ...next } : d))
+    setIssueEditing(null)
+  }
+  const saveProject = async (project: Project): Promise<void> =>
+    applyIssueData(await window.api.saveProject(project))
+  const saveIssue = async (issue: Issue): Promise<void> => applyIssueData(await window.api.saveIssue(issue))
+  const removeIssue = async (id: string): Promise<void> => applyIssueData(await window.api.deleteIssue(id))
+
+  const newIssue = (projectId: string): void =>
+    setIssueEditing({
+      isNew: true,
+      issue: {
+        id: crypto.randomUUID(),
+        projectId,
+        key: '',
+        type: 'task',
+        title: '',
+        status: 'todo',
+        priority: 'medium',
+        createdAt: '',
+        updatedAt: ''
+      }
+    })
+
+  /** 달력 카드를 눌렀을 때: 이슈 카드면 이슈 상세, 아니면 일정 편집 */
+  const openEvent = (event: CalendarEvent): void => {
+    const issue = event.issue && data.issues.find((i) => i.id === event.issue?.id)
+    if (issue) setIssueEditing({ issue, isNew: false })
+    else if (!event.issue) setEditing({ event, isNew: false })
+  }
+
+  const startResize = (e: PointerEvent<HTMLDivElement>): void => {
+    const el = e.currentTarget
+    const origin = { x: e.screenX, y: e.screenY, w: window.innerWidth, h: window.innerHeight }
+    el.setPointerCapture(e.pointerId)
+    const onMove = (ev: globalThis.PointerEvent): void =>
+      window.api.resizeWindow(origin.w + ev.screenX - origin.x, origin.h + ev.screenY - origin.y)
+    const onUp = (): void => {
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp)
+    }
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp)
+  }
+
+  const viewProps = {
+    anchor,
+    now,
+    events,
+    settings,
+    colorOf,
+    onCreate: create,
+    onEdit: openEvent,
+    onShowDay: (day: Date) => {
+      setAnchor(day)
+      updateSettings({ view: 'week' })
+    }
+  }
+
+  return (
+    <div
+      className={`widget ${settings.locked ? 'locked' : ''}`}
+      style={{ ['--alpha' as string]: settings.opacity }}
+    >
+      <header className="toolbar">
+        <button type="button" className="btn" onClick={() => setAnchor(new Date())}>
+          오늘
+        </button>
+        <button type="button" className="icon-btn" aria-label="이전" onClick={() => move(-1)}>
+          ‹
+        </button>
+        <button type="button" className="icon-btn" aria-label="다음" onClick={() => move(1)}>
+          ›
+        </button>
+        <h1 className="title">{title()}</h1>
+        <span className="spacer" />
+        <div className="segmented">
+          <button
+            type="button"
+            className={settings.view === 'month' ? 'on' : ''}
+            onClick={() => updateSettings({ view: 'month' })}
+          >
+            월
+          </button>
+          <button
+            type="button"
+            className={settings.view === 'week' ? 'on' : ''}
+            onClick={() => updateSettings({ view: 'week' })}
+          >
+            주
+          </button>
+        </div>
+        <button
+          type="button"
+          className={`btn ${settings.showBriefing ? 'on' : ''}`}
+          aria-pressed={settings.showBriefing}
+          onClick={() => updateSettings({ showBriefing: !settings.showBriefing })}
+        >
+          브리핑
+        </button>
+        <button type="button" className="btn" onClick={() => setShowIssues(true)}>
+          일감
+        </button>
+        <button type="button" className="icon-btn" aria-label="설정" onClick={() => setShowSettings(true)}>
+          ⚙
+        </button>
+      </header>
+
+      <div className="body">
+        {settings.view === 'month' ? <MonthView {...viewProps} /> : <WeekView {...viewProps} />}
+        {settings.showBriefing && briefing && (
+          <BriefingPanel
+            briefing={briefing}
+            now={now}
+            hour12={settings.hour12}
+            onComplete={(issue) => void saveIssue({ ...issue, status: 'done' })}
+            onOpenIssue={(issue) => setIssueEditing({ issue, isNew: false })}
+            onOpenEvent={openEvent}
+          />
+        )}
+      </div>
+
+      {!settings.locked && <div className="resize-grip" onPointerDown={startResize} />}
+
+      {editing && (
+        <EventDialog
+          key={editing.event.id}
+          event={editing.event}
+          isNew={editing.isNew}
+          defaultColor={calendarColors.get(editing.event.calendarId) ?? FALLBACK_COLOR}
+          onSave={save}
+          onDelete={remove}
+          onClose={closeEditing}
+        />
+      )}
+      {showIssues && (
+        <IssuePanel
+          projects={data.projects}
+          issues={data.issues}
+          onSaveProject={saveProject}
+          onNewIssue={newIssue}
+          onEditIssue={(issue) => setIssueEditing({ issue, isNew: false })}
+          onClose={() => setShowIssues(false)}
+        />
+      )}
+      {issueEditing && (
+        <IssueDialog
+          key={issueEditing.issue.id}
+          issue={issueEditing.issue}
+          isNew={issueEditing.isNew}
+          projects={data.projects}
+          onSave={saveIssue}
+          onDelete={removeIssue}
+          onClose={closeIssueEditing}
+        />
+      )}
+      {showSettings && (
+        <SettingsPanel settings={settings} onChange={updateSettings} onClose={() => setShowSettings(false)} />
+      )}
+    </div>
+  )
+}

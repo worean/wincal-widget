@@ -1,0 +1,86 @@
+# 배경화면 달력 위젯 프로그램 (WinCal 위젯)
+
+Windows 바탕화면에 붙어 있는 달력·일정·일감 관리 위젯입니다.
+구글 캘린더와 비슷한 월간/주간 달력을 배경화면 위에 띄우고, 이후 외부 캘린더 연동과 JIRA 방식의 일감 관리를 더해
+"오늘 무엇을 해야 하는지"를 바탕화면에서 바로 확인하는 것을 목표로 합니다.
+
+## 기능
+
+| 단계 | 기능 | 상태 |
+|---|---|---|
+| 1 | 배경화면 위젯 창(다른 창 아래에 고정, 트레이 제어, 이동/크기/잠금, 불투명도) | 구현됨 · 수동 검증 필요 |
+| 1 | 월간/주간 달력, 한 줄 일정 카드, 여러 날 일정 이어 그리기, "+N개 더보기" | 구현됨 |
+| 1 | 표시 설정: 오전/오후·24시간제, 일/월요일 시작, 주간 표시 시간대(기본 9~20시) | 구현됨 |
+| 1 | 로컬 일정 생성/편집/삭제 | 구현됨 · 수동 검증 필요 |
+| 2 | Google 캘린더 · iCal(ICS) · CalDAV 연동, 5분 간격 새로고침 | 계획 |
+| 3 | 일감 최소 기능: 프로젝트 추가, 이슈 등록/편집/삭제(유형·상태·우선순위·시작일·기한) | 구현됨 |
+| 3 | 이슈를 달력에 표시(외부 캘린더로는 내보내지 않음) | 구현됨 |
+| 3 | 오늘 할 일 브리핑 패널(지연·오늘 기한·진행 중 이슈, 오늘 일정, 프로젝트 진척도·남은 기간) | 구현됨 |
+| 3 | 일감 관리 확장(워크플로 편집, 보드, WBS, 타임라인) | 계획 |
+
+기능별 요구사항과 설계는 [docs/README.md](docs/README.md) 에서 찾을 수 있습니다.
+
+## 필수 요구사항
+
+- Windows 10/11 (배경화면 고정은 Windows 전용)
+- Node.js 22.12 이상, npm
+
+## 개발 방법
+
+```bash
+npm install        # 의존성 설치 (Electron 바이너리 포함)
+npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
+npm run typecheck  # 타입 검사
+npm test           # 단위 테스트
+npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing, 결과: reports/latest)
+npm run build      # out/ 에 빌드
+npm start          # 빌드 결과 실행
+```
+
+실행하면 위젯이 화면 우상단에 나타나고 트레이에 달력 아이콘이 생깁니다. 종료는 트레이 아이콘 우클릭 → 종료.
+
+사용 데이터(설정, 일정, 창 위치)는 `%APPDATA%\wincal-widget\wincal-data.json` 에 저장됩니다.
+
+## 사용법
+
+- **이동/크기**: 상단 바를 끌어 이동, 우하단 모서리를 끌어 크기 변경. 설정이나 트레이 메뉴에서 잠글 수 있습니다.
+- **일정 추가**: 월간의 날짜 칸 또는 주간의 시간 칸을 클릭합니다.
+- **일정 편집/삭제**: 일정 카드를 클릭합니다.
+- **일감**: 상단의 "일감" 버튼에서 프로젝트와 이슈를 등록합니다. 시작일이나 기한이 있는 이슈는 달력에 표시되고, 달력의 이슈 카드를 누르면 이슈가 열립니다.
+- **브리핑**: 달력 오른쪽 패널에 오늘 할 일이 모입니다. 체크하면 완료 처리, 항목을 누르면 상세가 열리고, 상단 "브리핑" 버튼으로 접습니다.
+- **설정**: 우상단 톱니바퀴.
+
+## 구조
+
+```
+src/
+  main/            Electron 메인 프로세스
+    index.ts         창, 트레이, IPC 등록
+    e2e.ts           개발용 E2E 실행기
+    desktopPin.ts    Win32 로 창을 배경화면 위(다른 창 아래)에 고정
+    store.ts         JSON 파일 저장소
+  preload/
+    index.ts         renderer 에 window.api 노출
+  renderer/        React UI
+    src/App.tsx        상단 바, 화면 전환, 상태 관리
+    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, IssuePanel, IssueDialog, BriefingPanel
+    src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트
+  shared/
+    types.ts         데이터 모델, IPC Api 인터페이스, 기본 설정
+    issues.ts        이슈 → 달력 일정 변환 + 테스트
+    briefing.ts      오늘 할 일 브리핑 계산 + 테스트
+e2e/               E2E 실행기(index.mjs)와 시나리오
+reports/           검증 결과 보고(보고서, 결과, 화면 캡처)
+docs/              기능별 요구사항·설계 사양 (색인: docs/README.md)
+.claude/skills/    문서 작성 규칙(spec-doc)과 템플릿
+CLAUDE.md          Claude 개발 지침
+```
+
+기술 스택: Electron, React, TypeScript, electron-vite, Vitest, koffi(Win32 호출).
+구조와 설계 결정의 배경은 [docs/architecture.md](docs/architecture.md) 를 참고하세요.
+
+## 문서 작성 규칙
+
+설계 문서는 `docs/` 에 기능별 파일로 두고, 한 파일 안에서 요구사항(`R-…`)과 설계 사양(`D-…`)을 추적표로 연결합니다.
+새 문서는 [.claude/skills/spec-doc/template.md](.claude/skills/spec-doc/template.md) 를 복사해 만들고,
+규칙은 [.claude/skills/spec-doc/SKILL.md](.claude/skills/spec-doc/SKILL.md) 를 따릅니다.

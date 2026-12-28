@@ -1,0 +1,79 @@
+// E2E 실행기. 빌드된 앱을 임시 데이터 폴더로 실제 실행해서 시나리오를 수행하고
+// 단계별 결과(results.json)와 화면 캡처(screenshots/)를 남긴다.
+//   사용: npm run e2e -- <시나리오 이름> [결과 폴더]     (기본 결과 폴더: reports/latest/<시나리오>)
+//   시나리오: e2e/<이름>.mjs 가 ({ day }) => ({ seed, runs, checkSaved? }) 를 default export 한다.
+import electronPath from 'electron'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const name = process.argv[2]
+const available = readdirSync(here)
+  .filter((f) => f.endsWith('.mjs') && f !== 'index.mjs')
+  .map((f) => f.replace(/\.mjs$/, ''))
+if (!available.includes(name)) {
+  console.error(`시나리오를 지정하세요: ${available.join(', ')}`)
+  process.exit(2)
+}
+const outDir = resolve(process.argv[3] ?? join('reports', 'latest', name))
+
+const pad = (n) => String(n).padStart(2, '0')
+/** 오늘 기준 offset 일 뒤의 'YYYY-MM-DD' */
+const day = (offset) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+const { default: scenario } = await import(pathToFileURL(join(here, `${name}.mjs`)).href)
+const { seed, runs, checkSaved } = scenario({ day })
+
+const userData = mkdtempSync(join(tmpdir(), 'wincal-e2e-'))
+const dataFile = join(userData, 'wincal-data.json')
+writeFileSync(dataFile, JSON.stringify(seed ?? {}))
+rmSync(join(outDir, 'screenshots'), { recursive: true, force: true })
+mkdirSync(join(outDir, 'screenshots'), { recursive: true })
+
+const results = []
+for (const { label, steps } of runs) {
+  const dir = join(userData, `out-${label}`)
+  const file = join(userData, `${label}.json`)
+  writeFileSync(file, JSON.stringify({ outDir: dir, steps }))
+  const r = spawnSync(electronPath, ['.'], {
+    env: { ...process.env, WINCAL_USER_DATA: userData, WINCAL_E2E: file },
+    encoding: 'utf8',
+    timeout: 120_000
+  })
+  if (r.stderr?.trim()) console.error(r.stderr.trim())
+  const stepResults = JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8'))
+  steps.forEach((step, i) => {
+    const res = stepResults[i] ?? { name: step.name, pass: false, error: '실행되지 않음' }
+    results.push({ ...res, checked: 'expect' in step, expect: step.expect })
+    if (step.shot && stepResults[i]) {
+      writeFileSync(join(outDir, 'screenshots', step.shot), readFileSync(join(dir, step.shot)))
+    }
+  })
+}
+
+if (checkSaved) {
+  const check = checkSaved(JSON.parse(readFileSync(dataFile, 'utf8')))
+  results.push({ ...check, checked: true, pass: JSON.stringify(check.value) === JSON.stringify(check.expect) })
+}
+
+writeFileSync(join(outDir, 'results.json'), JSON.stringify(results, null, 2))
+rmSync(userData, { recursive: true, force: true })
+
+const checks = results.filter((r) => r.checked)
+const failed = results.filter((r) => !r.pass)
+for (const r of results) {
+  if (!r.checked && r.pass) continue
+  console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}`)
+  if (!r.pass) {
+    console.log(`      기대: ${JSON.stringify(r.expect)}\n      실제: ${JSON.stringify(r.value)} ${r.error ?? ''}`)
+  }
+}
+console.log(`\n[${name}] 검증 ${checks.length}건 중 ${checks.filter((r) => r.pass).length}건 통과, 실패 ${failed.length}건 → ${outDir}`)
+process.exit(failed.length ? 1 : 0)

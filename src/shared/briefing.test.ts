@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import { buildBriefing } from './briefing'
+import type { CalendarEvent, Issue, Project } from './types'
+
+const TODAY = '2026-12-29'
+
+const project = (over: Partial<Project> = {}): Project => ({
+  id: 'p1',
+  key: 'WCW',
+  name: '위젯',
+  color: '#0b8043',
+  visible: true,
+  nextNumber: 1,
+  ...over
+})
+
+let seq = 0
+const issue = (over: Partial<Issue>): Issue => {
+  seq++
+  return {
+    id: `i${seq}`,
+    projectId: 'p1',
+    key: `WCW-${seq}`,
+    type: 'task',
+    title: `작업 ${seq}`,
+    status: 'todo',
+    priority: 'medium',
+    createdAt: '',
+    updatedAt: '',
+    ...over
+  }
+}
+
+const event = (id: string, start: string, end: string): CalendarEvent => ({
+  id,
+  calendarId: 'local',
+  title: id,
+  allDay: !start.includes('T'),
+  start,
+  end
+})
+
+const ids = (list: { issue: Issue }[]): string[] => list.map((x) => x.issue.id)
+
+describe('buildBriefing: 이슈 분류', () => {
+  it('지연, 오늘 기한, 진행 중으로 나누고 한 이슈는 한 목록에만 들어간다', () => {
+    const issues = [
+      issue({ id: 'late', dueDate: '2026-12-27' }),
+      issue({ id: 'lateDoing', dueDate: '2026-12-28', status: 'doing' }),
+      issue({ id: 'today', dueDate: TODAY }),
+      issue({ id: 'todayDoing', dueDate: TODAY, status: 'doing' }),
+      issue({ id: 'doing', dueDate: '2027-01-03', status: 'doing' }),
+      issue({ id: 'doingNoDue', status: 'doing' }),
+      issue({ id: 'future', dueDate: '2027-01-03' }),
+      issue({ id: 'doneLate', dueDate: '2026-12-20', status: 'done' })
+    ]
+    const b = buildBriefing([project()], issues, [], TODAY)
+    expect(ids(b.overdue)).toEqual(['late', 'lateDoing'])
+    expect(b.overdue.map((x) => x.overdueDays)).toEqual([2, 1])
+    expect(ids(b.dueToday)).toEqual(['today', 'todayDoing'])
+    expect(ids(b.doing)).toEqual(['doing', 'doingNoDue'])
+  })
+
+  it('같은 조건이면 우선순위가 높은 이슈가 먼저 온다', () => {
+    const issues = [
+      issue({ id: 'low', dueDate: TODAY, priority: 'low' }),
+      issue({ id: 'top', dueDate: TODAY, priority: 'highest' })
+    ]
+    expect(ids(buildBriefing([project()], issues, [], TODAY).dueToday)).toEqual(['top', 'low'])
+  })
+
+  it('에픽과 프로젝트가 없는 이슈는 제외한다', () => {
+    const issues = [issue({ type: 'epic', dueDate: TODAY }), issue({ projectId: 'gone', dueDate: TODAY })]
+    expect(buildBriefing([project()], issues, [], TODAY).dueToday).toEqual([])
+  })
+})
+
+describe('buildBriefing: 오늘 일정', () => {
+  it('오늘에 걸친 일정만, 종일 먼저 시작 시각순으로 고른다', () => {
+    const events = [
+      event('afternoon', `${TODAY}T14:00`, `${TODAY}T15:00`),
+      event('morning', `${TODAY}T09:00`, `${TODAY}T10:00`),
+      event('allday', '2026-12-28', '2026-12-30'),
+      event('overnight', '2026-12-28T22:00', `${TODAY}T01:00`),
+      event('endedYesterday', '2026-12-27', TODAY),
+      event('endedAtMidnight', '2026-12-28T22:00', `${TODAY}T00:00`),
+      event('tomorrow', '2026-12-30T09:00', '2026-12-30T10:00'),
+      { ...event('fromIssue', TODAY, '2026-12-30'), issue: { id: 'x', key: 'WCW-1', done: false } }
+    ]
+    const b = buildBriefing([], [], events, TODAY)
+    expect(b.events.map((e) => e.id)).toEqual(['allday', 'overnight', 'morning', 'afternoon'])
+  })
+})
+
+describe('buildBriefing: 프로젝트 요약', () => {
+  const issues = [
+    issue({ status: 'done' }),
+    issue({}),
+    issue({}),
+    issue({}),
+    issue({ type: 'epic' }),
+    issue({ projectId: 'other', status: 'done' })
+  ]
+
+  it('진척도는 에픽을 뺀 이슈 중 완료 비율이다', () => {
+    const [s] = buildBriefing([project()], issues, [], TODAY).projects
+    expect(s).toMatchObject({ total: 4, done: 1, progress: 25, delayed: false })
+    expect(s.daysLeft).toBeUndefined()
+  })
+
+  it('남은 기간을 계산하고, 진척도가 기간 경과율보다 낮으면 지연이다', () => {
+    const half = project({ startDate: '2026-12-19', endDate: '2027-01-08' }) // 20일 중 10일 경과
+    const [s] = buildBriefing([half], issues, [], TODAY).projects
+    expect(s).toMatchObject({ daysLeft: 10, delayed: true })
+
+    const early = project({ startDate: '2026-12-27', endDate: '2027-01-16' }) // 20일 중 2일 경과
+    expect(buildBriefing([early], issues, [], TODAY).projects[0].delayed).toBe(false)
+  })
+
+  it('목표일이 지났는데 끝나지 않았으면 지연, 모두 끝났으면 지연이 아니다', () => {
+    const past = project({ endDate: '2026-12-20' })
+    expect(buildBriefing([past], issues, [], TODAY).projects[0]).toMatchObject({ daysLeft: -9, delayed: true })
+    const allDone = [issue({ status: 'done' })]
+    expect(buildBriefing([past], allDone, [], TODAY).projects[0].delayed).toBe(false)
+  })
+
+  it('이슈가 없는 프로젝트는 진척도 0%', () => {
+    expect(buildBriefing([project()], [], [], TODAY).projects[0]).toMatchObject({ total: 0, progress: 0 })
+  })
+})
