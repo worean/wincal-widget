@@ -1,11 +1,13 @@
 import type { CalendarEvent, Issue, Project } from './types'
+import { rollupProject } from './wbs'
 
 export interface ProjectSummary {
   project: Project
-  /** 에픽을 제외한 이슈 수 */
+  /** 진척도에 들어가는 말단 이슈 수(하위 이슈가 있는 이슈와 하위가 없는 에픽 제외) */
   total: number
+  /** 그중 완료된 수 */
   done: number
-  /** 0~100 정수. 이슈가 없으면 0 */
+  /** 0~100 정수. 말단 이슈의 추정 시간 가중 평균(추정이 없으면 가중치 1). 이슈가 없으면 0 */
   progress: number
   /** 종료 목표일까지 남은 일수(오늘이 목표일이면 0, 지났으면 음수). 목표일이 없으면 undefined */
   daysLeft?: number
@@ -40,11 +42,11 @@ const dayNumber = (date: string): number => {
 const PRIORITY_ORDER = { highest: 0, high: 1, medium: 2, low: 3, lowest: 4 }
 
 function summarize(project: Project, issues: Issue[], today: string): ProjectSummary {
-  const own = issues.filter((i) => i.projectId === project.id && i.type !== 'epic')
-  const done = own.filter((i) => i.status === 'done').length
-  const progress = own.length ? Math.round((done / own.length) * 100) : 0
-  const finished = own.length > 0 && done === own.length
-  const summary: ProjectSummary = { project, total: own.length, done, progress, delayed: false }
+  // 진척도는 WBS 말단 이슈의 가중 평균(D-PLAN-02). 추정 시간이 없으면 완료 수 / 전체 수와 같다.
+  const rollup = rollupProject(issues, project.id)
+  const { leafCount: total, leafDone: done, progress } = rollup
+  const finished = total > 0 && done === total
+  const summary: ProjectSummary = { project, total, done, progress, delayed: false }
 
   if (project.endDate) {
     const end = dayNumber(project.endDate)

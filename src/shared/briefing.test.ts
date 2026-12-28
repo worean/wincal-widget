@@ -124,6 +124,41 @@ describe('buildBriefing: 프로젝트 요약', () => {
     expect(buildBriefing([past], allDone, [], TODAY).projects[0].delayed).toBe(false)
   })
 
+  it('추정 시간이 있으면 진척도는 추정 시간 가중 평균이다(없으면 가중치 1)', () => {
+    const weighted = [
+      issue({ status: 'done', estimateHours: 6 }),
+      issue({ estimateHours: 2 }),
+      issue({ status: 'done' }),
+      issue({})
+    ]
+    // (6 + 1) / (6 + 2 + 1 + 1) = 70%
+    expect(buildBriefing([project()], weighted, [], TODAY).projects[0]).toMatchObject({ total: 4, done: 2, progress: 70 })
+  })
+
+  it('하위 이슈가 있는 이슈는 세지 않고 말단 이슈로만 계산한다', () => {
+    const tree = [
+      issue({ id: 'epic', type: 'epic' }),
+      issue({ id: 'story', type: 'story', parentId: 'epic', status: 'done' }),
+      issue({ type: 'subtask', parentId: 'story', status: 'done' }),
+      issue({ type: 'subtask', parentId: 'story' }),
+      issue({ parentId: 'epic' })
+    ]
+    // 말단: 하위 일감 2개 + 일감 1개. 상위 스토리의 상태(완료)는 반영하지 않는다.
+    expect(buildBriefing([project()], tree, [], TODAY).projects[0]).toMatchObject({ total: 3, done: 1, progress: 33 })
+  })
+
+  it('가중 진척도가 기간 경과율보다 낮으면 지연이고, 반올림으로 100%가 돼도 남은 이슈가 있으면 끝난 것이 아니다', () => {
+    const half = project({ startDate: '2026-12-19', endDate: '2027-01-08' }) // 50% 경과
+    const ahead = [issue({ status: 'done', estimateHours: 8 }), issue({ estimateHours: 2 })]
+    expect(buildBriefing([half], ahead, [], TODAY).projects[0]).toMatchObject({ progress: 80, delayed: false })
+    const behind = [issue({ status: 'done', estimateHours: 2 }), issue({ estimateHours: 8 })]
+    expect(buildBriefing([half], behind, [], TODAY).projects[0]).toMatchObject({ progress: 20, delayed: true })
+
+    const past = project({ endDate: '2026-12-20' })
+    const almost = [issue({ status: 'done', estimateHours: 999 }), issue({ estimateHours: 1 })]
+    expect(buildBriefing([past], almost, [], TODAY).projects[0]).toMatchObject({ progress: 100, delayed: true })
+  })
+
   it('이슈가 없는 프로젝트는 진척도 0%', () => {
     expect(buildBriefing([project()], [], [], TODAY).projects[0]).toMatchObject({ total: 0, progress: 0 })
   })

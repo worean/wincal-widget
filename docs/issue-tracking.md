@@ -9,9 +9,9 @@
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
 | R-ISS-01 | 프로젝트를 만들 수 있고, 프로젝트는 이름·키(예: `WCW`)·시작일·종료 목표일·색상을 가진다 | 진행 | D-ISS-01 | src/main/store.ts, src/renderer/src/components/IssuePanel.tsx | e2e/issue-calendar.mjs, e2e/briefing.mjs (프로젝트 편집·삭제 미구현) |
-| R-ISS-02 | 이슈 유형으로 에픽, 스토리, 일감, 버그, 하위 일감을 제공한다 | 진행 | D-ISS-01 | src/shared/issues.ts | e2e/issue-calendar.mjs (계층 규칙 미구현) |
+| R-ISS-02 | 이슈 유형으로 에픽, 스토리, 일감, 버그, 하위 일감을 제공한다 | 진행 | D-ISS-01 | src/shared/issues.ts, src/shared/wbs.ts | e2e/issue-calendar.mjs, wbs.test.ts (계층 규칙은 로직만, 저장·화면에서 미적용) |
 | R-ISS-03 | 이슈는 `<프로젝트 키>-<번호>` 형식의 고유 키를 자동으로 받는다 | 완료 | D-ISS-01 | src/main/store.ts | e2e/issue-calendar.mjs |
-| R-ISS-04 | 이슈는 제목, 설명, 상태, 우선순위, 시작일, 기한, 추정 시간, 소요 시간, 레이블, 상위 이슈를 가진다 | 진행 | D-ISS-01 | src/renderer/src/components/IssueDialog.tsx | e2e/issue-calendar.mjs (추정/소요 시간·레이블·상위 이슈 미구현) |
+| R-ISS-04 | 이슈는 제목, 설명, 상태, 우선순위, 시작일, 기한, 추정 시간, 소요 시간, 레이블, 상위 이슈를 가진다 | 진행 | D-ISS-01 | src/shared/types.ts, src/renderer/src/components/IssueDialog.tsx | e2e/issue-calendar.mjs (추정/소요 시간·상위 이슈는 모델만 있고 입력 화면 미구현, 레이블 미구현) |
 | R-ISS-05 | 이슈 상태는 할 일 → 진행 중 → 완료 워크플로를 따르고, 프로젝트별로 상태를 추가·변경할 수 있다 | 진행 | D-ISS-02 | src/shared/types.ts | e2e/issue-calendar.mjs (고정 3개 상태만) |
 | R-ISS-06 | 칸반 보드에서 이슈 카드를 끌어 상태를 바꿀 수 있다 | 계획 | D-ISS-03 | - | - |
 | R-ISS-07 | 이슈 목록(백로그)을 유형·상태·우선순위·레이블·기한으로 필터·정렬하고 제목으로 검색할 수 있다 | 계획 | D-ISS-03 | - | - |
@@ -27,6 +27,8 @@
 
 - 엔터티: 프로젝트, 이슈, 상태, 링크, 댓글, 변경 이력. 이슈 번호는 프로젝트별 증가 카운터로 부여하고 삭제해도 재사용하지 않는다.
 - 계층은 `상위 이슈` 하나로 표현한다: 에픽 > 스토리/일감/버그 > 하위 일감. 유형별로 허용되는 상위 유형을 검사한다.
+- 상위는 바로 윗 단계 유형만 허용한다(하위 일감을 에픽 바로 아래에 둘 수 없다). 상위 없이 두는 것은 모든 유형에 허용한다. 상위는 같은 프로젝트의 이슈여야 하고 자신이나 자신의 하위일 수 없다.
+- 추정 시간·소요 시간(시간 단위)과 형제 순서는 선택 필드다. 기존 저장 데이터에는 없으므로 없을 때의 동작을 [D-PLAN-01, D-PLAN-02](issue-planning.md) 에 정한다.
 - 이슈 키와 프로젝트 키·번호 카운터는 main 이 관리하며 renderer 가 보낸 값으로 덮어쓰지 않는다.
 - 이슈를 삭제하면 하위 이슈는 남기고 상위 연결만 끊는다.
 - 단일 사용자 앱이므로 담당자·권한·알림 개념은 두지 않는다.
