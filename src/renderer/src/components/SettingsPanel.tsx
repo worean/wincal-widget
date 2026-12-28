@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Settings } from '../../../shared/types'
+import type { Settings, Theme } from '../../../shared/types'
 import { formatHour } from '../lib/date'
 
 interface Props {
@@ -57,6 +57,17 @@ export function SettingsPanel({ settings: s, onChange, onClose }: Props) {
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="dialog settings">
         <div className="dialog-title">설정</div>
+        <Row label="테마">
+          <Segmented<Theme>
+            value={s.theme}
+            options={[
+              { value: 'dark', label: '다크' },
+              { value: 'light', label: '라이트' },
+              { value: 'system', label: '시스템' }
+            ]}
+            onChange={(theme) => onChange({ theme })}
+          />
+        </Row>
         <Row label="시간 표기">
           <Segmented
             value={s.hour12}

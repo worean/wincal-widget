@@ -1,5 +1,8 @@
 export type ViewMode = 'month' | 'week'
 
+/** 화면 테마. system 은 Windows 앱 모드를 따른다. */
+export type Theme = 'dark' | 'light' | 'system'
+
 export interface Settings {
   view: ViewMode
   /** true: 오전/오후 12시간제, false: 24시간제 */
@@ -19,6 +22,7 @@ export interface Settings {
   showBriefing: boolean
   /** 외부 캘린더 새로고침 주기(분) */
   refreshMinutes: number
+  theme: Theme
 }
 
 /** 일정의 출처. local 외에는 이후 단계에서 연동된다. */
@@ -171,7 +175,8 @@ export const DEFAULT_SETTINGS: Settings = {
   locked: false,
   launchAtLogin: false,
   showBriefing: true,
-  refreshMinutes: 5
+  refreshMinutes: 5,
+  theme: 'dark'
 }
 
 export const LOCAL_CALENDAR_ID = 'local'

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, screen, Tray } from 'electron'
 import { join } from 'node:path'
 import type { CalendarEvent, CalendarPatch, Issue, IssueData, Project, Settings } from '../shared/types'
 import { runE2E } from './e2e'
@@ -36,7 +36,44 @@ function onScreen(saved: WindowBounds): boolean {
   )
 }
 
+/** HTML 에 넣을 글자를 이스케이프한다. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'))
+}
+
+/**
+ * 화면(renderer) 자체가 뜨지 못한 경우를 창에 표시한다.
+ * 화면 안에서 난 오류는 renderer 의 ErrorBoundary 가 보여 주지만,
+ * 페이지를 불러오지 못했거나 렌더러 프로세스가 죽으면 renderer 는 아무것도 그릴 수 없다.
+ */
+function watchRenderer(target: BrowserWindow, hash: string): void {
+  const show = (title: string, detail: string): void => {
+    console.error(`[renderer${hash ? ':' + hash : ''}] ${title}: ${detail}`)
+    if (target.isDestroyed()) return
+    const page =
+      `<meta charset="utf-8"><body style="margin:0;padding:16px;background:#1b1f22;color:#e6eaed;font:13px/20px 'Malgun Gothic',sans-serif">` +
+      `<div style="color:#f07a6e;font-size:16px;font-weight:600">${escapeHtml(title)}</div>` +
+      `<pre style="white-space:pre-wrap;word-break:break-all;color:#9aa4ac">${escapeHtml(detail)}</pre>` +
+      `<div>앱을 다시 시작하세요. 개발 실행 중이면 터미널 출력을 확인하세요.</div>`
+    void target.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(page))
+    if (!target.isVisible()) target.showInactive()
+  }
+  target.webContents.on('did-fail-load', (_e, code, description, url, isMainFrame) => {
+    // -3(ERR_ABORTED)은 다시 불러오기로 이전 로드가 취소된 것이라 오류가 아니다.
+    if (!isMainFrame || code === -3 || url.startsWith('data:')) return
+    show('화면을 불러오지 못했습니다', `${description} (${code})\n${url}`)
+  })
+  target.webContents.on('render-process-gone', (_e, details) => {
+    if (details.reason === 'clean-exit') return
+    show('화면 프로세스가 종료되었습니다', `원인: ${details.reason} (종료 코드 ${details.exitCode})`)
+  })
+  target.webContents.on('preload-error', (_e, path, error) => {
+    show('preload 스크립트 오류', `${path}\n${error.stack ?? error.message}`)
+  })
+}
+
 function loadRenderer(target: BrowserWindow, hash = ''): void {
+  watchRenderer(target, hash)
   if (process.env.ELECTRON_RENDERER_URL) {
     void target.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? '#' + hash : ''))
   } else void target.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : undefined)
@@ -106,6 +143,12 @@ function createWindow(): void {
   }
 }
 
+function issueWindowBackground(): string {
+  const { theme } = store.settings()
+  const light = theme === 'light' || (theme === 'system' && !nativeTheme.shouldUseDarkColors)
+  return light ? '#ffffff' : '#1b1f22'
+}
+
 /** 일감 관리 창을 연다. 이미 있으면 앞으로 가져온다. */
 function openIssueWindow(): void {
   if (issueWin) {
@@ -119,7 +162,8 @@ function openIssueWindow(): void {
     minWidth: 860,
     minHeight: 520,
     title: 'WinCal 일감 관리',
-    backgroundColor: '#16181e',
+    // 화면이 그려지기 전에 보이는 색. 테마의 surface-200 과 맞춘다.
+    backgroundColor: issueWindowBackground(),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -196,7 +240,9 @@ function changeSettings(patch: Partial<Settings>): Settings {
   const settings = store.updateSettings(patch)
   applySettings(settings)
   if ('refreshMinutes' in patch) syncManager.schedule(settings.refreshMinutes)
-  win?.webContents.send('settings:changed', settings)
+  // 테마는 두 창 모두에 적용된다.
+  for (const target of [win, issueWin]) target?.webContents.send('settings:changed', settings)
+  if ('theme' in patch) issueWin?.setBackgroundColor(issueWindowBackground())
   return settings
 }
 

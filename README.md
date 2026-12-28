@@ -73,11 +73,11 @@ src/
   renderer/        React UI
     src/main.tsx       창 구분(위젯 / #issues 일감 관리 창)
     src/App.tsx        위젯: 상단 바, 화면 전환, 상태 관리
-    src/tokens.css     디자인 시스템 토큰(색·글꼴·간격·모서리)과 글꼴 등록
+    src/tokens.css     디자인 시스템 토큰(색·글꼴·간격·모서리, 다크·라이트 테마)과 글꼴 등록
     src/assets/fonts/  IBM Plex Sans KR, MesloLGS NF (라이선스: public/licenses/)
-    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, Icon(Lucide 아이콘)
+    src/components/    MonthView, WeekView, EventBar, EventDialog, SettingsPanel, CalendarPanel, IssueDialog, BriefingPanel, Icon(Lucide 아이콘), ErrorBoundary(오류 표시)
     src/issues/        일감 관리 창: IssueApp, Overview(전체 현황), IssueList(목록), Board(보드), WbsTable(WBS), ProjectDialog, Due(기한 표시)
-    src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트
+    src/lib/           date.ts(날짜 계산), layout.ts(일정 카드 배치) + 테스트, theme.ts(테마 적용)
   shared/
     types.ts         데이터 모델, IPC Api 인터페이스, 기본 설정
     issues.ts        이슈 → 달력 일정 변환 + 테스트

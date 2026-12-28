@@ -1,5 +1,6 @@
 /*
- * 디자인 토큰. 출처는 디자인 시스템 "AI 개발 관리 콘솔"(tokens.json)의 다크 테마이며 값을 그대로 옮겼다.
+ * 디자인 토큰. 출처는 디자인 시스템 "AI 개발 관리 콘솔"(tokens.json)의 다크·라이트 테마이며 값을 그대로 옮겼다.
+ * 테마는 html 의 data-theme 로 고른다(lib/theme.ts). 기본은 다크.
  * 색·간격·모서리·그림자는 여기 토큰만 쓰고 화면 CSS 에 값을 직접 적지 않는다.
  * 예외: 일정·프로젝트 색(사용자가 고르는 데이터)과 투명 위젯의 배경 불투명도.
  */
@@ -74,8 +75,47 @@
   --tab-height: 36px;
   --row-height: 28px;
 
+  /* 테마에 따라 달라지는 보조 값 */
+  /* 위젯 배경(surface-100)의 RGB. 설정한 불투명도와 합쳐 쓴다. */
+  --widget-rgb: 21, 24, 26;
+  --hover-tint: rgba(255, 255, 255, 0.03);
+  --grip: rgba(255, 255, 255, 0.35);
+  --scrim: rgba(0, 0, 0, 0.45);
+  /* 사용자가 고른 일정·프로젝트 색 위의 글자 */
+  --on-event: #ffffff;
+
   /* 달력 전용 별칭 */
   --sun: var(--danger);
   --sat: var(--info);
   --gutter: 58px;
+}
+
+/* 라이트 테마: 색만 바뀌고 글꼴·간격·모서리는 같다. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --surface-sunken: #e9ebe8;
+  --surface-100: #f3f4f2;
+  --surface-200: #ffffff;
+  --surface-300: #e8eae7;
+  --line: #d5d9d4;
+
+  --ink: #1a1f1c;
+  --ink-muted: #586159;
+
+  --brand: #0e6b5c;
+  --on-brand: #ffffff;
+  --brand-soft: #d8eee8;
+
+  --success: #2b7a2f;
+  --warning: #945400;
+  --danger: #bc3228;
+  --info: #2a5a98;
+
+  --shadow-pop: 0 8px 24px rgba(26, 31, 28, 0.16);
+
+  --widget-rgb: 243, 244, 242;
+  --hover-tint: rgba(0, 0, 0, 0.04);
+  --grip: rgba(0, 0, 0, 0.35);
+  --scrim: rgba(26, 31, 28, 0.32);
 }

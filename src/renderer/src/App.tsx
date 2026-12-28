@@ -19,6 +19,7 @@ import { MonthView } from './components/MonthView'
 import { SettingsPanel } from './components/SettingsPanel'
 import { WeekView } from './components/WeekView'
 import { addDays, addMonths, localInput, startOfWeek, ymd } from './lib/date'
+import { useTheme } from './lib/theme'
 
 const FALLBACK_COLOR = '#4285f4'
 
@@ -85,6 +86,8 @@ export function App() {
 
   const closeEditing = useCallback(() => setEditing(null), [])
   const closeIssueEditing = useCallback(() => setIssueEditing(null), [])
+
+  useTheme(data?.settings.theme)
 
   if (!data) return null
   const { settings } = data

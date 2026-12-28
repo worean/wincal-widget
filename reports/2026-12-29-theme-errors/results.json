@@ -1,0 +1,278 @@
+[
+  {
+    "name": "기본 테마는 다크다",
+    "pass": true,
+    "value": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ],
+    "checked": true,
+    "expect": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ]
+  },
+  {
+    "name": "설정을 연다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "설정에 테마 선택이 있다",
+    "pass": true,
+    "value": [
+      "다크",
+      "라이트",
+      "시스템"
+    ],
+    "checked": true,
+    "expect": [
+      "다크",
+      "라이트",
+      "시스템"
+    ]
+  },
+  {
+    "name": "라이트를 고른다",
+    "pass": true,
+    "shot": "01-settings-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "위젯이 라이트 테마로 바뀐다",
+    "pass": true,
+    "value": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ],
+    "checked": true,
+    "expect": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ]
+  },
+  {
+    "name": "설정을 닫는다",
+    "pass": true,
+    "shot": "02-widget-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(주간 보기)",
+    "pass": true,
+    "shot": "03-widget-week-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(월간 복귀)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "일감 관리 창을 연다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "일감 관리 창도 라이트 테마로 열린다",
+    "pass": true,
+    "shot": "04-issues-overview-light.png",
+    "value": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ],
+    "checked": true,
+    "expect": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ]
+  },
+  {
+    "name": "(프로젝트 목록)",
+    "pass": true,
+    "shot": "05-issues-list-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(보드)",
+    "pass": true,
+    "shot": "06-issues-board-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(WBS)",
+    "pass": true,
+    "shot": "07-issues-wbs-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(이슈 추가 대화상자)",
+    "pass": true,
+    "shot": "08-issues-dialog-light.png",
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(대화상자 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(위젯 설정을 다시 연다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "다크로 되돌린다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "위젯이 다크로 돌아온다",
+    "pass": true,
+    "value": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ],
+    "checked": true,
+    "expect": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ]
+  },
+  {
+    "name": "열려 있는 일감 관리 창도 함께 다크로 바뀐다",
+    "pass": true,
+    "value": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ],
+    "checked": true,
+    "expect": [
+      "dark",
+      "#1b1f22",
+      "#e6eaed"
+    ]
+  },
+  {
+    "name": "다시 라이트로 바꾼다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정을 닫는다)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "일감 관리 창이 다시 라이트가 된다",
+    "pass": true,
+    "value": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ],
+    "checked": true,
+    "expect": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ]
+  },
+  {
+    "name": "처리되지 않은 오류를 일으킨다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "오류 내용이 알림으로 표시된다",
+    "pass": true,
+    "shot": "09-error-notice.png",
+    "value": [
+      "Error: 저장 실패 시험"
+    ],
+    "checked": true,
+    "expect": [
+      "Error: 저장 실패 시험"
+    ]
+  },
+  {
+    "name": "같은 오류가 또 나도 알림은 하나다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(알림 수)",
+    "pass": true,
+    "value": 1,
+    "checked": true,
+    "expect": 1
+  },
+  {
+    "name": "알림을 닫는다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "알림이 사라지고 화면은 그대로다",
+    "pass": true,
+    "value": [
+      0,
+      1
+    ],
+    "checked": true,
+    "expect": [
+      0,
+      1
+    ]
+  },
+  {
+    "name": "재시작 후에도 라이트 테마가 유지된다",
+    "pass": true,
+    "shot": "10-after-restart.png",
+    "value": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ],
+    "checked": true,
+    "expect": [
+      "light",
+      "#ffffff",
+      "#1a1f1c"
+    ]
+  },
+  {
+    "name": "저장 파일: 테마 설정이 저장된다",
+    "value": "light",
+    "expect": "light",
+    "checked": true,
+    "pass": true
+  }
+]

@@ -9,7 +9,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - `npm test` — vitest (`scripts/test.mjs` 래퍼)
 - `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
 - `npm run pack` — `dist/win-unpacked` 에 패키징(설치 없음). `npm run dist` — NSIS 설치 파일 생성. 설정은 `electron-builder.yml`
-- `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`, `ical`, `issue-window`
+- `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`, `ical`, `issue-window`, `theme`
 
 코드를 바꾸면 `typecheck` 와 `test` 를 통과시킨 뒤 끝낸다.
 테스트는 반드시 `npm test` 로 실행한다. `npx vitest` 를 직접 실행하면 작업 폴더의 드라이브 문자가 소문자(`d:\\...`)일 때 모든 테스트가 "Cannot read properties of undefined (reading 'config')" 로 실패한다(`scripts/test.mjs` 가 보정).
@@ -31,7 +31,8 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - 달력 배치 로직(`src/renderer/src/lib/`)은 순수 함수로 두고 바꾸면 테스트를 추가한다.
 - Win32 호출은 `src/main/desktopPin.ts` 처럼 koffi 로 하고, 실패해도 앱이 계속 동작하게 한다.
 - UI 문구와 주석은 한국어.
-- 화면 스타일은 디자인 시스템 토큰(`src/renderer/src/tokens.css`)만 쓴다. 색·간격·모서리 값을 CSS 에 직접 적지 않는다. 아이콘은 `components/Icon.tsx`, 기한 표시는 `issues/Due.tsx` 를 쓴다. 규칙은 `docs/architecture.md` 공통 규약.
+- renderer 에서 오류를 삼키지 않는다. 처리하지 못한 오류는 `components/ErrorBoundary.tsx` 가 창에 표시한다(`catch` 로 잡았으면 사용자에게 보여 줄 방법을 함께 둔다).
+- 화면 스타일은 디자인 시스템 토큰(`src/renderer/src/tokens.css`)만 쓴다. 색·간격·모서리 값을 CSS 에 직접 적지 않는다. 다크·라이트 두 테마에서 모두 보이는지 확인한다. 아이콘은 `components/Icon.tsx`, 기한 표시는 `issues/Due.tsx` 를 쓴다. 규칙은 `docs/architecture.md` 공통 규약.
 - 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
 - main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
 - 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.

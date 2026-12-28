@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildBriefing, type ProjectSummary } from '../../../shared/briefing'
-import type { Issue, IssueData, IssueStatus, IssueType, Project } from '../../../shared/types'
+import type { Issue, IssueData, IssueStatus, IssueType, Project, Theme } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { IssueDialog } from '../components/IssueDialog'
 import { ymd } from '../lib/date'
+import { useTheme } from '../lib/theme'
 import { Board } from './Board'
 import { IssueList } from './IssueList'
 import { Overview } from './Overview'
@@ -42,19 +43,25 @@ export function IssueApp() {
   const [today, setToday] = useState(() => ymd(new Date()))
   const [selection, setSelection] = useState<Selection>('all')
   const [tab, setTab] = useState<Tab>('list')
+  const [theme, setTheme] = useState<Theme>()
   const [issueEditing, setIssueEditing] = useState<{ issue: Issue; isNew: boolean } | null>(null)
   /** null: 닫힘, 'new': 새 프로젝트, 그 외: 편집할 프로젝트 */
   const [projectEditing, setProjectEditing] = useState<Project | 'new' | null>(null)
 
   useEffect(() => {
-    document.documentElement.dataset.window = 'issues'
     document.title = 'WinCal 일감 관리'
-    void window.api.load().then(({ projects, issues }) => setData({ projects, issues }))
+    void window.api.load().then(({ projects, issues, settings }) => {
+      setData({ projects, issues })
+      setTheme(settings.theme)
+    })
+    // 테마는 위젯의 설정에서 바꾼다.
+    const offSettings = window.api.onSettingsChanged((settings) => setTheme(settings.theme))
     // 위젯(브리핑의 완료 처리 등)에서 바꾼 내용도 여기로 온다.
     const off = window.api.onIssuesChanged(setData)
     const timer = setInterval(() => setToday(ymd(new Date())), 60_000)
     return () => {
       off()
+      offSettings()
       clearInterval(timer)
     }
   }, [])
@@ -64,6 +71,7 @@ export function IssueApp() {
     [data, today]
   )
   const closeIssueEditing = useCallback(() => setIssueEditing(null), [])
+  useTheme(theme)
 
   if (!data) return null
   const { projects, issues } = data
