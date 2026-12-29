@@ -21,6 +21,7 @@
 // - User 1번 행은 이 PC 의 사용자다. 혼자 쓰는 동안 작성자 칸은 모두 1번을 가리킨다.
 // - generator 와 접속 주소는 넣지 않았다. Prisma 를 실제로 붙일 때 버전에 맞춰 정한다
 //   (Prisma 6 이하는 datasource 에 url 이 필요하고, 7 은 prisma.config.ts 에 둔다).
+// - 초기 테이블은 prisma/migrations/ 에 있다(init: 이 스키마에서 Prisma 가 만든 SQL, seed_defaults: 1번 행들).
 // - 검증: Prisma 5.22(url 을 더한 사본으로 validate 와 SQLite DB 생성), Prisma 7(validate). Prisma 8 은 명령 체계가 달라 확인하지 않았다.
 
 datasource db {
@@ -78,11 +79,12 @@ model IssuePriority {
 }
 
 /// 이슈 상태(워크플로의 한 칸). JIRA: issuestatus
-/// 현재: IssueStatus ('todo' | 'doing' | 'done')
+/// 현재: IssueStatus ('todo' | 'doing' | 'done'). 백로그는 아직 앱에 없다
 model IssueStatus {
   id       Int     @id @default(autoincrement())
   name     String  @unique
-  /// 상태 분류: TODO, IN_PROGRESS, DONE. 진척도·차단·브리핑 계산은 상태 이름이 아니라 이 값으로 한다
+  /// 상태 분류: BACKLOG, TODO, IN_PROGRESS, DONE. 진척도·차단·브리핑 계산은 상태 이름이 아니라 이 값으로 한다.
+  /// BACKLOG 는 진행할지 정해지지 않은 이슈다(개발이 결정되면 TODO 로 바꾼다)
   category String  @default("TODO")
   isSystem Boolean @default(false)
   /// [WinCal] 코드에서 쓰는 고정 이름
