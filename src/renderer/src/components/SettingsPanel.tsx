@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
-import type { Settings, Theme } from '../../../shared/types'
+import type { CalendarSource, Settings, Theme } from '../../../shared/types'
 import { formatHour } from '../lib/date'
+
+const OPACITY_MIN = 0.2
+const OPACITY_MAX = 1
 
 interface Props {
   settings: Settings
+  /** 일정을 만들 수 있는 캘린더(기본 캘린더로 고를 수 있는 것) */
+  calendars: CalendarSource[]
   onChange(patch: Partial<Settings>): void
   onClose(): void
 }
@@ -42,7 +47,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function SettingsPanel({ settings: s, onChange, onClose }: Props) {
+export function SettingsPanel({ settings: s, calendars, onChange, onClose }: Props) {
+  const opacityPercent = `${Math.round(s.opacity * 100)}%`
+  // 지워진 캘린더가 기본으로 남아 있으면 자동으로 보여 준다(새 일정도 자동으로 고른다).
+  const defaultCalendarId = calendars.some((c) => c.id === s.defaultCalendarId) ? s.defaultCalendarId : ''
   const hourSelect = (value: number, from: number, to: number, key: 'weekStartHour' | 'weekEndHour') => (
     <select value={value} onChange={(e) => onChange({ [key]: Number(e.target.value) })}>
       {Array.from({ length: to - from + 1 }, (_, i) => from + i).map((h) => (
@@ -107,6 +115,23 @@ export function SettingsPanel({ settings: s, onChange, onClose }: Props) {
             </div>
           </Row>
         )}
+        <Row label="새 일정 기본 캘린더">
+          <select
+            name="defaultCalendarId"
+            className="set-select"
+            title="새 일정을 만들 때 먼저 선택되는 캘린더"
+            value={defaultCalendarId}
+            onChange={(e) => onChange({ defaultCalendarId: e.target.value })}
+          >
+            <option value="">자동 (Google 기본 캘린더 우선)</option>
+            {calendars.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.kind === 'local' ? ' (이 PC)' : ''}
+              </option>
+            ))}
+          </select>
+        </Row>
         <Row label="외부 캘린더 새로고침">
           <select value={s.refreshMinutes} onChange={(e) => onChange({ refreshMinutes: Number(e.target.value) })}>
             {[1, 5, 15, 30, 60].map((m) => (
@@ -118,14 +143,23 @@ export function SettingsPanel({ settings: s, onChange, onClose }: Props) {
           </select>
         </Row>
         <Row label="배경 불투명도">
-          <input
-            type="range"
-            min={0.2}
-            max={1}
-            step={0.02}
-            value={s.opacity}
-            onChange={(e) => onChange({ opacity: Number(e.target.value) })}
-          />
+          {/* 수치는 손잡이 위 툴팁으로 보여 준다(올려놓거나 조절하는 동안). */}
+          <span
+            className="range-tip"
+            style={{ ['--pos' as string]: (s.opacity - OPACITY_MIN) / (OPACITY_MAX - OPACITY_MIN) }}
+          >
+            <input
+              type="range"
+              name="opacity"
+              min={OPACITY_MIN}
+              max={OPACITY_MAX}
+              step={0.02}
+              value={s.opacity}
+              aria-valuetext={opacityPercent}
+              onChange={(e) => onChange({ opacity: Number(e.target.value) })}
+            />
+            <output className="range-tip-bubble">{opacityPercent}</output>
+          </span>
         </Row>
         <Row label="위치/크기 잠금">
           <input type="checkbox" checked={s.locked} onChange={(e) => onChange({ locked: e.target.checked })} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarEvent } from '../../../shared/types'
-import { formatHour, formatTime, startOfWeek, ymd } from './date'
+import { formatHour, formatTime, startOfWeek, timeFromParts, timeParts, ymd } from './date'
 import { eventDayRange, isAllDayLike, layoutColumns, layoutWeek } from './layout'
 
 const ev = (id: string, start: string, end: string, allDay = !start.includes('T')): CalendarEvent => ({
@@ -29,6 +29,21 @@ describe('date', () => {
     expect(formatTime(new Date(2026, 0, 1, 13, 30), false)).toBe('13:30')
     expect(formatHour(9, true)).toBe('오전 9시')
     expect(formatHour(20, false)).toBe('20:00')
+  })
+
+  it('시간 입력 칸의 값으로 나누고 다시 합친다', () => {
+    expect(timeParts('00:05', true)).toEqual({ pm: false, hour: 12, minute: 5 })
+    expect(timeParts('12:00', true)).toEqual({ pm: true, hour: 12, minute: 0 })
+    expect(timeParts('13:30', true)).toEqual({ pm: true, hour: 1, minute: 30 })
+    expect(timeParts('13:30', false)).toEqual({ pm: true, hour: 13, minute: 30 })
+    for (const hour12 of [true, false]) {
+      for (const t of ['00:00', '00:05', '09:07', '11:59', '12:00', '12:30', '13:30', '23:55']) {
+        expect(timeFromParts(timeParts(t, hour12), hour12)).toBe(t)
+      }
+    }
+    // 12시에서 오전/오후만 바꾸면 자정 ↔ 정오
+    expect(timeFromParts({ pm: true, hour: 12, minute: 0 }, true)).toBe('12:00')
+    expect(timeFromParts({ pm: false, hour: 12, minute: 0 }, true)).toBe('00:00')
   })
 })
 

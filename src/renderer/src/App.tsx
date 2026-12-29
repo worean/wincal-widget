@@ -107,6 +107,9 @@ export function App() {
   if (!data) return null
   const { settings } = data
 
+  /** 일정을 만들 수 있는 캘린더: 로컬과, 쓸 수 있는 Google 캘린더 */
+  const writableCalendars = data.calendars.filter((c) => c.kind === 'local' || (c.kind === 'google' && !c.readOnly))
+
   const colorOf = (e: CalendarEvent): string => e.color ?? calendarColors.get(e.calendarId) ?? FALLBACK_COLOR
 
   const move = (dir: -1 | 1): void =>
@@ -384,6 +387,7 @@ export function App() {
             now={now}
             hour12={settings.hour12}
             onComplete={(issue) => void saveIssue({ ...issue, status: 'done' })}
+            onReopen={(issue) => void saveIssue({ ...issue, status: 'doing' })}
             onOpenIssue={(issue) => setIssueEditing({ issue, isNew: false })}
             onOpenEvent={openEvent}
           />
@@ -411,7 +415,9 @@ export function App() {
           event={editing.event}
           isNew={editing.isNew}
           readOnlyFrom={editing.readOnlyFrom}
-          calendars={data.calendars.filter((c) => c.kind === 'local' || (c.kind === 'google' && !c.readOnly))}
+          calendars={writableCalendars}
+          hour12={settings.hour12}
+          defaultCalendarId={settings.defaultCalendarId}
           onSave={save}
           onDelete={remove}
           onSaveGoogle={saveGoogleEvent}
@@ -452,7 +458,12 @@ export function App() {
         />
       )}
       {showSettings && (
-        <SettingsPanel settings={settings} onChange={updateSettings} onClose={() => setShowSettings(false)} />
+        <SettingsPanel
+          settings={settings}
+          calendars={writableCalendars}
+          onChange={updateSettings}
+          onClose={() => setShowSettings(false)}
+        />
       )}
     </div>
   )

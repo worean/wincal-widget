@@ -23,6 +23,8 @@ export interface Settings {
   /** 외부 캘린더 새로고침 주기(분) */
   refreshMinutes: number
   theme: Theme
+  /** 새 일정을 만들 때 먼저 고를 캘린더 id. 비어 있거나 쓸 수 없는 캘린더면 자동(Google 기본 캘린더, 없으면 로컬) */
+  defaultCalendarId: string
   /** 달력에서 숨길 이슈 유형(필터). 에픽은 기간이 길어 기본으로 숨긴다. */
   hiddenIssueTypes: IssueType[]
   /** 이슈 유형별로 하위에 둘 수 있는 유형(유형 계층 구조). 일감 관리 창에서 바꾼다. */
@@ -303,6 +305,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showBriefing: true,
   refreshMinutes: 5,
   theme: 'dark',
+  defaultCalendarId: '',
   hiddenIssueTypes: ['epic'],
   issueHierarchy: DEFAULT_ISSUE_HIERARCHY
 }

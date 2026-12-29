@@ -53,6 +53,26 @@ export function formatHour(h: number, hour12: boolean): string {
   return `${hh < 12 ? '오전' : '오후'} ${hh % 12 || 12}시`
 }
 
+export interface TimeParts {
+  /** 12시간제에서만 의미가 있다 */
+  pm: boolean
+  /** 12시간제 1~12, 24시간제 0~23 */
+  hour: number
+  minute: number
+}
+
+/** 'HH:mm' 을 시간 입력 칸(오전/오후·시·분)의 값으로 나눈다. */
+export function timeParts(value: string, hour12: boolean): TimeParts {
+  const [h = 0, minute = 0] = value.split(':').map(Number)
+  return { pm: h >= 12, hour: hour12 ? h % 12 || 12 : h, minute }
+}
+
+/** timeParts 의 반대: 입력 칸의 값을 'HH:mm' 으로 합친다. */
+export function timeFromParts({ pm, hour, minute }: TimeParts, hour12: boolean): string {
+  const h = hour12 ? (hour % 12) + (pm ? 12 : 0) : hour
+  return `${pad(h)}:${pad(minute)}`
+}
+
 /** 배경색 위에 올릴 글자색(밝은 배경이면 어두운 글자) */
 export function textOn(hex: string): string {
   const n = parseInt(hex.replace('#', ''), 16)

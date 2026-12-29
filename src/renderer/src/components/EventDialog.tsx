@@ -12,6 +12,7 @@ import {
   type RepeatPreset
 } from '../../../shared/types'
 import { addDays, localInput, parseLocal, ymd } from '../lib/date'
+import { TimeField } from './TimeField'
 
 /** 로컬 캘린더·iCal 캘린더에서 고르는 색 */
 export const EVENT_COLORS = [
@@ -52,6 +53,10 @@ interface Props {
   readOnlyFrom?: string
   /** 일정을 만들 수 있는 캘린더(로컬과, 쓸 수 있는 Google 캘린더) */
   calendars: CalendarSource[]
+  /** 설정의 시간 표기 */
+  hour12: boolean
+  /** 설정의 기본 캘린더. 비어 있거나 고를 수 없는 캘린더면 자동으로 고른다. */
+  defaultCalendarId: string
   onSave(event: CalendarEvent): void
   onDelete(id: string): void
   /** 실패하면 사유를 돌려준다. */
@@ -70,6 +75,8 @@ export function EventDialog({
   isNew,
   readOnlyFrom,
   calendars,
+  hour12,
+  defaultCalendarId,
   onSave,
   onDelete,
   onSaveGoogle,
@@ -81,9 +88,16 @@ export function EventDialog({
   const end = event.allDay ? addDays(parseLocal(event.end), -1) : parseLocal(event.end)
   const info = event.google
 
-  // 새 일정은 Google 기본 캘린더가 있으면 거기에, 없으면 로컬 캘린더에 만든다.
+  // 새 일정은 설정한 기본 캘린더에, 정하지 않았으면 Google 기본 캘린더(없으면 로컬 캘린더)에 만든다.
   const [calendarId, setCalendarId] = useState(() =>
-    isNew ? (calendars.find((c) => c.primary) ?? calendars.find((c) => c.kind === 'google') ?? calendars[0])?.id ?? event.calendarId : event.calendarId
+    isNew
+      ? (
+          calendars.find((c) => c.id === defaultCalendarId) ??
+          calendars.find((c) => c.primary) ??
+          calendars.find((c) => c.kind === 'google') ??
+          calendars[0]
+        )?.id ?? event.calendarId
+      : event.calendarId
   )
   const [title, setTitle] = useState(event.title)
   const [allDay, setAllDay] = useState(event.allDay)
@@ -195,7 +209,7 @@ export function EventDialog({
           <div className="field-row">
             <span className="field-label">시작</span>
             <input type="date" name="startDate" required value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            {!allDay && <input type="time" name="startTime" value={startTime} onChange={(e) => setStartTime(e.target.value)} />}
+            {!allDay && <TimeField name="startTime" label="시작" value={startTime} hour12={hour12} onChange={setStartTime} />}
             <label className="check">
               <input type="checkbox" name="allDay" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
               종일
@@ -204,7 +218,7 @@ export function EventDialog({
           <div className="field-row">
             <span className="field-label">종료</span>
             <input type="date" name="endDate" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} />
-            {!allDay && <input type="time" name="endTime" value={endTime} onChange={(e) => setEndTime(e.target.value)} />}
+            {!allDay && <TimeField name="endTime" label="종료" value={endTime} hour12={hour12} onChange={setEndTime} />}
           </div>
           {isGoogle && (
             <div className="field-row">
