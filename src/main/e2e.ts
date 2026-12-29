@@ -119,7 +119,9 @@ async function prepare(target: () => BrowserWindow | null): Promise<BrowserWindo
 export function runE2E(
   win: BrowserWindow,
   scenarioPath: string,
-  windowByName: (name: E2EStep['window']) => BrowserWindow | null
+  windowByName: (name: E2EStep['window']) => BrowserWindow | null,
+  /** 끝내기 직전에 부른다(DB 에 저장된 내용을 파일로 남길 때 쓴다). */
+  beforeQuit?: () => Promise<void>
 ): void {
   win.webContents.once('did-finish-load', async () => {
     const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8')) as E2EScenario
@@ -154,6 +156,7 @@ export function runE2E(
       }
     } finally {
       writeFileSync(join(scenario.outDir, 'results.json'), JSON.stringify(results, null, 2), 'utf8')
+      await beforeQuit?.().catch((err) => console.error('[e2e] 마무리 실패:', err))
       app.quit()
     }
   })

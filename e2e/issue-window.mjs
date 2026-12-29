@@ -46,7 +46,7 @@ export default function scenario({ day }) {
     { name: '위젯의 "일감" 버튼을 누른다', js: `t.click(t.byText('일감'))` },
     W({ name: '별도 창이 열리고 전체 현황에 프로젝트가 표시된다', js: `[document.title, t.q('.project-header h1').textContent, t.text('.overview-projects tbody strong')]`, expect: ['WinCal 일감 관리', '전체 현황', ['위젯 개발', '문서 정리']], shot: '01-overview.png' }),
     W({ name: '프로젝트별 진척도와 남은 기간, 지연이 표시된다', js: `[t.text('.overview-progress'), t.all('.overview-projects tbody tr').map((r) => r.children[2].textContent), t.text('.overview-projects .badge')]`, expect: [['1/4 · 25%', '0/1 · 0%'], ['D-10', '-'], ['지연']] }),
-    W({ name: '상태별 이슈 수와 기한 지난 수(할 일·진행 중·완료·기한 지남)', js: `[...t.all('.overview-projects tbody tr')[0].querySelectorAll('td.num')].map((c) => c.textContent)`, expect: ['3', '1', '1', '1'] }),
+    W({ name: '상태별 이슈 수와 기한 지난 수(백로그·할 일·진행 중·완료·기한 지남)', js: `[...t.all('.overview-projects tbody tr')[0].querySelectorAll('td.num')].map((c) => c.textContent)`, expect: ['0', '3', '1', '1', '1'] }),
     W({ name: '모든 프로젝트의 남은 이슈가 기한순으로 나온다(완료·에픽 제외)', js: `t.text('.overview-issues .key')`, expect: ['WCW-4', 'WCW-3', 'DOC-1', 'WCW-5', 'WCW-6'] }),
 
     W({ name: '프로젝트 선택', js: `t.click(t.all('.side-project')[0])` }),
@@ -90,11 +90,15 @@ export default function scenario({ day }) {
     { name: '위젯 브리핑에도 바로 반영된다(창 사이 갱신)', js: `t.text('.brief-progress-text')[0]`, expect: '2/4 · 67%' },
 
     W({ name: '보드로 전환', js: `t.click(t.byText('보드'))` }),
-    W({ name: '상태별 열에 카드가 나뉜다(에픽 제외)', js: columns, expect: ['할 일 3', '진행 중 1', '완료 2'], shot: '06-board.png' }),
+    W({ name: '상태별 열에 카드가 나뉜다(에픽 제외)', js: columns, expect: ['백로그 0', '할 일 3', '진행 중 1', '완료 2'], shot: '06-board.png' }),
+    W({ name: 'WCW-6 을 백로그로 옮긴다', js: `t.click('[aria-label="WCW-6 백로그(으)로"]')` }),
+    W({ name: '백로그 열로 가고, 진척도 계산에서 빠진다(2/4 → 2/3)', js: `[${columns}, t.text('.header-progress-text')]`, expect: [['백로그 1', '할 일 2', '진행 중 1', '완료 2'], ['2/3 · 80%']], shot: '06b-board-backlog.png' }),
+    W({ name: 'WCW-6 을 다시 할 일로 옮긴다(개발 결정)', js: `t.click('[aria-label="WCW-6 할 일(으)로"]')` }),
+    W({ name: '할 일로 돌아오고 진척도에 다시 들어간다', js: `[${columns}, t.text('.header-progress-text')]`, expect: [['백로그 0', '할 일 3', '진행 중 1', '완료 2'], ['2/4 · 67%']] }),
     W({ name: 'WCW-4 를 진행 중으로 옮긴다', js: `t.click('[aria-label="WCW-4 진행 중(으)로"]')` }),
-    W({ name: '카드가 옆 열로 이동한다', js: columns, expect: ['할 일 2', '진행 중 2', '완료 2'] }),
+    W({ name: '카드가 옆 열로 이동한다', js: columns, expect: ['백로그 0', '할 일 2', '진행 중 2', '완료 2'] }),
     { name: '위젯 브리핑에서 지연 이슈(WCW-4)를 완료 처리한다', js: `t.click('.brief-overdue input[type=checkbox]')` },
-    W({ name: '위젯에서 바꾼 내용이 일감 관리 창에 바로 반영된다', js: columns, expect: ['할 일 2', '진행 중 1', '완료 3'], shot: '07-board-after-widget.png' }),
+    W({ name: '위젯에서 바꾼 내용이 일감 관리 창에 바로 반영된다', js: columns, expect: ['백로그 0', '할 일 2', '진행 중 1', '완료 3'], shot: '07-board-after-widget.png' }),
     { name: '위젯 달력에도 완료로 표시된다', js: `t.all('.ev-done').map((e) => e.title.split(' ')[0]).includes('WCW-4')`, expect: true, shot: '08-widget.png' },
 
     W({ name: '프로젝트 설정 열기', js: `t.click(t.byText('프로젝트 설정'))` }),

@@ -17,9 +17,9 @@ interface Props {
 /** 전체 현황: 프로젝트별 진척·기간·상태 분포와, 모든 프로젝트의 남은 이슈를 기한순으로 보여 준다. */
 export function Overview({ summaries, issues, today, onSelectProject, onOpenIssue, onAddProject }: Props) {
   const projectOf = new Map(summaries.map((s) => [s.project.id, s.project]))
-  // 에픽은 묶음이라 할 일 목록에서 뺀다. 기한 없는 이슈는 뒤로 보낸다.
+  // 에픽은 묶음이라 할 일 목록에서 뺀다. 백로그는 진행이 결정되지 않아 뺀다. 기한 없는 이슈는 뒤로 보낸다.
   const open = issues
-    .filter((i) => i.status !== 'done' && i.type !== 'epic' && projectOf.has(i.projectId))
+    .filter((i) => i.status !== 'done' && i.status !== 'backlog' && i.type !== 'epic' && projectOf.has(i.projectId))
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || a.key.localeCompare(b.key))
 
   return (
@@ -46,6 +46,7 @@ export function Overview({ summaries, issues, today, onSelectProject, onOpenIssu
                 <th>기간</th>
                 <th>남은 기간</th>
                 <th className="wide-col">진척도</th>
+                <th className="num">백로그</th>
                 <th className="num">할 일</th>
                 <th className="num">진행 중</th>
                 <th className="num">완료</th>
@@ -83,6 +84,7 @@ export function Overview({ summaries, issues, today, onSelectProject, onOpenIssu
                         </span>
                       </span>
                     </td>
+                    <td className="num">{count('backlog')}</td>
                     <td className="num">{count('todo')}</td>
                     <td className="num">{count('doing')}</td>
                     <td className="num">{count('done')}</td>

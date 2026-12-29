@@ -44,7 +44,7 @@ Google 캘린더를 쓰려면 OAuth 클라이언트가 필요합니다. 없어�
 ## 개발 방법
 
 ```bash
-npm install        # 의존성 설치 (Electron 바이너리 포함)
+npm install        # 의존성 설치 (Electron 바이너리 포함, Prisma 클라이언트 생성)
 npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
 npm run typecheck  # 타입 검사
 npm test           # 단위 테스트
@@ -83,7 +83,8 @@ npm run check-install  # 만든 설치 파일을 실제로 설치해 확인 (아
 
 실행하면 위젯이 화면 우상단에 나타나고 트레이에 달력 아이콘이 생깁니다. 종료는 트레이 아이콘 우클릭 → 종료.
 
-사용 데이터(설정, 일정, 창 위치)는 `%APPDATA%\wincal-widget\wincal-data.json` 에 저장됩니다.
+사용 데이터는 `%APPDATA%\wincal-widget\` 에 저장됩니다. 설정·일정·창 위치는 `wincal-data.json`, 일감(프로젝트·이슈·연결)은 `wincal.db`(SQLite) 입니다.
+이전 버전에서 올리면 처음 실행할 때 JSON 에 있던 일감을 DB 로 옮기고, 옮기기 전 파일을 `wincal-data.json.before-db` 로 남깁니다.
 
 ## 업데이트 배포 (자동 업데이트)
 
@@ -122,7 +123,8 @@ src/
     index.ts         위젯 창·일감 관리 창, 트레이, IPC 등록
     e2e.ts           개발용 E2E 실행기
     desktopPin.ts    Win32 로 창을 배경화면 위(다른 창 아래)에 고정
-    store.ts         JSON 파일 저장소
+    store.ts         저장소: 설정·일정은 JSON 파일, 일감은 DB(메모리에 올려 두고 바뀐 것만 쓴다)
+    db/              일감 DB(Prisma): issueDb.ts(읽기·쓰기), issueMap.ts(앱 값 ↔ DB 행 변환), migrate.ts(마이그레이션 적용) + 테스트
     sync/            외부 캘린더: manager.ts(주기적 새로고침·캐시), provider.ts 인터페이스, google.ts(Google 제공자·OAuth)·googleAccount.ts(연결·토큰 보관), ICS 파서·시간대·반복 전개 + 테스트
   preload/
     index.ts         renderer 에 window.api 노출
@@ -140,6 +142,7 @@ src/
     briefing.ts      오늘 할 일 브리핑 계산 + 테스트
     wbs.ts           WBS 트리, 계층 규칙, 진척도 롤업 + 테스트
     links.ts         이슈 연결(차단·중복·관련) 규칙 + 테스트
+prisma/            일감 DB: schema.prisma(스키마), migrations/(표를 만드는 SQL, 앱이 시작할 때 적용)
 e2e/               E2E 실행기(index.mjs)와 시나리오
 scripts/           test.mjs(테스트 실행 래퍼), make-icon.mjs(아이콘 생성)
 resources/         앱에 포함되는 리소스: menu/(트레이 메뉴 아이콘, `npm run menu-icons` 로 생성)

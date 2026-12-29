@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ISSUE_PRIORITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL } from '../../../shared/issues'
-import type { Issue, IssueStatus, Project } from '../../../shared/types'
+import { ISSUE_STATUSES, type Issue, type IssueStatus, type Project } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { Due } from './Due'
 import { Marks, type IssueMarks } from './Marks'
@@ -15,7 +15,7 @@ interface Props {
   onSetStatus(issue: Issue, status: IssueStatus): void
 }
 
-const COLUMNS: IssueStatus[] = ['todo', 'doing', 'done']
+const COLUMNS = ISSUE_STATUSES
 const PRIORITY_ORDER = { highest: 0, high: 1, medium: 2, low: 3, lowest: 4 }
 
 /** 칸반 보드: 상태별 열에 이슈 카드를 두고, 끌어 놓거나 좌우 버튼으로 상태를 바꾼다. */

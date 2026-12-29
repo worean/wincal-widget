@@ -6,18 +6,22 @@
 
 | 계층 | 위치 | 역할 | 접근 가능 |
 |---|---|---|---|
-| main | `src/main/` | 창·트레이, Win32 배경화면 고정, 데이터 저장, (예정) 외부 캘린더 동기화 | Node, Electron, 파일, 네트워크 |
+| main | `src/main/` | 창·트레이, Win32 배경화면 고정, 데이터 저장(JSON 파일과 일감 DB), 외부 캘린더 동기화 | Node, Electron, 파일, 네트워크 |
 | preload | `src/preload/` | `window.api` 로 IPC를 감싸 노출 | `ipcRenderer` 만 |
 | renderer | `src/renderer/` | React UI. 달력 배치 계산 | DOM, `window.api` 만 (sandbox) |
-| shared | `src/shared/types.ts` | 데이터 모델, `Api` 인터페이스, 기본값 | 타입/상수만 |
+| shared | `src/shared/` | 데이터 모델·`Api` 인터페이스·기본값(`types.ts`)과, main 과 renderer 가 함께 쓰는 순수 규칙(WBS·진척도, 이슈 연결, 브리핑, 이슈 → 달력 일정) | 타입·상수·순수 함수만(Node/Electron/DB 를 쓰지 않는다) |
 
 ## 데이터 흐름
 
 - **원본은 main 이 가진다.** renderer 는 시작할 때 `load()` 로 전체를 받고, 변경은 `window.api` 호출 → main 이 저장 후 최신 값을 반환 → renderer 상태 갱신.
 - main 에서 시작된 변경(트레이 메뉴 등)은 `settings:changed` 이벤트로 renderer 에 알린다.
 - **창은 둘이다.** 배경화면 위젯과 일감 관리 창(일반 창, `#issues`)이 같은 renderer 묶음과 같은 `window.api` 를 쓴다. 프로젝트·이슈가 바뀌면 main 이 모든 창에 `issues:changed` 를 보낸다. 상세는 `D-ISS-05`.
-- 저장: `userData/wincal-data.json` 한 파일(설정·캘린더·일정·창 위치). 임시 파일에 쓰고 rename 하는 원자적 쓰기.
-- 외부 캘린더(예정)는 main 에서 가져와 `CalendarEvent` 로 정규화한 뒤 같은 경로로 renderer 에 전달한다. renderer 는 출처를 구분하지 않고 그린다.
+- 저장은 넷으로 나뉜다(모두 `userData` 폴더).
+  - `wincal-data.json`: 설정·캘린더·로컬 일정·창 위치. 임시 파일에 쓰고 rename 하는 원자적 쓰기.
+  - `wincal.db`: 일감(프로젝트·이슈·이슈 연결·유형 구조). SQLite 파일이고 Prisma 로 읽고 쓴다. 상세는 `D-ISS-04`, `D-ISS-08`.
+  - `wincal-external-cache.json`: 외부 캘린더에서 받아 온 일정과 동기화 상태. `wincal-google.json`: 암호화한 Google 토큰.
+- **일감 DB 는 저장만 한다.** main 은 시작할 때 DB 전체를 메모리에 올리고(`store.init()`), 바뀔 때마다 바뀐 행만 한 트랜잭션으로 쓴다. 규칙 검사는 `src/shared/` 의 함수로 하고 DB 에 맡기지 않는다. DB 의 모양(정수 id, DateTime)은 `src/main/db/` 밖으로 나가지 않으며, renderer 와 IPC 는 계속 `shared/types.ts` 의 모양을 쓴다.
+- 외부 캘린더는 main 에서 가져와 `CalendarEvent` 로 정규화한 뒤 같은 경로로 renderer 에 전달한다. renderer 는 출처를 구분하지 않고 그린다.
 
 ## 공통 규약
 

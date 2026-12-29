@@ -18,7 +18,7 @@ interface Props {
 type SortKey = 'key' | 'type' | 'title' | 'status' | 'priority' | 'startDate' | 'dueDate'
 
 const TYPE_ORDER: Record<IssueType, number> = { epic: 0, story: 1, task: 2, bug: 3, subtask: 4 }
-const STATUS_ORDER: Record<IssueStatus, number> = { todo: 0, doing: 1, done: 2 }
+const STATUS_ORDER: Record<IssueStatus, number> = { backlog: 0, todo: 1, doing: 2, done: 3 }
 const PRIORITY_ORDER: Record<IssuePriority, number> = { highest: 0, high: 1, medium: 2, low: 3, lowest: 4 }
 
 const keyNumber = (key: string): number => Number(key.slice(key.lastIndexOf('-') + 1)) || 0

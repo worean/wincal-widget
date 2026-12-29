@@ -16,9 +16,12 @@
     "dist": "electron-vite build && electron-builder --win --x64 --publish never",
     "release": "electron-vite build && electron-builder --win --x64 --publish always",
     "menu-icons": "electron scripts/make-menu-icons.cjs",
-    "check-install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-install.ps1"
+    "check-install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-install.ps1",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
+    "@prisma/client": "5.22.0",
     "electron-updater": "^6.8.11",
     "koffi": "^3.5.1"
   },
@@ -30,6 +33,7 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "prisma": "5.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",

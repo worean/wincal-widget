@@ -197,7 +197,13 @@ export interface IssueLink {
   toId: string
 }
 
-export type IssueStatus = 'todo' | 'doing' | 'done'
+/**
+ * backlog: 개발 결정이 나지 않은 이슈(진행할지 확정되지 않음). 단순한 요구사항·건의는 여기에 기록만 한다.
+ * todo: 개발이 결정되어 진행할 이슈. 백로그의 이슈는 개발이 결정되면 todo 로 바꾼다.
+ */
+export type IssueStatus = 'backlog' | 'todo' | 'doing' | 'done'
+/** 워크플로 순서(보드의 칸 순서) */
+export const ISSUE_STATUSES: IssueStatus[] = ['backlog', 'todo', 'doing', 'done']
 export type IssuePriority = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
 
 export interface Project {

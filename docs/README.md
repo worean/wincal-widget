@@ -11,7 +11,7 @@
 | [calendar-views.md](calendar-views.md) | `VIEW` | 월간/주간 달력 화면과 일정 카드 배치 | 완료(일부 진행) |
 | [calendar-events.md](calendar-events.md) | `EVT` | 일정 데이터 모델, 로컬 일정 생성/편집/저장 | 진행 |
 | [calendar-sync.md](calendar-sync.md) | `SYNC` | Google/iCal/CalDAV 연동과 주기적 새로고침 | iCal 추가·자동 새로고침 완료, Google 읽기·쓰기 구현(실제 쓰기 미검증), CalDAV 계획 |
-| [issue-tracking.md](issue-tracking.md) | `ISS` | 프로젝트·이슈·워크플로, 일감 관리 창(전체 현황, 목록·보드·WBS) | 창·보기 완료, 유형 구조·이슈 연결 완료, 레이블·댓글·스프린트 계획 |
+| [issue-tracking.md](issue-tracking.md) | `ISS` | 프로젝트·이슈·워크플로, 일감 관리 창(전체 현황, 목록·보드·WBS) | 창·보기 완료, 유형 구조·이슈 연결 완료, 일감 DB(Prisma·SQLite)·백로그 상태 완료, 레이블·댓글·스프린트 계획 |
 | [issue-planning.md](issue-planning.md) | `PLAN` | WBS, 진척도, 남은 기간, 오늘 할 일 브리핑 | 브리핑·기간·진척도 완료, WBS 진행(끌어 옮기기 없음), 타임라인 계획 |
 | [issue-calendar.md](issue-calendar.md) | `ICAL` | 이슈를 달력에 표시하는 연동 | 완료(외부 미연동은 진행) |
 

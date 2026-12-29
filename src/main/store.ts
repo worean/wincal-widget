@@ -1,6 +1,6 @@
-import { app } from 'electron'
+import { app, dialog } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   DEFAULT_CALENDARS,
@@ -12,12 +12,14 @@ import {
   LOCAL_CALENDAR_ID,
   type Issue,
   type IssueData,
+  type IssueHierarchy,
   type IssueLink,
   type Project,
   type Settings
 } from '../shared/types'
 import { duplicatesToClose, LINK_ERROR_MESSAGE, statusBlockReason, validateLink } from '../shared/links'
 import { validateParent } from '../shared/wbs'
+import { openIssueDb, type IssueDb } from './db/issueDb'
 
 export interface WindowBounds {
   x: number
@@ -33,8 +35,48 @@ interface StoreFile extends Omit<AppData, 'external' | 'google' | 'update'> {
 }
 
 const filePath = (): string => join(app.getPath('userData'), 'wincal-data.json')
+const dbPath = (): string => join(app.getPath('userData'), 'wincal.db')
+/** 설치본에서는 resources 폴더에, 개발 실행에서는 저장소의 prisma 폴더에 있다(electron-builder.yml extraResources). */
+const migrationsPath = (): string => join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'prisma', 'migrations')
 
 let state: StoreFile | null = null
+
+/**
+ * 일감 데이터(프로젝트·이슈·연결·유형 구조)는 DB(wincal.db)에 저장한다(D-ISS-04, D-ISS-08).
+ * 읽기는 메모리의 state 에서 하고, 바꿀 때마다 바뀐 것만 DB 에 쓴다. 나머지(설정, 캘린더, 로컬 일정, 창 위치)는 JSON 파일이다.
+ */
+let db: IssueDb | null = null
+/** DB 를 열지 못했을 때의 이유. 일감을 바꾸려 하면 이 이유로 실패한다. */
+let dbError: string | undefined
+/**
+ * DB 를 쓰기 전 버전이 JSON 파일에 저장한 일감 데이터. DB 로 옮기기 전까지 들고 있다가 JSON 을 다시 쓸 때 그대로 돌려놓는다
+ * (옮기지 못했는데 파일에서 사라지는 일을 막는다).
+ */
+let legacy: IssueData | null = null
+/** 일감을 바꾸는 작업은 한 번에 하나씩 순서대로 한다(메모리와 DB 가 어긋나지 않게). */
+let queue: Promise<unknown> = Promise.resolve()
+
+const cloneIssueData = (s: IssueData): IssueData => structuredClone({ projects: s.projects, issues: s.issues, links: s.links })
+
+/** 일감을 바꾸고 DB 에 쓴다. DB 에 쓰지 못하면 메모리를 바꾸기 전으로 되돌리고 실패한다. */
+function mutateIssues(change: (s: StoreFile) => void): Promise<IssueData> {
+  const run = async (): Promise<IssueData> => {
+    if (!db) throw new Error('일감 데이터베이스를 열지 못해 저장할 수 없습니다. ' + (dbError ?? ''))
+    const s = get()
+    const prev = cloneIssueData(s)
+    try {
+      change(s)
+      await db.save(prev, s)
+    } catch (err) {
+      Object.assign(s, prev)
+      throw err
+    }
+    return { projects: s.projects, issues: s.issues, links: s.links }
+  }
+  const result = queue.then(run, run)
+  queue = result.catch(() => undefined)
+  return result
+}
 
 /** 이슈 하나를 상태에 반영한다(저장은 호출한 쪽에서). 키·프로젝트·생성 시각은 main 이 관리한다. */
 function putIssue(s: StoreFile, issue: Issue, now: string): void {
@@ -89,13 +131,21 @@ function read(): StoreFile {
   if (!existsSync(file)) return base
   try {
     const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<StoreFile>
+    if (Array.isArray(raw.projects) || Array.isArray(raw.issues)) {
+      legacy = {
+        projects: Array.isArray(raw.projects) ? raw.projects : [],
+        issues: Array.isArray(raw.issues) ? raw.issues : [],
+        links: Array.isArray(raw.links) ? raw.links : []
+      }
+    }
     return {
       settings: { ...DEFAULT_SETTINGS, ...raw.settings },
       calendars: raw.calendars?.length ? raw.calendars : base.calendars,
       events: Array.isArray(raw.events) ? raw.events : [],
-      projects: Array.isArray(raw.projects) ? raw.projects : [],
-      issues: Array.isArray(raw.issues) ? raw.issues : [],
-      links: Array.isArray(raw.links) ? raw.links : [],
+      // 일감은 DB 에서 읽는다(init). 예전 버전이 여기에 저장한 것이 있으면 DB 로 옮길 때까지 따로 들고 있는다.
+      projects: [],
+      issues: [],
+      links: [],
       window: raw.window,
       issueWindow: raw.issueWindow
     }
@@ -120,11 +170,68 @@ function persist(): void {
   const file = filePath()
   mkdirSync(dirname(file), { recursive: true })
   const tmp = `${file}.tmp`
-  writeFileSync(tmp, JSON.stringify(get(), null, 2), 'utf8')
+  // 일감은 DB 에 있으므로 JSON 에 쓰지 않는다. 아직 DB 로 옮기지 못한 예전 데이터만 그대로 둔다.
+  const { projects: _p, issues: _i, links: _l, ...rest } = get()
+  writeFileSync(tmp, JSON.stringify(legacy ? { ...rest, ...legacy } : rest, null, 2), 'utf8')
   renameSync(tmp, file)
 }
 
+/** 예전 버전의 JSON 일감 데이터를 DB 로 옮긴다. 옮기기 전의 파일은 사본으로 남긴다. */
+async function importLegacy(s: StoreFile, target: IssueDb, data: IssueData): Promise<void> {
+  const file = filePath()
+  if (existsSync(file)) copyFileSync(file, file + '.before-db')
+  await target.save({ projects: [], issues: [], links: [] }, data)
+  await target.saveHierarchy(s.settings.issueHierarchy)
+  console.log(`[store] JSON 의 일감 데이터를 DB 로 옮겼습니다: 프로젝트 ${data.projects.length}, 이슈 ${data.issues.length}, 연결 ${data.links.length}`)
+}
+
 export const store = {
+  /**
+   * DB 를 열어 일감 데이터를 메모리에 올린다. 다른 함수를 쓰기 전에 한 번 부른다.
+   * DB 를 열지 못해도 앱은 뜬다(달력은 동작한다). 일감은 비어 보이고, 바꾸려 하면 이유와 함께 실패한다.
+   */
+  async init(): Promise<void> {
+    const s = get()
+    try {
+      mkdirSync(dirname(dbPath()), { recursive: true })
+      const opened = await openIssueDb(dbPath(), migrationsPath())
+      let loaded = await opened.load()
+      if (legacy) {
+        // DB 가 비어 있을 때만 옮긴다. 이미 데이터가 있으면 DB 가 최신이므로 예전 파일의 내용은 사본으로만 남긴다.
+        if (loaded.data.projects.length === 0 && loaded.data.issues.length === 0) {
+          await importLegacy(s, opened, legacy)
+          loaded = await opened.load()
+        } else if (existsSync(filePath())) {
+          copyFileSync(filePath(), filePath() + '.before-db')
+        }
+        legacy = null
+        Object.assign(s, loaded.data)
+        s.settings = { ...s.settings, issueHierarchy: loaded.hierarchy }
+        persist()
+      } else {
+        Object.assign(s, loaded.data)
+        s.settings = { ...s.settings, issueHierarchy: loaded.hierarchy }
+      }
+      db = opened
+    } catch (err) {
+      dbError = err instanceof Error ? err.message : String(err)
+      console.error('[store] 일감 데이터베이스를 열지 못했습니다:', err)
+      dialog.showErrorBox('WinCal 위젯', '일감 데이터베이스를 열지 못했습니다. 달력은 계속 쓸 수 있지만 일감은 보이지 않고 저장되지 않습니다.\n\n' + dbError)
+    }
+  },
+  /** 유형 구조를 DB 에 쓴다(설정의 issueHierarchy 가 바뀌었을 때). */
+  async saveHierarchy(hierarchy: IssueHierarchy): Promise<void> {
+    if (!db) throw new Error('일감 데이터베이스를 열지 못해 저장할 수 없습니다. ' + (dbError ?? ''))
+    await db.saveHierarchy(hierarchy)
+  },
+  /** DB 에 실제로 저장된 일감 데이터를 다시 읽는다(화면 검증용). */
+  async readSavedIssues(): Promise<IssueData | null> {
+    return db ? (await db.load()).data : null
+  },
+  async close(): Promise<void> {
+    await db?.close()
+    db = null
+  },
   /** 외부 일정(external)은 sync/manager 가 채운다. */
   data(): Omit<AppData, 'external' | 'google' | 'update'> {
     const { settings, calendars, events, projects, issues, links } = get()
@@ -192,69 +299,61 @@ export const store = {
     const { projects, issues, links } = get()
     return { projects, issues, links }
   },
-  saveProject(project: Project): IssueData {
-    const s = get()
-    const i = s.projects.findIndex((p) => p.id === project.id)
-    if (i >= 0) {
-      // 키와 번호 카운터는 이미 발급된 이슈 키와 어긋나지 않도록 바꾸지 않는다.
-      const { key, nextNumber } = s.projects[i]
-      s.projects[i] = { ...project, key, nextNumber }
-    } else {
-      s.projects.push({ ...project, key: project.key.toUpperCase(), nextNumber: 1 })
-    }
-    persist()
-    return this.issueData()
+  saveProject(project: Project): Promise<IssueData> {
+    return mutateIssues((s) => {
+      const i = s.projects.findIndex((p) => p.id === project.id)
+      if (i >= 0) {
+        // 키와 번호 카운터는 이미 발급된 이슈 키와 어긋나지 않도록 바꾸지 않는다.
+        const { key, nextNumber } = s.projects[i]
+        s.projects[i] = { ...project, key, nextNumber }
+      } else {
+        s.projects.push({ ...project, key: project.key.toUpperCase(), nextNumber: 1 })
+      }
+    })
   },
-  saveIssue(issue: Issue): IssueData {
-    putIssue(get(), issue, new Date().toISOString())
-    persist()
-    return this.issueData()
+  saveIssue(issue: Issue): Promise<IssueData> {
+    return mutateIssues((s) => putIssue(s, issue, new Date().toISOString()))
   },
   /** 이미 있는 이슈 여러 개를 한 번에 고친다(순서·상위 변경). 없는 id 는 건너뛴다. */
-  saveIssues(issues: Issue[]): IssueData {
-    const s = get()
-    const now = new Date().toISOString()
-    for (const issue of issues) if (s.issues.some((x) => x.id === issue.id)) putIssue(s, issue, now)
-    persist()
-    return this.issueData()
+  saveIssues(issues: Issue[]): Promise<IssueData> {
+    return mutateIssues((s) => {
+      const now = new Date().toISOString()
+      for (const issue of issues) if (s.issues.some((x) => x.id === issue.id)) putIssue(s, issue, now)
+    })
   },
   /** 프로젝트를 지우면 그 프로젝트의 이슈도 함께 지운다. */
-  deleteProject(id: string): IssueData {
-    const s = get()
-    s.projects = s.projects.filter((p) => p.id !== id)
-    s.issues = s.issues.filter((x) => x.projectId !== id)
-    dropDanglingLinks(s)
-    persist()
-    return this.issueData()
+  deleteProject(id: string): Promise<IssueData> {
+    return mutateIssues((s) => {
+      s.projects = s.projects.filter((p) => p.id !== id)
+      s.issues = s.issues.filter((x) => x.projectId !== id)
+      dropDanglingLinks(s)
+    })
   },
-  deleteIssue(id: string): IssueData {
-    const s = get()
-    // 하위 이슈는 지우지 않고 상위 연결만 끊는다.
-    s.issues = s.issues
-      .filter((x) => x.id !== id)
-      .map((x) => (x.parentId === id ? { ...x, parentId: undefined } : x))
-    dropDanglingLinks(s)
-    persist()
-    return this.issueData()
+  deleteIssue(id: string): Promise<IssueData> {
+    return mutateIssues((s) => {
+      // 하위 이슈는 지우지 않고 상위 연결만 끊는다.
+      s.issues = s.issues
+        .filter((x) => x.id !== id)
+        .map((x) => (x.parentId === id ? { ...x, parentId: undefined } : x))
+      dropDanglingLinks(s)
+    })
   },
   /** 이슈 연결을 추가한다. 만들 수 없는 연결이면 이유와 함께 실패한다. */
-  saveIssueLink(link: Omit<IssueLink, 'id'>): IssueData {
-    const s = get()
-    const error = validateLink(s.issues, s.links, link)
-    if (error) throw new Error(LINK_ERROR_MESSAGE[error])
-    s.links.push({ id: randomUUID(), type: link.type, fromId: link.fromId, toId: link.toId })
-    // 이미 끝난 이슈의 중복으로 등록하면 바로 완료한다.
-    if (link.type === 'duplicates' && s.issues.find((x) => x.id === link.toId)?.status === 'done') {
-      closeDuplicates(s, link.toId, new Date().toISOString())
-    }
-    persist()
-    return this.issueData()
+  saveIssueLink(link: Omit<IssueLink, 'id'>): Promise<IssueData> {
+    return mutateIssues((s) => {
+      const error = validateLink(s.issues, s.links, link)
+      if (error) throw new Error(LINK_ERROR_MESSAGE[error])
+      s.links.push({ id: randomUUID(), type: link.type, fromId: link.fromId, toId: link.toId })
+      // 이미 끝난 이슈의 중복으로 등록하면 바로 완료한다.
+      if (link.type === 'duplicates' && s.issues.find((x) => x.id === link.toId)?.status === 'done') {
+        closeDuplicates(s, link.toId, new Date().toISOString())
+      }
+    })
   },
-  deleteIssueLink(id: string): IssueData {
-    const s = get()
-    s.links = s.links.filter((l) => l.id !== id)
-    persist()
-    return this.issueData()
+  deleteIssueLink(id: string): Promise<IssueData> {
+    return mutateIssues((s) => {
+      s.links = s.links.filter((l) => l.id !== id)
+    })
   },
   windowBounds(): WindowBounds | undefined {
     return get().window

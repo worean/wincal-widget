@@ -133,7 +133,7 @@ export function statusBlockReason(
   issues: Issue[],
   links: IssueLink[]
 ): string | undefined {
-  if (next === 'todo' || next === prev) return undefined
+  if (next === 'backlog' || next === 'todo' || next === prev) return undefined
   const blockers = openBlockers(issue.id, issues, links)
   if (!blockers.length) return undefined
   return `차단됨: ${blockers.map((b) => b.key).join(', ')} 이(가) 끝나야 진행할 수 있습니다.`

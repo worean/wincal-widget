@@ -1,0 +1,409 @@
+[
+  {
+    "name": "받아 둔 Google 일정이 달력에 표시된다",
+    "pass": true,
+    "shot": "01-month.png",
+    "value": [
+      true,
+      true,
+      true
+    ],
+    "checked": true,
+    "expect": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "name": "일정에 정한 색(토마토)이 캘린더 색보다 우선한다",
+    "pass": true,
+    "value": "rgb(213, 0, 0)",
+    "checked": true,
+    "expect": "rgb(213, 0, 0)"
+  },
+  {
+    "name": "오늘 칸을 눌러 새 일정을 연다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "새 일정은 Google 기본 캘린더가 선택돼 있다",
+    "pass": true,
+    "value": [
+      "google/me@example.com",
+      false
+    ],
+    "checked": true,
+    "expect": [
+      "google/me@example.com",
+      false
+    ]
+  },
+  {
+    "name": "고를 수 있는 캘린더에 읽기 전용 캘린더는 없다",
+    "pass": true,
+    "value": [
+      "내 캘린더 (이 PC)",
+      "me@example.com",
+      "업무"
+    ],
+    "checked": true,
+    "expect": [
+      "내 캘린더 (이 PC)",
+      "me@example.com",
+      "업무"
+    ]
+  },
+  {
+    "name": "Google 캘린더 일정 편집 항목이 모두 있다",
+    "pass": true,
+    "shot": "02-new-google-event.png",
+    "value": [
+      "startDate",
+      "allDay",
+      "endDate",
+      "repeat",
+      "location",
+      "reminders",
+      "calendarId",
+      "transparency",
+      "visibility",
+      "description"
+    ],
+    "checked": true,
+    "expect": [
+      "startDate",
+      "allDay",
+      "endDate",
+      "repeat",
+      "location",
+      "reminders",
+      "calendarId",
+      "transparency",
+      "visibility",
+      "description"
+    ]
+  },
+  {
+    "name": "반복 선택지는 시작일 기준으로 표시된다",
+    "pass": true,
+    "value": 6,
+    "checked": true,
+    "expect": 6
+  },
+  {
+    "name": "알림 선택지",
+    "pass": true,
+    "value": [
+      "캘린더 기본 알림",
+      "알림 없음",
+      "정시",
+      "5분 전",
+      "10분 전",
+      "30분 전",
+      "1시간 전",
+      "1일 전"
+    ],
+    "checked": true,
+    "expect": [
+      "캘린더 기본 알림",
+      "알림 없음",
+      "정시",
+      "5분 전",
+      "10분 전",
+      "30분 전",
+      "1시간 전",
+      "1일 전"
+    ]
+  },
+  {
+    "name": "색상은 캘린더 색 + Google 색 11가지다",
+    "pass": true,
+    "value": [
+      12,
+      [
+        "토마토",
+        "플라밍고",
+        "귤"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      12,
+      [
+        "토마토",
+        "플라밍고",
+        "귤"
+      ]
+    ]
+  },
+  {
+    "name": "종일을 끄면 시간 입력이 나온다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(시간 입력 확인)",
+    "pass": true,
+    "value": [
+      true,
+      true
+    ],
+    "checked": true,
+    "expect": [
+      true,
+      true
+    ]
+  },
+  {
+    "name": "캘린더를 이 PC 로 바꾼다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "로컬 캘린더에는 Google 전용 항목(반복·알림·바쁨·공개 설정)이 없다",
+    "pass": true,
+    "shot": "03-new-local-event.png",
+    "value": [
+      "startDate",
+      "startTime",
+      "allDay",
+      "endDate",
+      "endTime",
+      "location",
+      "calendarId",
+      "description"
+    ],
+    "checked": true,
+    "expect": [
+      "startDate",
+      "startTime",
+      "allDay",
+      "endDate",
+      "endTime",
+      "location",
+      "calendarId",
+      "description"
+    ]
+  },
+  {
+    "name": "로컬 색상은 캘린더 색 + 9가지다",
+    "pass": true,
+    "value": 10,
+    "checked": true,
+    "expect": 10
+  },
+  {
+    "name": "제목과 위치를 넣고 저장한다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "로컬 일정이 달력에 추가된다",
+    "pass": true,
+    "value": [
+      0,
+      true
+    ],
+    "checked": true,
+    "expect": [
+      0,
+      true
+    ]
+  },
+  {
+    "name": "다시 새 일정을 열어 Google 캘린더에 저장을 시도한다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(제목·반복·알림 입력)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(저장)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "연결되지 않은 상태에서는 사유를 보여 주고 입력한 내용을 그대로 둔다",
+    "pass": true,
+    "shot": "04-save-error.png",
+    "value": [
+      [
+        "Google 계정이 연결되어 있지 않습니다."
+      ],
+      "구글 일정",
+      "weekly",
+      "10"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "Google 계정이 연결되어 있지 않습니다."
+      ],
+      "구글 일정",
+      "weekly",
+      "10"
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "Google 일정을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "받아 온 값이 채워져 있다(위치·알림·색·공개 설정·설명)",
+    "pass": true,
+    "shot": "05-edit-google-event.png",
+    "value": [
+      "고객 미팅",
+      "강남 사무실",
+      "30",
+      "토마토",
+      "private",
+      "계약 검토",
+      "14:00"
+    ],
+    "checked": true,
+    "expect": [
+      "고객 미팅",
+      "강남 사무실",
+      "30",
+      "토마토",
+      "private",
+      "계약 검토",
+      "14:00"
+    ]
+  },
+  {
+    "name": "기존 일정은 캘린더를 바꿀 수 없고, 반복 선택과 삭제 버튼이 있다",
+    "pass": true,
+    "value": [
+      true,
+      true,
+      true,
+      0
+    ],
+    "checked": true,
+    "expect": [
+      true,
+      true,
+      true,
+      0
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "반복 일정의 회차를 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "적용 범위(이 일정/모든 일정)를 고르고, 반복 규칙은 바꿀 수 없다",
+    "pass": true,
+    "shot": "06-recurring-scope.png",
+    "value": [
+      [
+        "이 일정",
+        "모든 일정"
+      ],
+      0,
+      [
+        true,
+        false
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "이 일정",
+        "모든 일정"
+      ],
+      0,
+      [
+        true,
+        false
+      ]
+    ]
+  },
+  {
+    "name": "(취소)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "읽기 전용 캘린더(휴일)의 일정을 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "읽기 전용으로 열린다",
+    "pass": true,
+    "shot": "07-read-only-holiday.png",
+    "value": [
+      1,
+      true,
+      false,
+      false,
+      true
+    ],
+    "checked": true,
+    "expect": [
+      1,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "name": "(닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "저장 파일: 로컬 일정만 저장되고(위치 포함) Google 일정은 섞이지 않는다",
+    "value": [
+      [
+        "로컬 일정",
+        "local",
+        "집"
+      ]
+    ],
+    "expect": [
+      [
+        "로컬 일정",
+        "local",
+        "집"
+      ]
+    ],
+    "checked": true,
+    "pass": true
+  }
+]

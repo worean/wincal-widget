@@ -1,0 +1,380 @@
+[
+  {
+    "name": "처음에는 에픽을 뺀 이슈와 모든 캘린더의 일정이 보인다",
+    "pass": true,
+    "shot": "01-all.png",
+    "value": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "로컬 메모",
+      "장보기",
+      "저녁 약속"
+    ],
+    "checked": true,
+    "expect": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "WCW-3",
+      "WCW-4",
+      "로컬 메모",
+      "장보기",
+      "저녁 약속"
+    ]
+  },
+  {
+    "name": "필터 버튼을 눌러 패널을 연다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "세 가지 기준이 있다",
+    "pass": true,
+    "value": [
+      "캘린더",
+      "이슈 유형",
+      "프로젝트"
+    ],
+    "checked": true,
+    "expect": [
+      "캘린더",
+      "이슈 유형",
+      "프로젝트"
+    ]
+  },
+  {
+    "name": "캘린더 목록",
+    "pass": true,
+    "value": [
+      "내 캘린더",
+      "해야할일",
+      "약속"
+    ],
+    "checked": true,
+    "expect": [
+      "내 캘린더",
+      "해야할일",
+      "약속"
+    ]
+  },
+  {
+    "name": "이슈 유형은 에픽만 꺼져 있다",
+    "pass": true,
+    "value": [
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감"
+      ],
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감",
+        "에픽"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감"
+      ],
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감",
+        "에픽"
+      ]
+    ]
+  },
+  {
+    "name": "프로젝트 목록",
+    "pass": true,
+    "shot": "02-filter-panel.png",
+    "value": [
+      "위젯 개발",
+      "문서 정리"
+    ],
+    "checked": true,
+    "expect": [
+      "위젯 개발",
+      "문서 정리"
+    ]
+  },
+  {
+    "name": "스토리와 하위 일감을 끈다(일감+버그만)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "일감+버그 이슈와 모든 캘린더 일정이 보인다",
+    "pass": true,
+    "value": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "로컬 메모",
+      "장보기",
+      "저녁 약속"
+    ],
+    "checked": true,
+    "expect": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "로컬 메모",
+      "장보기",
+      "저녁 약속"
+    ]
+  },
+  {
+    "name": "캘린더를 해야할일만 남긴다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "해야할일 캘린더 + 일감 + 버그가 함께 보인다",
+    "pass": true,
+    "shot": "03-todo-task-bug.png",
+    "value": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "DOC-1",
+      "DOC-2",
+      "WCW-1",
+      "WCW-2",
+      "장보기"
+    ]
+  },
+  {
+    "name": "숨긴 수가 필터 버튼에 표시된다(캘린더 2 + 유형 2)",
+    "pass": true,
+    "value": [
+      "4"
+    ],
+    "checked": true,
+    "expect": [
+      "4"
+    ]
+  },
+  {
+    "name": "프로젝트를 위젯 개발만 남긴다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "유형과 프로젝트는 함께 적용된다(위젯 개발의 일감+버그)",
+    "pass": true,
+    "shot": "04-project-filter.png",
+    "value": [
+      "WCW-1",
+      "WCW-2",
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-1",
+      "WCW-2",
+      "장보기"
+    ]
+  },
+  {
+    "name": "이슈 유형을 모두 끈다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "캘린더 일정만 남는다",
+    "pass": true,
+    "value": [
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "장보기"
+    ]
+  },
+  {
+    "name": "에픽을 켠다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "에픽도 고르면 표시된다",
+    "pass": true,
+    "value": [
+      "WCW-5",
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-5",
+      "장보기"
+    ]
+  },
+  {
+    "name": "패널 밖을 누르면 닫힌다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(패널 닫힘, 필터는 유지)",
+    "pass": true,
+    "value": [
+      0,
+      [
+        "WCW-5",
+        "장보기"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      0,
+      [
+        "WCW-5",
+        "장보기"
+      ]
+    ]
+  },
+  {
+    "name": "(주간 보기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "주간 보기에도 같은 필터가 적용된다",
+    "pass": true,
+    "shot": "05-week-filtered.png",
+    "value": [
+      "WCW-5",
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-5",
+      "장보기"
+    ]
+  },
+  {
+    "name": "(월간 복귀)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 필터가 유지된다",
+    "pass": true,
+    "value": [
+      "WCW-5",
+      "장보기"
+    ],
+    "checked": true,
+    "expect": [
+      "WCW-5",
+      "장보기"
+    ]
+  },
+  {
+    "name": "(필터 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "모두 표시를 누른다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "처음 상태로 돌아가고 버튼의 숫자가 사라진다",
+    "pass": true,
+    "shot": "06-reset.png",
+    "value": [
+      [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ],
+      0,
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감"
+      ]
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ],
+      0,
+      [
+        "일감",
+        "버그",
+        "스토리",
+        "하위 일감"
+      ]
+    ]
+  },
+  {
+    "name": "저장 파일: 모두 표시 후 캘린더·프로젝트가 표시 상태이고 숨긴 유형은 에픽뿐이다",
+    "value": [
+      true,
+      true,
+      [
+        "epic"
+      ]
+    ],
+    "expect": [
+      true,
+      true,
+      [
+        "epic"
+      ]
+    ],
+    "checked": true,
+    "pass": true
+  }
+]

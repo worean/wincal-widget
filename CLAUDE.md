@@ -7,6 +7,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - `npm run dev` — 개발 실행(HMR)
 - `npm run typecheck` — main/preload 와 renderer 를 각각 검사
 - `npm test` — vitest (`scripts/test.mjs` 래퍼)
+- `npm run db:generate` — Prisma 클라이언트 생성(`npm install` 때 자동 실행). `prisma/schema.prisma` 를 바꾸면 다시 실행
 - `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
 - `npm run pack` — `dist/win-unpacked` 에 패키징(설치 없음). `npm run dist` — NSIS 설치 파일 생성. 설정은 `electron-builder.yml`
 - `npm run release` — 빌드해서 GitHub 릴리스에 올린다(`GH_TOKEN` 필요). 보통은 `v<버전>` 태그를 푸시해 GitHub Actions(`.github/workflows/release.yml`)가 하게 한다. `npm run dist` 는 올리지 않는다
@@ -27,6 +28,9 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 ## 규칙
 
 - 데이터 모델·`Api`·기본값은 `src/shared/types.ts` 가 유일한 정의다.
+- 일감(프로젝트·이슈·연결·유형 구조)은 DB(`wincal.db`, Prisma 5.22·SQLite)에, 나머지는 JSON 파일에 저장한다. DB 는 `src/main/db/` 에서만 쓰고, DB 의 모양(정수 id, DateTime)을 그 밖으로 내보내지 않는다. 앱 값과 DB 행의 변환은 `src/main/db/issueMap.ts` 에만 둔다.
+- DB 구조를 바꿀 때는 `prisma/schema.prisma` 를 고치고 `prisma/migrations/` 에 마이그레이션을 **새로 더한다**(이미 커밋한 마이그레이션은 고치지 않는다. 설치본이 적용한 기록과 어긋난다). 앱이 시작할 때 직접 적용하므로(`src/main/db/migrate.ts`) SQL 은 한 문장이 줄 끝의 `;` 로 끝나게 쓴다. 바꾼 뒤 `issueDb.test.ts` 와 `npm run pack` 실행 확인을 한다.
+- 일감을 바꾸는 `store` 함수는 `mutateIssues` 로 감싼다(순서대로 처리하고, DB 에 쓰지 못하면 메모리를 되돌린다).
 - 프로젝트·이슈를 바꾸는 IPC 는 `issuesChanged()` 로 감싸 모든 창에 알린다(위젯과 일감 관리 창이 서로 갱신).
 - IPC 를 추가할 때는 `shared/types.ts`(`Api`) → `src/preload/index.ts` → `src/main/index.ts`(`registerIpc`) 를 함께 고친다. 채널 이름은 `영역:동작`.
 - renderer 는 sandbox 다. Node/Electron 모듈을 import 하지 않고 `window.api` 만 쓴다.
@@ -40,7 +44,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - 새 의존성은 꼭 필요할 때만 추가한다. 네이티브 컴파일이 필요한 모듈은 피한다.
 - main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
 - 설치 파일(NSIS 설정, `build/installer.nsh`)을 건드리면 `npm run dist` 후 `npm run check-install -- -Uninstall` 로 설치·제거까지 확인한다.
-- 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.
+- 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 와 `[db] 마이그레이션 적용` 이 나오는지 확인한다(둘째는 새 데이터 폴더일 때).
 - 여러 세션이 함께 개발할 때는 세션마다 새 브랜치(worktree)를 만들어 작업한다. `main` 에서 직접 작업하지 않는다. 절차는 `.claude/rules/git.md` "여러 세션이 함께 개발할 때".
 - 병렬 에이전트 작업도 worktree 로 나누고, `shared/types.ts`·`main/store.ts`·`renderer/src/App.tsx`·`package.json`·공용 문서(README, CLAUDE.md, docs/README.md)는 한 번에 한 작업만 고치게 한다.
 

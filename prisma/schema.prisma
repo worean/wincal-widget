@@ -1,7 +1,7 @@
 // WinCal 위젯 — 일감 관리 데이터베이스 스키마 (Prisma)
 //
-// 지금 앱은 이 스키마를 쓰지 않는다. 일감 데이터는 wincal-data.json 에 저장되고(src/main/store.ts),
-// 이 파일은 데이터베이스로 옮길 때의 목표 구조다. 배경은 docs/issue-tracking.md D-ISS-08.
+// 앱은 이 중 프로젝트·이슈·이슈 연결·유형 구조와 분류 표를 쓴다(src/main/db/). 나머지 모델은 표만 있고 아직 쓰지 않는다.
+// DB 파일은 사용자 데이터 폴더의 wincal.db 다. 배경은 docs/issue-tracking.md D-ISS-04, D-ISS-08.
 //
 // 기준
 // - 모델·필드 이름과 타입은 antigravity-workflow 저장소의 workflow_server/prisma/schema.workspace.prisma 를 따른다.
@@ -19,13 +19,18 @@
 //   변환은 저장 계층 한 곳에서만 한다(종료일은 앱과 같이 "포함"이다).
 // - 분류 표(유형·상태·우선순위)의 1번 행은 기본값이다. 다른 행을 지우면 그 행을 쓰던 이슈가 1번으로 돌아간다.
 // - User 1번 행은 이 PC 의 사용자다. 혼자 쓰는 동안 작성자 칸은 모두 1번을 가리킨다.
-// - generator 와 접속 주소는 넣지 않았다. Prisma 를 실제로 붙일 때 버전에 맞춰 정한다
-//   (Prisma 6 이하는 datasource 에 url 이 필요하고, 7 은 prisma.config.ts 에 둔다).
+// - Prisma 5.22 를 쓴다(antigravity-workflow 와 같은 버전).
 // - 초기 테이블은 prisma/migrations/ 에 있다(init: 이 스키마에서 Prisma 가 만든 SQL, seed_defaults: 1번 행들).
-// - 검증: Prisma 5.22(url 을 더한 사본으로 validate 와 SQLite DB 생성), Prisma 7(validate). Prisma 8 은 명령 체계가 달라 확인하지 않았다.
+//   설치본에는 prisma 명령이 없어서 앱이 이 SQL 을 직접 적용한다(src/main/db/migrate.ts). 이미 배포한 마이그레이션은 고치지 않고 새로 더한다.
+
+generator client {
+  provider = "prisma-client-js"
+}
 
 datasource db {
   provider = "sqlite"
+  // 앱은 실행할 때 주소를 직접 넘긴다(src/main/db/client.ts). 이 값은 prisma 명령(migrate diff 등)을 쓸 때만 읽는다.
+  url      = env("DATABASE_URL")
 }
 
 // ---------- 분류(유형·상태·우선순위) ----------
@@ -79,7 +84,7 @@ model IssuePriority {
 }
 
 /// 이슈 상태(워크플로의 한 칸). JIRA: issuestatus
-/// 현재: IssueStatus ('todo' | 'doing' | 'done'). 백로그는 아직 앱에 없다
+/// 현재: IssueStatus ('backlog' | 'todo' | 'doing' | 'done')
 model IssueStatus {
   id       Int     @id @default(autoincrement())
   name     String  @unique

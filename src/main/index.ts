@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, screen, Tray } from 'electron'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CalendarEvent, CalendarPatch, GoogleEventDraft, Issue, IssueData, IssueLink, Project, Settings } from '../shared/types'
 import { fakeUpdater, runE2E } from './e2e'
@@ -141,7 +142,16 @@ function createWindow(): void {
   loadRenderer(win)
 
   if (process.env.WINCAL_E2E && !app.isPackaged) {
-    runE2E(win, process.env.WINCAL_E2E, (name) => (name === 'issues' ? issueWin : win))
+    runE2E(
+      win,
+      process.env.WINCAL_E2E,
+      (name) => (name === 'issues' ? issueWin : win),
+      // 일감은 DB 에 있으므로, 시나리오가 저장 결과를 확인할 수 있게 DB 에서 다시 읽어 파일로 남긴다.
+      async () => {
+        const saved = await store.readSavedIssues()
+        if (saved) writeFileSync(join(app.getPath('userData'), 'wincal-issues-saved.json'), JSON.stringify(saved), 'utf8')
+      }
+    )
   }
 }
 
@@ -198,7 +208,8 @@ function openIssueWindow(): void {
 }
 
 /** 프로젝트·이슈가 바뀌면 열려 있는 모든 창에 알린다(위젯과 일감 관리 창이 서로 갱신된다). */
-function issuesChanged(data: IssueData): IssueData {
+async function issuesChanged(saving: Promise<IssueData>): Promise<IssueData> {
+  const data = await saving
   for (const target of [win, issueWin]) target?.webContents.send('issues:changed', data)
   return data
 }
@@ -364,7 +375,11 @@ function registerIpc(): void {
     })
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
-  ipcMain.handle('settings:update', (_e, patch: Partial<Settings>) => changeSettings(patch))
+  ipcMain.handle('settings:update', async (_e, patch: Partial<Settings>) => {
+    // 유형 구조는 일감 DB 에 저장한다. DB 에 쓰지 못하면 설정도 바꾸지 않는다.
+    if (patch.issueHierarchy) await store.saveHierarchy(patch.issueHierarchy)
+    return changeSettings(patch)
+  })
   ipcMain.handle('event:save', (_e, event: CalendarEvent) => store.saveEvent(event))
   ipcMain.handle('event:delete', (_e, id: string) => store.deleteEvent(id))
   ipcMain.handle('project:save', (_e, project: Project) => issuesChanged(store.saveProject(project)))
@@ -394,11 +409,14 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => win?.focus())
   app.on('before-quit', () => {
     quitting = true
+    void store.close()
   })
   // 창이 모두 닫혀도 종료하지 않는다(트레이에서 종료). 위젯 창은 닫히면 스스로 다시 만들어진다.
   app.on('window-all-closed', () => {})
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
+    // 창을 만들기 전에 일감 DB 를 열어 둔다(창이 뜨자마자 data:load 로 읽는다).
+    await store.init()
     registerIpc()
     createWindow()
     syncManager.init((data) => win?.webContents.send('external:changed', data))

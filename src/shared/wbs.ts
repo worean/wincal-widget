@@ -186,8 +186,8 @@ function rollupNode(issue: Issue, children: WbsNode[], duplicate: boolean): WbsR
   const spent = hours(issue.spentHours)
   if (children.length === 0) {
     // 하위가 없는 에픽은 묶음일 뿐 작업이 아니므로 진척도에 넣지 않는다(시간 합계에는 넣는다).
-    // 다른 이슈의 중복도 넣지 않는다(원본만 센다).
-    const counted = issue.type !== 'epic' && !duplicate
+    // 다른 이슈의 중복도 넣지 않는다(원본만 센다). 백로그는 진행할지 정해지지 않았으므로 넣지 않는다.
+    const counted = issue.type !== 'epic' && !duplicate && issue.status !== 'backlog'
     const weight = counted ? estimate || 1 : 0
     const done = counted && issue.status === 'done'
     return finishRollup(weight, done ? weight : 0, {

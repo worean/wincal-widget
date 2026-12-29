@@ -9,3 +9,7 @@ reports/latest/
 .env
 .env.*
 !.env.example
+
+# prisma 명령으로 만든 개발용 DB
+prisma/*.db
+prisma/*.db-journal

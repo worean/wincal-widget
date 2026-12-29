@@ -1,0 +1,448 @@
+[
+  {
+    "name": "(설정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "불투명도 수치가 % 로 표시된다(기본 72%)",
+    "pass": true,
+    "value": [
+      "72%"
+    ],
+    "checked": true,
+    "expect": [
+      "72%"
+    ]
+  },
+  {
+    "name": "툴팁은 평소에는 숨겨져 있다",
+    "pass": true,
+    "value": "0",
+    "checked": true,
+    "expect": "0"
+  },
+  {
+    "name": "불투명도를 50% 로 바꾼다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "조절하는 동안 툴팁이 보이고 수치가 따라 바뀐다",
+    "pass": true,
+    "shot": "01-opacity-tooltip.png",
+    "value": [
+      [
+        "50%"
+      ],
+      "1",
+      "0.5"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "50%"
+      ],
+      "1",
+      "0.5"
+    ]
+  },
+  {
+    "name": "기본 캘린더로 고를 수 있는 것은 자동과, 일정을 만들 수 있는 캘린더다",
+    "pass": true,
+    "value": [
+      "자동 (Google 기본 캘린더 우선)",
+      "내 캘린더 (이 PC)",
+      "me@example.com",
+      "업무"
+    ],
+    "checked": true,
+    "expect": [
+      "자동 (Google 기본 캘린더 우선)",
+      "내 캘린더 (이 PC)",
+      "me@example.com",
+      "업무"
+    ]
+  },
+  {
+    "name": "처음에는 자동이다",
+    "pass": true,
+    "value": "",
+    "checked": true,
+    "expect": ""
+  },
+  {
+    "name": "(설정 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(오늘 칸을 눌러 새 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "자동이면 새 일정은 Google 기본 캘린더에 만든다",
+    "pass": true,
+    "value": "google/me@example.com",
+    "checked": true,
+    "expect": "google/me@example.com"
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(기본 캘린더를 local 로)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(기본 캘린더 선택 화면)",
+    "pass": true,
+    "shot": "02-default-calendar.png",
+    "value": "local",
+    "checked": true,
+    "expect": "local"
+  },
+  {
+    "name": "(설정 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(오늘 칸을 눌러 새 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "기본 캘린더를 이 PC 로 정하면 새 일정이 로컬 캘린더로 열린다",
+    "pass": true,
+    "shot": "03-new-event-local.png",
+    "value": [
+      "local",
+      0
+    ],
+    "checked": true,
+    "expect": [
+      "local",
+      0
+    ]
+  },
+  {
+    "name": "기본 캘린더가 있어도 일정마다 다른 캘린더를 고를 수 있다",
+    "pass": true,
+    "value": "google/me@example.com",
+    "checked": true,
+    "expect": "google/me@example.com"
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(기본 캘린더를 google/work@group.calendar.google.com 로)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(오늘 칸을 눌러 새 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "기본 캘린더를 업무(Google)로 정하면 새 일정이 그 캘린더로 열린다",
+    "pass": true,
+    "value": "google/work@group.calendar.google.com",
+    "checked": true,
+    "expect": "google/work@group.calendar.google.com"
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(치과 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "오전/오후 표기: 시각 입력이 오전/오후·시·분 칸이다",
+    "pass": true,
+    "shot": "04-time-12h.png",
+    "value": [
+      [
+        "period",
+        "hour",
+        "minute"
+      ],
+      [
+        "오후",
+        "2",
+        "00"
+      ],
+      "14:00"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "period",
+        "hour",
+        "minute"
+      ],
+      [
+        "오후",
+        "2",
+        "00"
+      ],
+      "14:00"
+    ]
+  },
+  {
+    "name": "브라우저 시간 입력(Windows 표기를 따름)은 쓰지 않는다",
+    "pass": true,
+    "value": 0,
+    "checked": true,
+    "expect": 0
+  },
+  {
+    "name": "오전으로 바꾸면 2시(02:00)가 된다",
+    "pass": true,
+    "value": "02:00",
+    "checked": true,
+    "expect": "02:00"
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "시간 표기를 24시간으로 바꾼다",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(설정 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(치과 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "24시간 표기: 오전/오후 칸이 없고 시가 00~23 이다",
+    "pass": true,
+    "shot": "05-time-24h.png",
+    "value": [
+      [
+        [
+          "hour",
+          "minute"
+        ],
+        [
+          "14",
+          "00"
+        ],
+        "14:00"
+      ],
+      24,
+      "00"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        [
+          "hour",
+          "minute"
+        ],
+        [
+          "14",
+          "00"
+        ],
+        "14:00"
+      ],
+      24,
+      "00"
+    ]
+  },
+  {
+    "name": "시작을 16:30, 종료를 17:00 으로 바꾼다",
+    "pass": true,
+    "value": [
+      "16:30",
+      "17:00"
+    ],
+    "checked": true,
+    "expect": [
+      "16:30",
+      "17:00"
+    ]
+  },
+  {
+    "name": "(저장)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "달력의 일정 시각도 24시간으로 표시된다",
+    "pass": true,
+    "shot": "06-saved-24h.png",
+    "value": true,
+    "checked": true,
+    "expect": true
+  },
+  {
+    "name": "(설정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 설정이 유지된다(불투명도·기본 캘린더)",
+    "pass": true,
+    "value": [
+      [
+        "50%"
+      ],
+      "google/work@group.calendar.google.com"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "50%"
+      ],
+      "google/work@group.calendar.google.com"
+    ]
+  },
+  {
+    "name": "(설정 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(오늘 칸을 눌러 새 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 새 일정이 기본 캘린더로 열린다",
+    "pass": true,
+    "value": "google/work@group.calendar.google.com",
+    "checked": true,
+    "expect": "google/work@group.calendar.google.com"
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "(치과 일정 열기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "재시작 후에도 24시간 칸으로 열리고 바꾼 시각이 들어 있다",
+    "pass": true,
+    "value": [
+      [
+        "hour",
+        "minute"
+      ],
+      [
+        "16",
+        "30"
+      ],
+      "16:30"
+    ],
+    "checked": true,
+    "expect": [
+      [
+        "hour",
+        "minute"
+      ],
+      [
+        "16",
+        "30"
+      ],
+      "16:30"
+    ]
+  },
+  {
+    "name": "(일정 편집 닫기)",
+    "pass": true,
+    "value": true,
+    "checked": false
+  },
+  {
+    "name": "저장 파일: 불투명도·기본 캘린더·시간 표기와 바꾼 일정 시각이 저장된다",
+    "value": [
+      0.5,
+      "google/work@group.calendar.google.com",
+      false,
+      "2026-12-30T16:30",
+      "2026-12-30T17:00"
+    ],
+    "expect": [
+      0.5,
+      "google/work@group.calendar.google.com",
+      false,
+      "2026-12-30T16:30",
+      "2026-12-30T17:00"
+    ],
+    "checked": true,
+    "pass": true
+  }
+]

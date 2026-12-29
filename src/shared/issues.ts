@@ -9,6 +9,7 @@ export const ISSUE_TYPE_LABEL: Record<IssueType, string> = {
 }
 
 export const ISSUE_STATUS_LABEL: Record<IssueStatus, string> = {
+  backlog: '백로그',
   todo: '할 일',
   doing: '진행 중',
   done: '완료'

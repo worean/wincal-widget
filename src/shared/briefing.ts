@@ -105,10 +105,11 @@ export function buildBriefing(
     (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') ||
     a.key.localeCompare(b.key, undefined, { numeric: true })
 
-  // 끝나지 않은 이슈와, 오늘 완료해서 완료 표시로 남길 이슈
+  // 끝나지 않은 이슈와, 오늘 완료해서 완료 표시로 남길 이슈. 백로그는 진행이 결정되지 않아 넣지 않는다.
   const shown = issues.filter(
     (i) =>
       i.type !== 'epic' &&
+      i.status !== 'backlog' &&
       projectOf.has(i.projectId) &&
       (!isDone(i) || (i.completedAt !== undefined && localDay(i.completedAt) === today))
   )

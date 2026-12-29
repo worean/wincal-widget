@@ -4,7 +4,7 @@
 //   시나리오: e2e/<이름>.mjs 가 ({ day, filesDir }) => ({ seed, seedCache?, runs, checkSaved? }) 를 default export 한다.
 import electronPath from 'electron'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -64,7 +64,10 @@ for (const { label, steps } of runs) {
 }
 
 if (checkSaved) {
-  const check = checkSaved(JSON.parse(readFileSync(dataFile, 'utf8')))
+  // 설정·캘린더·로컬 일정은 JSON 파일에, 일감(프로젝트·이슈·연결)은 DB 에 있다. 앱이 끝내기 전에 DB 에서 다시 읽어 남긴 파일을 합쳐 준다.
+  const issuesFile = join(userData, 'wincal-issues-saved.json')
+  const savedIssues = existsSync(issuesFile) ? JSON.parse(readFileSync(issuesFile, 'utf8')) : {}
+  const check = checkSaved({ ...JSON.parse(readFileSync(dataFile, 'utf8')), ...savedIssues })
   results.push({ ...check, checked: true, pass: JSON.stringify(check.value) === JSON.stringify(check.expect) })
 }
 
