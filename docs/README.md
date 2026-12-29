@@ -6,7 +6,7 @@
 | 문서 | 접두사 | 범위 | 상태 요약 |
 |---|---|---|---|
 | [architecture.md](architecture.md) | - | 전체 구조, 프로세스 간 데이터 흐름, 공통 규약 | - |
-| [widget-window.md](widget-window.md) | `WIN` | 배경화면 위젯 창, 트레이, 이동/크기/잠금, 설치 파일, 자동 업데이트 | 진행(자동 업데이트는 실제 릴리스 미검증) |
+| [widget-window.md](widget-window.md) | `WIN` | 배경화면 위젯 창, 트레이, 이동/크기/잠금, 설치 파일, 자동 업데이트 | 진행(설치 파일·자동 업데이트·릴리스는 완료) |
 | [app-settings.md](app-settings.md) | `SET` | 설정 항목, 저장, 설정 화면 | 진행 |
 | [calendar-views.md](calendar-views.md) | `VIEW` | 월간/주간 달력 화면과 일정 카드 배치 | 완료(일부 진행) |
 | [calendar-events.md](calendar-events.md) | `EVT` | 일정 데이터 모델, 로컬 일정 생성/편집/저장 | 진행 |

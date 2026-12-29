@@ -16,9 +16,9 @@
 | R-WIN-08 | 앱은 한 번만 실행된다 | 진행 | D-WIN-02 | src/main/index.ts | - |
 | R-WIN-09 | 설치 파일로 배포할 수 있다 | 완료 | D-WIN-06 | electron-builder.yml, build/installer.nsh | scripts/check-install.ps1 (설치·실행·제거. 자동 시작 삭제와 다른 PC 설치는 수동) |
 | R-WIN-10 | 바탕화면 보기로 전환하거나 돌아올 때 위젯이 깜박이지 않고, 돌아온 뒤 다른 창 위에 남지 않는다 | 진행 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 (바탕화면 우클릭 중 동작은 수동 확인 필요) |
-| R-WIN-11 | 설치한 앱은 GitHub 릴리스에서 새 버전을 스스로 확인해 받아 두고, 다시 시작할 때 설치한다 | 진행 | D-WIN-07 | src/main/updater.ts, src/shared/update.ts | update.test.ts (실제 릴리스에서 받아 설치하는 것은 수동) |
+| R-WIN-11 | 설치한 앱은 GitHub 릴리스에서 새 버전을 스스로 확인해 받아 두고, 다시 시작할 때 설치한다 | 완료 | D-WIN-07 | src/main/updater.ts, src/shared/update.ts | update.test.ts, 수동(0.2.0 설치본 → 0.2.2, reports/2026-12-30-auto-update-check) |
 | R-WIN-12 | 설정 화면과 트레이 메뉴에서 업데이트를 직접 확인·설치할 수 있고, 자동 업데이트를 끌 수 있다 | 진행 | D-WIN-07 | src/renderer/src/components/SettingsPanel.tsx, src/main/index.ts | e2e/update.mjs (트레이 메뉴·알림은 수동) |
-| R-WIN-13 | 버전 태그를 푸시하면 설치 파일을 만들어 GitHub 릴리스에 올린다 | 진행 | D-WIN-08 | .github/workflows/release.yml, electron-builder.yml | 수동(첫 릴리스에서 확인) |
+| R-WIN-13 | 버전 태그를 푸시하면 설치 파일을 만들어 GitHub 릴리스에 올린다 | 완료 | D-WIN-08 | .github/workflows/release.yml, electron-builder.yml | 수동(v0.2.2 릴리스) |
 
 ## 설계 사양
 
@@ -103,7 +103,9 @@
 - R-WIN-09: 제거 시 자동 시작 항목 삭제(자동 시작을 켠 설치본에서), 설치 창을 직접 눌러 하는 설치와 설치 후 자동 실행, 다른 PC(SmartScreen)에서의 설치는 수동 검증이 필요하다. 설치본의 화면 기능은 E2E 가 패키징된 앱에서 동작하지 않아 자동으로 확인하지 못한다.
 - R-WIN-07: 설치본에서 자동 시작을 켠 뒤 재로그인해 실제로 시작되는지 수동 검증이 필요하다.
 - 코드 서명: 서명하지 않으므로 설치 시 SmartScreen 경고가 나온다. 인증서 도입 여부 미정.
-- R-WIN-11, R-WIN-13: 실제 GitHub 릴리스를 만들어 설치본이 새 버전을 받아 설치하는 것은 아직 확인하지 못했다(릴리스 두 개가 필요하다). 첫 릴리스 때 수동으로 확인한다.
+- R-WIN-13: v0.2.2 릴리스에 `.exe.blockmap` 이 없다(빌드 직후에는 보였으나 이후 목록에서 빠졌다. 원인 미확인). 없어도 업데이트는 되지만 바뀐 부분만 받지 못하고 매번 설치 파일 전체(약 110MB)를 받는다.
+- R-WIN-11: 6시간 주기 확인, 자동 업데이트를 끈 상태, 앱을 끝낼 때의 설치(다시 시작 버튼을 누르지 않은 경우)는 실제 설치본에서 확인하지 않았다.
+- 업데이트로 다시 뜬 앱은 `WINCAL_USER_DATA` 를 물려받지 않아 기본 데이터 폴더로 실행된다(검증할 때만 해당).
 - 공개 릴리스의 설치 파일에는 빌드할 때 넣은 Google OAuth 클라이언트 값이 들어 있다. 공개 배포에 쓸 클라이언트를 따로 둘지 미정.
 - 저장소가 비공개이면 설치본이 릴리스를 읽지 못한다. 그 경우의 배포 위치는 미정.
 - 빌드 도구(electron-builder)의 하위 의존성에 `npm audit` 경고가 있다. 개발 의존성이라 설치본에는 들어가지 않으며, 상위 버전이 나오면 올린다.
