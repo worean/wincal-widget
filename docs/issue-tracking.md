@@ -19,7 +19,7 @@
 | R-ISS-09 | 이슈에 댓글을 남길 수 있고, 상태·필드 변경 이력이 자동으로 기록된다 | 계획 | D-ISS-01 | - | - |
 | R-ISS-10 | 스프린트를 만들어 이슈를 배정하고 시작/완료할 수 있다 | 계획 | - | - | - |
 | R-ISS-11 | 일감 관리 화면은 위젯과 별도의 일반 창으로 열린다 | 완료 | D-ISS-03, D-ISS-05 | src/main/index.ts, src/renderer/src/issues/IssueApp.tsx | e2e/issue-window.mjs (창 이동·크기 기억, 트레이 메뉴는 수동·미검증) |
-| R-ISS-12 | 일감 데이터는 로컬에만 저장한다 | 진행 | D-ISS-04 | src/main/store.ts | e2e/issue-window.mjs, e2e/issue-calendar.mjs |
+| R-ISS-12 | 일감 데이터는 로컬에만 저장한다 | 진행 | D-ISS-04, D-ISS-08 | src/main/store.ts, prisma/schema.prisma | e2e/issue-window.mjs, e2e/issue-calendar.mjs |
 | R-ISS-13 | 일감 관리 창에서 모든 프로젝트의 진척도·남은 기간·상태별 이슈 수와 남은 이슈를 한 화면에서 볼 수 있다 | 완료 | D-ISS-03 | src/renderer/src/issues/Overview.tsx | e2e/issue-window.mjs |
 | R-ISS-14 | 프로젝트마다 같은 이슈를 목록·보드·WBS 세 가지 보기로 전환해 볼 수 있다 | 완료 | D-ISS-03 | src/renderer/src/issues/IssueApp.tsx | e2e/issue-window.mjs |
 | R-ISS-15 | 이슈끼리 차단함/차단됨·다음의 중복·관련됨으로 연결할 수 있고, 연결 종류에 따라 상태 변경과 진척도가 달라진다 | 완료 | D-ISS-06 | src/shared/links.ts, src/renderer/src/components/IssueDialog.tsx | links.test.ts, wbs.test.ts, e2e/issue-links.mjs |
@@ -57,9 +57,18 @@
 
 ### D-ISS-04 저장소 ← R-ISS-12
 
-- 이슈는 관계와 조회 조건이 많으므로 달력의 JSON 파일과 달리 SQLite 를 쓴다(Node 내장 `node:sqlite` 우선 검토, 네이티브 모듈 컴파일 회피).
+- 지금은 달력과 같은 JSON 파일(`wincal-data.json` 의 `projects`, `issues`, `links`)에 저장한다. 바뀔 때마다 파일 전체를 다시 쓴다.
+- 댓글·첨부·이력처럼 행이 계속 늘어나는 기능을 넣을 때 데이터베이스로 옮긴다. 목표 구조는 D-ISS-08.
 - DB 접근은 main 에서만 한다.
-- 1차 구현은 달력과 같은 JSON 파일(`projects`, `issues`)에 저장한다. 보드·검색을 넣을 때 SQLite 로 옮긴다.
+
+### D-ISS-08 데이터베이스 스키마 ← R-ISS-12
+
+- 목표 구조는 `prisma/schema.prisma` 다. 아직 앱에 연결하지 않았고 Prisma 의존성도 추가하지 않았다.
+- 모델·필드 이름과 타입은 사용자의 `antigravity-workflow` 저장소(`workflow_server/prisma/schema.workspace.prisma`)를 따른다. 같은 구조로 두어 나중에 그쪽 워크스페이스 DB 로 데이터를 옮길 수 있게 한다. JIRA 의 대응 테이블은 스키마 주석에 적었다.
+- 로컬에만 저장하므로(R-ISS-12) PostgreSQL 이 아니라 SQLite 다. 그쪽 스키마의 PostgreSQL 전용 타입은 쓰지 않는다.
+- 그쪽에 없어 더한 것: 유형 구조(`IssueTypeHierarchy`), 분류 표의 고정 이름(`key`)과 순서, 프로젝트의 색·달력 표시·다음 이슈 번호, 이슈의 형제 순서, 앱이 쓰는 UUID(`uid`).
+- 가져오지 않은 것: 채팅, Git 연동, 테스트 관리, 그룹·권한, 알림, 즐겨찾기, 소셜 로그인, 이슈의 Google 캘린더 연결(R-ICAL-02 와 어긋난다).
+- id 는 자동 증가 정수이고 지금의 UUID 는 `uid` 로 옮긴다. 날짜만 있는 값은 UTC 자정의 DateTime 으로 저장하고 변환은 저장 계층 한 곳에서 한다.
 
 ### D-ISS-05 일감 관리 창 ← R-ISS-11
 
