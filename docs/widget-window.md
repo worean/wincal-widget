@@ -89,7 +89,7 @@
 ### D-WIN-08 릴리스 게시 ← R-WIN-13
 
 - `electron-builder.yml` 의 `publish`(github)가 릴리스 위치의 유일한 정의다. 빌드하면 설치 파일과 함께 `latest.yml`·`.blockmap` 이 만들어지고 설치본에는 `resources/app-update.yml` 로 들어간다.
-- 게시는 `v<버전>` 태그를 푸시했을 때 GitHub Actions(`release.yml`)가 한다: 태그와 `package.json` 버전 일치 확인 → typecheck → test → `npm run release`. 권한은 Actions 의 `GITHUB_TOKEN` 만 쓴다.
+- 게시는 `v<버전>` 태그를 푸시했을 때 GitHub Actions(`release.yml`)가 한다: 태그와 `package.json` 버전 일치 확인 → typecheck → test → `npm run release`. 권한은 Actions 의 `GITHUB_TOKEN` 만 쓴다. Node 는 `.nvmrc` 의 버전(개발 환경과 같은 24)으로 고정한다. 최신 LTS(26)에 딸린 npm 12 는 `package-lock.json` 을 다르게 해석해 `npm ci` 가 실패한다.
 - `npm run dist` 는 게시하지 않는다(`--publish never`). 로컬에서 올리려면 `GH_TOKEN` 을 두고 `npm run release` 를 쓴다.
 - 초안이 아니라 바로 공개 릴리스로 만든다(`releaseType: release`). 초안은 설치본이 찾지 못해 한 단계가 더 필요하기 때문이다.
 - Google 연동 값은 저장소 Secrets(`MAIN_VITE_GOOGLE_CLIENT_ID`, `MAIN_VITE_GOOGLE_CLIENT_SECRET`)에서 빌드 환경 변수로 넣는다. 없으면 Google 연결만 빠진 설치 파일이 된다.

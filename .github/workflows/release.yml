@@ -17,9 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 개발 환경과 같은 Node(.nvmrc)를 쓴다. 최신 LTS 에 딸린 npm 은 잠금 파일을 다르게 해석해 npm ci 가 실패할 수 있다.
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version-file: .nvmrc
           cache: npm
 
       # 태그와 package.json 버전이 다르면 설치본이 새 버전을 찾지 못하므로 여기서 멈춘다.
