@@ -41,7 +41,8 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - main 에서 `require` 하는 모듈만 `dependencies` 에 둔다(설치본에 들어감). renderer 전용 모듈은 `devDependencies`.
 - 설치 파일(NSIS 설정, `build/installer.nsh`)을 건드리면 `npm run dist` 후 `npm run check-install -- -Uninstall` 로 설치·제거까지 확인한다.
 - 패키징을 건드리면 `npm run pack` 후 `WINCAL_USER_DATA=<임시 폴더>` 로 `dist/win-unpacked/WinCalWidget.exe` 를 실행해 출력에 `[desktopPin] user32 로드 완료` 가 나오는지 확인한다.
-- 병렬 에이전트 작업은 worktree 로 나누고, `shared/types.ts`·`main/store.ts`·`renderer/src/App.tsx`·`package.json`·공용 문서(README, CLAUDE.md, docs/README.md)는 한 번에 한 작업만 고치게 한다.
+- 여러 세션이 함께 개발할 때는 세션마다 새 브랜치(worktree)를 만들어 작업한다. `main` 에서 직접 작업하지 않는다. 절차는 `.claude/rules/git.md` "여러 세션이 함께 개발할 때".
+- 병렬 에이전트 작업도 worktree 로 나누고, `shared/types.ts`·`main/store.ts`·`renderer/src/App.tsx`·`package.json`·공용 문서(README, CLAUDE.md, docs/README.md)는 한 번에 한 작업만 고치게 한다.
 
 ## 화면 확인 (E2E)
 
