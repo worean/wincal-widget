@@ -48,7 +48,7 @@ npm install        # 의존성 설치 (Electron 바이너리 포함)
 npm run dev        # 개발 실행 (코드 수정 시 자동 반영)
 npm run typecheck  # 타입 검사
 npm test           # 단위 테스트
-npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window | theme | google-event | filter | drag | event-drag | issue-links, 결과: reports/latest)
+npm run e2e -- briefing   # 실제 앱을 띄워 화면 조작 시나리오 실행 (issue-calendar | briefing | ical | issue-window | theme | google-event | filter | drag | event-drag | issue-links | settings | update, 결과: reports/latest)
 npm run build      # out/ 에 빌드
 npm start          # 빌드 결과 실행
 npm run pack       # dist/win-unpacked 에 설치 없이 실행 가능한 앱 생성 (패키징 확인용)
@@ -84,6 +84,25 @@ npm run check-install  # 만든 설치 파일을 실제로 설치해 확인 (아
 실행하면 위젯이 화면 우상단에 나타나고 트레이에 달력 아이콘이 생깁니다. 종료는 트레이 아이콘 우클릭 → 종료.
 
 사용 데이터(설정, 일정, 창 위치)는 `%APPDATA%\wincal-widget\wincal-data.json` 에 저장됩니다.
+
+## 업데이트 배포 (자동 업데이트)
+
+설치한 앱은 이 저장소의 **GitHub 릴리스**에서 새 버전을 찾아 스스로 업데이트합니다. 시작 20초 뒤와 6시간마다 확인해 받아 두고, 트레이 알림으로 알린 뒤 다시 시작할 때 설치합니다. 설정의 "업데이트 확인"·트레이 메뉴로 직접 확인할 수 있고, "자동 업데이트"를 끄면 직접 확인했을 때만 받습니다.
+
+새 버전 내는 순서:
+
+```bash
+npm version 0.2.0 --no-git-tag-version   # package.json 의 version 을 올린다
+git commit -am "0.2.0" && git push
+git tag v0.2.0 && git push origin v0.2.0 # 태그를 푸시하면 GitHub Actions 가 빌드해 릴리스에 올린다
+```
+
+- 태그 이름은 `v<package.json 의 version>` 과 같아야 합니다(다르면 워크플로가 멈춥니다).
+- 릴리스에는 `WinCal-Widget-Setup-<버전>.exe`, `.exe.blockmap`, `latest.yml` 세 파일이 올라갑니다. 앱은 `latest.yml` 을 보고 새 버전인지 판단하므로 지우면 안 됩니다.
+- 저장소(릴리스)가 **공개**여야 설치한 앱이 읽을 수 있습니다.
+- Google 연동을 넣으려면 저장소 Settings > Secrets and variables > Actions 에 `MAIN_VITE_GOOGLE_CLIENT_ID`, `MAIN_VITE_GOOGLE_CLIENT_SECRET` 을 등록합니다. 이 값은 공개되는 설치 파일 안에 들어갑니다.
+- Actions 없이 올리려면 `GH_TOKEN`(저장소 쓰기 권한 토큰)을 환경 변수로 두고 `npm run release` 를 실행합니다.
+- 자동 업데이트가 없던 0.1.0 설치본은 새 설치 파일로 한 번 직접 설치해야 합니다. 그 뒤부터 자동으로 올라갑니다.
 
 ## 사용법
 

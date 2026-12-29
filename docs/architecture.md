@@ -27,7 +27,7 @@
 - **IPC 추가 절차**: `shared/types.ts` 의 `Api` → `preload/index.ts` → `main/index.ts` 의 `registerIpc` 순서로 세 곳을 함께 고친다. 채널 이름은 `영역:동작`.
 - renderer 에서 Node/Electron 모듈을 직접 import 하지 않는다(sandbox, contextIsolation 유지).
 - UI 문구는 한국어.
-- **화면 스타일**은 디자인 시스템 "AI 개발 관리 콘솔"을 따른다. 색·글꼴·간격·모서리 값은 `src/renderer/src/tokens.css` 의 토큰만 쓰고 CSS 에 직접 적지 않는다(일정·프로젝트 색상은 사용자 데이터라 예외). 면은 그림자가 아니라 `line` 1px 로 나누고 그림자는 대화상자처럼 떠 있는 것에만 쓴다. 화면마다 채운 `brand` 버튼은 하나만 둔다. 아이콘은 `components/Icon.tsx`(Lucide 선 아이콘)만 쓰고, 아이콘만 있는 버튼에는 `aria-label` 을 단다. 키·식별자는 고정폭(`mono-key`). 기한은 `issues/Due.tsx` 로 표시한다(3일 이내 warning, 지나면 `D+n 초과` danger).
+- **화면 스타일**은 디자인 시스템 "AI 개발 관리 콘솔"을 따른다. 색·글꼴·간격·모서리 값은 `src/renderer/src/tokens.css` 의 토큰만 쓰고 CSS 에 직접 적지 않는다(일정·프로젝트 색상은 사용자 데이터라 예외). 면은 그림자가 아니라 `line` 1px 로 나누고 그림자는 대화상자처럼 떠 있는 것에만 쓴다. 화면마다 채운 `brand` 버튼은 하나만 둔다. 아이콘은 `components/Icon.tsx`(Lucide 선 아이콘)만 쓰고, 아이콘만 있는 버튼에는 `aria-label` 을 단다. 키·식별자는 고정폭(`mono-key`). 기한은 `issues/Due.tsx` 로 표시한다(3일 이내 warning, 지나면 날짜와 `D+n 초과` 를 danger 로. 일감 관리 창과 위젯 브리핑이 함께 쓴다).
 - 위젯은 배경화면 위에 놓이므로 반투명 배경과 12px 밀도를 유지하고, 일감 관리 창은 불투명한 `surface-200` 본문과 `surface-100` 사이드바를 쓴다.
 
 ## 주요 결정

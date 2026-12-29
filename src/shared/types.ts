@@ -25,6 +25,8 @@ export interface Settings {
   theme: Theme
   /** 새 일정을 만들 때 먼저 고를 캘린더 id. 비어 있거나 쓸 수 없는 캘린더면 자동(Google 기본 캘린더, 없으면 로컬) */
   defaultCalendarId: string
+  /** 새 버전을 자동으로 확인해 받아 둘지. 꺼도 설정 화면·트레이에서 직접 확인할 수 있다. */
+  autoUpdate: boolean
   /** 달력에서 숨길 이슈 유형(필터). 에픽은 기간이 길어 기본으로 숨긴다. */
   hiddenIssueTypes: IssueType[]
   /** 이슈 유형별로 하위에 둘 수 있는 유형(유형 계층 구조). 일감 관리 창에서 바꾼다. */
@@ -245,8 +247,29 @@ export interface IssueData {
   links: IssueLink[]
 }
 
+/**
+ * 앱 업데이트 상태(GitHub 릴리스 기준).
+ * unsupported: 설치본이 아니라 확인하지 않음 · idle: 아직 확인 전 · latest: 최신 ·
+ * available: 새 버전 있음(받기 전) · downloading: 받는 중 · ready: 받아 둠(다시 시작하면 설치)
+ */
+export type UpdateState = 'unsupported' | 'idle' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'error'
+
+export interface UpdateStatus {
+  state: UpdateState
+  currentVersion: string
+  /** 새 버전(available·downloading·ready) */
+  version?: string
+  /** 받은 비율 0~100(downloading) */
+  percent?: number
+  /** 확인·받기에 실패한 사유(error) */
+  error?: string
+  /** 마지막으로 확인을 마친 시각(ISO) */
+  checkedAt?: string
+}
+
 export interface AppData extends IssueData {
   settings: Settings
+  update: UpdateStatus
   calendars: CalendarSource[]
   events: CalendarEvent[]
   external: ExternalData
@@ -288,6 +311,13 @@ export interface Api {
   /** 파일 선택 창을 띄워 .ics 파일 경로를 고른다. 취소하면 null */
   pickIcsFile(): Promise<string | null>
   onExternalChanged(cb: (data: ExternalData) => void): () => void
+  /** 새 버전이 있는지 지금 확인한다. 자동 업데이트가 켜져 있으면 이어서 받는다. */
+  checkForUpdate(): Promise<UpdateStatus>
+  /** 확인된 새 버전을 받는다. */
+  downloadUpdate(): void
+  /** 받아 둔 새 버전을 설치하고 앱을 다시 시작한다. */
+  installUpdate(): void
+  onUpdateChanged(cb: (status: UpdateStatus) => void): () => void
   resizeWindow(width: number, height: number): void
   onSettingsChanged(cb: (settings: Settings) => void): () => void
 }
@@ -306,6 +336,7 @@ export const DEFAULT_SETTINGS: Settings = {
   refreshMinutes: 5,
   theme: 'dark',
   defaultCalendarId: '',
+  autoUpdate: true,
   hiddenIssueTypes: ['epic'],
   issueHierarchy: DEFAULT_ISSUE_HIERARCHY
 }

@@ -56,17 +56,46 @@ describe('buildBriefing: 이슈 분류', () => {
     ]
     const b = buildBriefing([project()], issues, [], TODAY)
     expect(ids(b.overdue)).toEqual(['late', 'lateDoing'])
-    expect(b.overdue.map((x) => x.overdueDays)).toEqual([2, 1])
     expect(ids(b.dueToday)).toEqual(['today', 'todayDoing'])
     expect(ids(b.doing)).toEqual(['doing', 'doingNoDue'])
   })
 
-  it('같은 조건이면 우선순위가 높은 이슈가 먼저 온다', () => {
+  it('모든 목록은 우선순위가 높은 이슈가 먼저 오고, 같으면 기한이 빠른 순이다', () => {
     const issues = [
       issue({ id: 'low', dueDate: TODAY, priority: 'low' }),
-      issue({ id: 'top', dueDate: TODAY, priority: 'highest' })
+      issue({ id: 'top', dueDate: TODAY, priority: 'highest' }),
+      // 더 오래 지났어도 우선순위가 낮으면 뒤로 간다
+      issue({ id: 'oldLowest', dueDate: '2026-12-01', priority: 'lowest' }),
+      issue({ id: 'lateHigh', dueDate: '2026-12-28', priority: 'high' }),
+      issue({ id: 'lateHighOlder', dueDate: '2026-12-20', priority: 'high' }),
+      issue({ id: 'doingSoonLow', status: 'doing', dueDate: '2026-12-30', priority: 'low' }),
+      issue({ id: 'doingNoDueHigh', status: 'doing', priority: 'high' }),
+      issue({ id: 'doingLaterHigh', status: 'doing', dueDate: '2027-01-10', priority: 'high' })
     ]
-    expect(ids(buildBriefing([project()], issues, [], TODAY).dueToday)).toEqual(['top', 'low'])
+    const b = buildBriefing([project()], issues, [], TODAY)
+    expect(ids(b.dueToday)).toEqual(['top', 'low'])
+    expect(ids(b.overdue)).toEqual(['lateHighOlder', 'lateHigh', 'oldLowest'])
+    expect(ids(b.doing)).toEqual(['doingLaterHigh', 'doingNoDueHigh', 'doingSoonLow'])
+  })
+
+  it('오늘 완료한 이슈는 완료 표시로 각 목록의 끝에 남고, 그 전에 완료한 이슈는 빠진다', () => {
+    const at = (y: number, m: number, d: number, h: number): string => new Date(y, m - 1, d, h).toISOString()
+    const doneToday = { status: 'done' as const, completedAt: at(2026, 12, 29, 0) }
+    const issues = [
+      issue({ id: 'doneLateTop', dueDate: '2026-12-27', priority: 'highest', ...doneToday }),
+      issue({ id: 'late', dueDate: '2026-12-28', priority: 'low' }),
+      issue({ id: 'doneDueToday', dueDate: TODAY, ...doneToday }),
+      issue({ id: 'doneNoDue', ...doneToday }),
+      issue({ id: 'doneFuture', dueDate: '2027-01-05', status: 'done', completedAt: at(2026, 12, 29, 23) }),
+      issue({ id: 'doing', status: 'doing', priority: 'lowest' }),
+      issue({ id: 'doneYesterday', dueDate: TODAY, status: 'done', completedAt: at(2026, 12, 28, 23) }),
+      issue({ id: 'doneNoTime', dueDate: TODAY, status: 'done' }),
+      issue({ id: 'doneEpic', type: 'epic', dueDate: TODAY, ...doneToday })
+    ]
+    const b = buildBriefing([project()], issues, [], TODAY)
+    expect(b.overdue.map((x) => [x.issue.id, Boolean(x.done)])).toEqual([['late', false], ['doneLateTop', true]])
+    expect(b.dueToday.map((x) => [x.issue.id, Boolean(x.done)])).toEqual([['doneDueToday', true]])
+    expect(b.doing.map((x) => [x.issue.id, Boolean(x.done)])).toEqual([['doing', false], ['doneFuture', true], ['doneNoDue', true]])
   })
 
   it('에픽과 프로젝트가 없는 이슈는 제외한다', () => {

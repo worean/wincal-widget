@@ -39,6 +39,16 @@ win:
     - target: nsis
       arch: x64
 
+# 자동 업데이트(docs/widget-window.md D-WIN-07): 설치본이 이 저장소의 GitHub 릴리스에서 새 버전을 찾는다.
+# 빌드하면 dist/latest.yml 이 함께 만들어지고, 설치본에는 resources/app-update.yml 로 들어간다.
+# 올리는 것은 `npm run release`(또는 태그를 푸시했을 때의 GitHub Actions)뿐이다. `npm run dist` 는 올리지 않는다.
+publish:
+  provider: github
+  owner: worean
+  repo: wincal-widget
+  # 초안이 아니라 바로 공개 릴리스로 만든다(초안은 설치본이 찾지 못한다).
+  releaseType: release
+
 nsis:
   # 사용자 단위 설치: 관리자 권한 없이 %LOCALAPPDATA%\Programs 아래에 설치한다.
   oneClick: true

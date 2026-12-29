@@ -1,6 +1,7 @@
 import { app, type BrowserWindow } from 'electron'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { UpdaterBackend } from './updater'
 
 /**
  * 개발/검증용 E2E 실행기. 실제 창에서 시나리오를 순서대로 실행하고
@@ -27,6 +28,38 @@ export interface E2EStep {
   window?: 'issues'
   /** 단계 실행 후 추가로 기다릴 시간(ms). 비동기 처리 결과를 다음 단계에서 확인할 때 쓴다. */
   wait?: number
+}
+
+/**
+ * 화면 검증용 가짜 업데이트 엔진. 네트워크와 설치 없이 "새 버전 9.9.9 발견 → 받기 → 설치 준비" 흐름만 흉내 낸다.
+ * 설치 요청은 실제로 설치하지 않고 표준 출력에만 남긴다.
+ */
+export function fakeUpdater(): UpdaterBackend {
+  const version = '9.9.9'
+  const listeners = new Map<string, ((arg?: unknown) => void)[]>()
+  const emit = (event: string, arg?: unknown): void => listeners.get(event)?.forEach((l) => l(arg))
+  const later = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+  return {
+    autoDownload: false,
+    autoInstallOnAppQuit: false,
+    on(event: string, listener: (arg: never) => void) {
+      listeners.set(event, [...(listeners.get(event) ?? []), listener as (arg?: unknown) => void])
+      return this
+    },
+    async checkForUpdates() {
+      emit('checking-for-update')
+      await later(150)
+      emit('update-available', { version })
+    },
+    async downloadUpdate() {
+      await later(150)
+      emit('download-progress', { percent: 50 })
+      // 받는 중 화면을 확인할 수 있을 만큼 머문다.
+      await later(2000)
+      emit('update-downloaded', { version })
+    },
+    quitAndInstall: () => console.log('[updater] (화면 검증) 설치 요청')
+  }
 }
 
 /** 렌더러에 주입하는 조작 도우미 */

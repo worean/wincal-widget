@@ -1,0 +1,45 @@
+# 릴리스: v<버전> 태그를 푸시하면 설치 파일을 만들어 GitHub 릴리스에 올린다.
+# 설치된 앱은 이 릴리스의 latest.yml 을 보고 스스로 업데이트한다(docs/widget-window.md D-WIN-07).
+# 사용법: package.json 의 version 을 올려 커밋 → git tag v<버전> → git push origin v<버전>
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      # 태그와 package.json 버전이 다르면 설치본이 새 버전을 찾지 못하므로 여기서 멈춘다.
+      - name: 태그와 버전 일치 확인
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::태그($GITHUB_REF_NAME)와 package.json 버전(v$version)이 다릅니다."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      # Google 연동 값은 저장소 Secrets 에 둔다(없으면 Google 연결만 빠진 설치 파일이 된다).
+      - name: 빌드 후 릴리스에 올리기
+        run: npm run release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
+          MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}

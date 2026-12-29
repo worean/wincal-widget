@@ -1,11 +1,12 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, screen, Tray } from 'electron'
 import { join } from 'node:path'
 import type { CalendarEvent, CalendarPatch, GoogleEventDraft, Issue, IssueData, IssueLink, Project, Settings } from '../shared/types'
-import { runE2E } from './e2e'
+import { fakeUpdater, runE2E } from './e2e'
 import { attachDesktopPin } from './desktopPin'
 import { store, type WindowBounds } from './store'
 import { syncManager } from './sync/manager'
 import { googleAccount } from './sync/googleAccount'
+import { updater } from './updater'
 
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 320
@@ -241,6 +242,7 @@ function changeSettings(patch: Partial<Settings>): Settings {
   const settings = store.updateSettings(patch)
   applySettings(settings)
   if ('refreshMinutes' in patch) syncManager.schedule(settings.refreshMinutes)
+  if ('autoUpdate' in patch) updater.setAutoUpdate(settings.autoUpdate)
   // 테마는 두 창 모두에 적용된다.
   for (const target of [win, issueWin]) target?.webContents.send('settings:changed', settings)
   if ('theme' in patch) issueWin?.setBackgroundColor(issueWindowBackground())
@@ -260,6 +262,21 @@ function menuIcon(name: string): Electron.NativeImage | undefined {
 function buildTrayMenu(): void {
   if (!tray) return
   const s = store.settings()
+  const update = updater.status()
+  // 받아 둔 새 버전이 있으면 설치를, 아니면 확인을 보여 준다(설치본이 아니면 항목이 없다).
+  const updateItems: Electron.MenuItemConstructorOptions[] =
+    update.state === 'unsupported'
+      ? []
+      : update.state === 'ready'
+        ? [{ label: `다시 시작해 업데이트 설치 (${update.version})`, icon: menuIcon('download'), click: () => updater.install() }]
+        : [
+            {
+              label: update.state === 'downloading' ? `업데이트 받는 중… ${update.percent ?? 0}%` : update.state === 'checking' ? '업데이트 확인 중…' : '업데이트 확인',
+              icon: menuIcon('download'),
+              enabled: update.state !== 'downloading' && update.state !== 'checking',
+              click: () => void checkUpdateFromTray()
+            }
+          ]
   tray.setContextMenu(
     Menu.buildFromTemplate([
       // 체크 표시 대신 지금 상태의 반대 동작을 아이콘과 함께 보여 준다(체크 항목에는 아이콘을 붙일 수 없다).
@@ -280,15 +297,50 @@ function buildTrayMenu(): void {
         }
       },
       { label: '일감 관리 열기', icon: menuIcon('kanban'), click: () => openIssueWindow() },
+      ...updateItems,
       { type: 'separator' },
       { label: '종료', icon: menuIcon('power'), click: () => app.quit() }
     ])
   )
 }
 
+/**
+ * 트레이에서 확인하면 결과를 볼 화면이 없으므로 풍선 알림으로 알려 준다.
+ * 새 버전을 받는 경우는 받기가 끝났을 때 알린다(onUpdateChanged).
+ */
+async function checkUpdateFromTray(): Promise<void> {
+  const result = await updater.check()
+  if (result.state === 'latest') notifyUpdate(`최신 버전입니다 (${result.currentVersion}).`)
+  else if (result.state === 'error') notifyUpdate(`업데이트를 확인하지 못했습니다: ${result.error ?? ''}`)
+  else if (result.state === 'available') {
+    // 자동 업데이트를 꺼 둔 경우: 직접 확인했으므로 이어서 받는다.
+    updater.download()
+  }
+}
+
+function notifyUpdate(content: string): void {
+  tray?.displayBalloon({ title: 'WinCal 위젯 업데이트', content, iconType: 'info' })
+}
+
+let lastUpdateState = updater.status().state
+
+function onUpdateChanged(status: ReturnType<typeof updater.status>): void {
+  for (const target of [win, issueWin]) target?.webContents.send('update:changed', status)
+  buildTrayMenu()
+  // 받아 두면 한 번 알린다. 위젯은 계속 켜 두는 앱이라 알리지 않으면 설치될 기회가 없다.
+  if (status.state === 'ready' && lastUpdateState !== 'ready') {
+    notifyUpdate(`새 버전 ${status.version} 을(를) 받았습니다. 트레이 메뉴나 설정에서 다시 시작하면 설치됩니다.`)
+  }
+  lastUpdateState = status.state
+}
+
 function registerIpc(): void {
+  ipcMain.handle('update:check', () => updater.check())
+  ipcMain.on('update:download', () => updater.download())
+  ipcMain.on('update:install', () => updater.install())
   ipcMain.handle('data:load', () => ({
     ...store.data(),
+    update: updater.status(),
     external: syncManager.data(),
     google: googleAccount.status()
   }))
@@ -355,5 +407,13 @@ if (!app.requestSingleInstanceLock()) {
     // Windows 테마가 바뀌면 메뉴 아이콘 색을 다시 고른다.
     nativeTheme.on('updated', buildTrayMenu)
     applySettings(store.settings())
+    void updater.init({
+      autoUpdate: store.settings().autoUpdate,
+      backend: process.env.WINCAL_E2E && !app.isPackaged ? fakeUpdater() : undefined,
+      onChange: onUpdateChanged,
+      onBeforeInstall: () => {
+        quitting = true
+      }
+    })
   })
 }

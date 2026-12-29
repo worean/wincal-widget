@@ -55,10 +55,12 @@ export function App() {
     const offExternal = window.api.onExternalChanged((external) => setData((d) => (d ? { ...d, external } : d)))
     // 일감 관리 창에서 바꾼 프로젝트·이슈도 여기로 온다.
     const offIssues = window.api.onIssuesChanged((next) => setData((d) => (d ? { ...d, ...next } : d)))
+    const offUpdate = window.api.onUpdateChanged((update) => setData((d) => (d ? { ...d, update } : d)))
     return () => {
       offSettings()
       offExternal()
       offIssues()
+      offUpdate()
     }
   }, [])
 
@@ -374,6 +376,17 @@ export function App() {
         >
           일감
         </button>
+        {data.update.state === 'ready' && (
+          <button
+            type="button"
+            className="btn on update-ready"
+            title={`새 버전 ${data.update.version ?? ''} 을(를) 받았습니다. 설정에서 다시 시작하면 설치됩니다.`}
+            onClick={() => setShowSettings(true)}
+          >
+            <Icon name="download" size={14} />
+            업데이트
+          </button>
+        )}
         <button type="button" className="icon-btn" aria-label="설정" onClick={() => setShowSettings(true)}>
           <Icon name="settings" />
         </button>
@@ -461,6 +474,10 @@ export function App() {
         <SettingsPanel
           settings={settings}
           calendars={writableCalendars}
+          update={data.update}
+          onCheckUpdate={() => void window.api.checkForUpdate().then((update) => setData((d) => (d ? { ...d, update } : d)))}
+          onDownloadUpdate={() => window.api.downloadUpdate()}
+          onInstallUpdate={() => window.api.installUpdate()}
           onChange={updateSettings}
           onClose={() => setShowSettings(false)}
         />

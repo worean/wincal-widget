@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Api, ExternalData, IssueData, Settings } from '../shared/types'
+import type { Api, ExternalData, IssueData, Settings, UpdateStatus } from '../shared/types'
 
 const api: Api = {
   load: () => ipcRenderer.invoke('data:load'),
@@ -33,6 +33,14 @@ const api: Api = {
     const listener = (_e: unknown, data: ExternalData): void => cb(data)
     ipcRenderer.on('external:changed', listener)
     return () => ipcRenderer.removeListener('external:changed', listener)
+  },
+  checkForUpdate: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: () => ipcRenderer.send('update:download'),
+  installUpdate: () => ipcRenderer.send('update:install'),
+  onUpdateChanged: (cb) => {
+    const listener = (_e: unknown, status: UpdateStatus): void => cb(status)
+    ipcRenderer.on('update:changed', listener)
+    return () => ipcRenderer.removeListener('update:changed', listener)
   },
   resizeWindow: (width, height) => ipcRenderer.send('window:resize', width, height),
   onSettingsChanged: (cb) => {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import type { CalendarSource, Settings, Theme } from '../../../shared/types'
+import type { CalendarSource, Settings, Theme, UpdateStatus } from '../../../shared/types'
+import { canCheckUpdate, updateStatusText } from '../../../shared/update'
 import { formatHour } from '../lib/date'
 
 const OPACITY_MIN = 0.2
@@ -9,6 +10,10 @@ interface Props {
   settings: Settings
   /** 일정을 만들 수 있는 캘린더(기본 캘린더로 고를 수 있는 것) */
   calendars: CalendarSource[]
+  update: UpdateStatus
+  onCheckUpdate(): void
+  onDownloadUpdate(): void
+  onInstallUpdate(): void
   onChange(patch: Partial<Settings>): void
   onClose(): void
 }
@@ -47,7 +52,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export function SettingsPanel({ settings: s, calendars, onChange, onClose }: Props) {
+export function SettingsPanel({ settings: s, calendars, update, onCheckUpdate, onDownloadUpdate, onInstallUpdate, onChange, onClose }: Props) {
   const opacityPercent = `${Math.round(s.opacity * 100)}%`
   // 지워진 캘린더가 기본으로 남아 있으면 자동으로 보여 준다(새 일정도 자동으로 고른다).
   const defaultCalendarId = calendars.some((c) => c.id === s.defaultCalendarId) ? s.defaultCalendarId : ''
@@ -171,6 +176,35 @@ export function SettingsPanel({ settings: s, calendars, onChange, onClose }: Pro
             onChange={(e) => onChange({ launchAtLogin: e.target.checked })}
           />
         </Row>
+        <div className="set-section">
+          <Row label={`버전 ${update.currentVersion}`}>
+            {update.state === 'ready' ? (
+              <button type="button" className="btn primary" name="updateInstall" onClick={onInstallUpdate}>
+                다시 시작해 설치
+              </button>
+            ) : update.state === 'available' ? (
+              <button type="button" className="btn" name="updateDownload" onClick={onDownloadUpdate}>
+                업데이트 받기
+              </button>
+            ) : (
+              <button type="button" className="btn" name="updateCheck" disabled={!canCheckUpdate(update)} onClick={onCheckUpdate}>
+                업데이트 확인
+              </button>
+            )}
+          </Row>
+          <p className={`hint update-status ${update.state === 'error' ? 'is-error' : ''}`} role="status">
+            {updateStatusText(update)}
+          </p>
+          <Row label="자동 업데이트">
+            <input
+              type="checkbox"
+              name="autoUpdate"
+              title="새 버전을 자동으로 확인해 받아 두고, 앱을 다시 시작할 때 설치합니다"
+              checked={s.autoUpdate}
+              onChange={(e) => onChange({ autoUpdate: e.target.checked })}
+            />
+          </Row>
+        </div>
         <div className="dialog-actions">
           <span className="spacer" />
           <button type="button" className="btn primary" onClick={onClose}>

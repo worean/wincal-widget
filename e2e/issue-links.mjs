@@ -65,6 +65,7 @@ export default function scenario() {
     W({ name: '연결 종류 선택지', js: `t.text('[name=linkRelation] option')`, expect: ['차단됨', '차단함', '다음의 중복', '관련됨'] }),
     W({ name: '(WCW-3 은 WCW-2 에 차단됨)', js: addLink('blocked-by', 'i2'), wait: 300 }),
     W({ name: '연결이 표시되고, 차단된 동안 진행 중·완료를 고를 수 없다', js: `[${linkRows}, [...t.q('[name=status]').options].map((o) => o.disabled), t.text('.link-blocked').length]`, expect: [['blocked-by WCW-2'], [false, true, true], 1], shot: '06-blocked-dialog.png' }),
+    W({ name: '설명 칸은 8줄이고, 연결이 있어도 대화상자가 창 안에 들어온다', js: `(() => { const d = t.q('.issue-dialog'); const a = t.q('.issue-dialog [name=description]'); return [a.rows, a.clientHeight >= 8 * parseFloat(getComputedStyle(a).lineHeight), d.getBoundingClientRect().bottom <= window.innerHeight] })()`, expect: [8, true, true] }),
     W({ name: '서로를 차단하는 연결은 고를 수 없다(차단함 대상에 WCW-2 가 없다)', js: `(t.set('[name=linkRelation]', 'blocks'), [...t.q('[name=linkTarget]').options].map((o) => o.value).includes('i2'))`, expect: false }),
     W({ name: '(취소)', js: cancel }),
     W({ name: '목록에 차단됨 배지가 붙는다', js: badges('WCW-3'), expect: ['차단됨'], shot: '07-list-blocked.png' }),

@@ -1,0 +1,5154 @@
+{
+  "briefing": [
+    {
+      "name": "브리핑 패널이 달력 옆에 표시된다",
+      "pass": true,
+      "shot": "01-briefing.png",
+      "value": [
+        1,
+        1
+      ],
+      "checked": true,
+      "expect": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "구성 순서: 지연 → 오늘 기한 → 진행 중 → 오늘 일정",
+      "pass": true,
+      "value": [
+        "지연 2",
+        "오늘 기한 1",
+        "진행 중 1",
+        "오늘 일정 2"
+      ],
+      "checked": true,
+      "expect": [
+        "지연 2",
+        "오늘 기한 1",
+        "진행 중 1",
+        "오늘 일정 2"
+      ]
+    },
+    {
+      "name": "지연 이슈는 우선순위가 높은 것이 위에 오고, 지난 일수가 표시된다",
+      "pass": true,
+      "value": [
+        [
+          "급한 지연 작업",
+          "지연된 작업"
+        ],
+        [
+          "D+1 초과",
+          "D+2 초과"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "급한 지연 작업",
+          "지연된 작업"
+        ],
+        [
+          "D+1 초과",
+          "D+2 초과"
+        ]
+      ]
+    },
+    {
+      "name": "기한 색: 지난 기한은 danger, 3일 이내(오늘 기한·진행 중)는 warning",
+      "pass": true,
+      "value": [
+        "due due-danger",
+        "due due-warning",
+        "due due-warning"
+      ],
+      "checked": true,
+      "expect": [
+        "due due-danger",
+        "due due-warning",
+        "due due-warning"
+      ]
+    },
+    {
+      "name": "기한 색이 서로 다르게 칠해진다(danger ≠ warning ≠ 글자색)",
+      "pass": true,
+      "value": 3,
+      "checked": true,
+      "expect": 3
+    },
+    {
+      "name": "오늘 기한 이슈가 표시된다",
+      "pass": true,
+      "value": [
+        "오늘 마감 작업"
+      ],
+      "checked": true,
+      "expect": [
+        "오늘 마감 작업"
+      ]
+    },
+    {
+      "name": "진행 중 이슈가 표시된다(완료·날짜 없는 할 일은 제외)",
+      "pass": true,
+      "value": [
+        "진행 중 작업"
+      ],
+      "checked": true,
+      "expect": [
+        "진행 중 작업"
+      ]
+    },
+    {
+      "name": "오늘 일정은 종일 먼저, 내일 일정은 제외",
+      "pass": true,
+      "value": [
+        [
+          "워크숍",
+          "치과"
+        ],
+        [
+          "종일",
+          "오후 2:00"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "워크숍",
+          "치과"
+        ],
+        [
+          "종일",
+          "오후 2:00"
+        ]
+      ]
+    },
+    {
+      "name": "프로젝트 진척도와 남은 기간, 지연 표시",
+      "pass": true,
+      "value": [
+        [
+          "1/6 · 17%"
+        ],
+        [
+          "D-10"
+        ],
+        [
+          "지연"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "1/6 · 17%"
+        ],
+        [
+          "D-10"
+        ],
+        [
+          "지연"
+        ]
+      ]
+    },
+    {
+      "name": "브리핑에서 오늘 기한 이슈 완료 처리",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "완료하면 남은 수가 줄고 진척도가 오른다",
+      "pass": true,
+      "shot": "02-after-complete.png",
+      "value": [
+        [
+          "지연 2",
+          "오늘 기한 0",
+          "진행 중 1",
+          "오늘 일정 2"
+        ],
+        [
+          "2/6 · 33%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "지연 2",
+          "오늘 기한 0",
+          "진행 중 1",
+          "오늘 일정 2"
+        ],
+        [
+          "2/6 · 33%"
+        ]
+      ]
+    },
+    {
+      "name": "완료한 이슈는 취소선 + 흐린 글자로 목록에 남는다",
+      "pass": true,
+      "value": [
+        "오늘 마감 작업",
+        "line-through",
+        true,
+        true,
+        "due"
+      ],
+      "checked": true,
+      "expect": [
+        "오늘 마감 작업",
+        "line-through",
+        true,
+        true,
+        "due"
+      ]
+    },
+    {
+      "name": "완료한 이슈는 달력에서도 완료로 표시된다",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "브리핑의 이슈를 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 상세가 열린다",
+      "pass": true,
+      "shot": "03-issue-from-briefing.png",
+      "value": [
+        [
+          "WCW-1"
+        ],
+        "지연된 작업"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "WCW-1"
+        ],
+        "지연된 작업"
+      ]
+    },
+    {
+      "name": "상세에서 기한을 내일로 미룬다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기한을 미루면 지연 목록에서 빠진다",
+      "pass": true,
+      "shot": "04-after-reschedule.png",
+      "value": [
+        "지연 1",
+        "오늘 기한 0",
+        "진행 중 1",
+        "오늘 일정 2"
+      ],
+      "checked": true,
+      "expect": [
+        "지연 1",
+        "오늘 기한 0",
+        "진행 중 1",
+        "오늘 일정 2"
+      ]
+    },
+    {
+      "name": "지연 이슈를 완료 처리한다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "지연 목록에 완료 표시로 남는다",
+      "pass": true,
+      "value": [
+        "지연 0",
+        1
+      ],
+      "checked": true,
+      "expect": [
+        "지연 0",
+        1
+      ]
+    },
+    {
+      "name": "완료한 이슈의 체크를 푼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "진행 중으로 되돌아가 다시 지연으로 표시된다",
+      "pass": true,
+      "value": [
+        "지연 1",
+        1,
+        false
+      ],
+      "checked": true,
+      "expect": [
+        "지연 1",
+        1,
+        false
+      ]
+    },
+    {
+      "name": "브리핑의 일정을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일정 편집이 열린다",
+      "pass": true,
+      "value": "치과",
+      "checked": true,
+      "expect": "치과"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 달력에서도 브리핑이 유지된다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(주간 확인)",
+      "pass": true,
+      "shot": "05-week-with-briefing.png",
+      "value": [
+        1,
+        1
+      ],
+      "checked": true,
+      "expect": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "(월간 복귀)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "브리핑 버튼으로 패널을 접는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "접으면 패널이 사라지고 달력이 넓어진다",
+      "pass": true,
+      "shot": "06-collapsed.png",
+      "value": [
+        0,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        0,
+        true
+      ]
+    },
+    {
+      "name": "재시작 후에도 접힌 상태가 유지된다",
+      "pass": true,
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "브리핑을 다시 편다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 완료·기한 변경이 반영되어 있다",
+      "pass": true,
+      "shot": "07-after-restart.png",
+      "value": [
+        [
+          "지연 1",
+          "오늘 기한 0",
+          "진행 중 1",
+          "오늘 일정 2"
+        ],
+        [
+          "2/6 · 33%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "지연 1",
+          "오늘 기한 0",
+          "진행 중 1",
+          "오늘 일정 2"
+        ],
+        [
+          "2/6 · 33%"
+        ]
+      ]
+    },
+    {
+      "name": "저장 파일: 완료 상태·완료 시각·변경한 기한·되돌린 상태·패널 접힘 설정이 저장된다",
+      "value": [
+        "done",
+        true,
+        "2026-12-30",
+        "doing",
+        true
+      ],
+      "expect": [
+        "done",
+        true,
+        "2026-12-30",
+        "doing",
+        true
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "drag": [
+    {
+      "name": "월간: 오늘 칸을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 2칸 옆으로 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 끄는 동안 3칸이 선택 표시된다",
+      "pass": true,
+      "shot": "01-month-dragging.png",
+      "value": 3,
+      "checked": true,
+      "expect": 3
+    },
+    {
+      "name": "월간: 놓으면 새 일정 대화상자가 열린다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 기간이 끈 3일(종일)이다",
+      "pass": true,
+      "shot": "02-month-dialog.png",
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "월간: 선택 표시가 사라진다",
+      "pass": true,
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 끌다가 Esc 를 누르면 취소된다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(대화상자가 열리지 않는다)",
+      "pass": true,
+      "value": [
+        false,
+        0
+      ],
+      "checked": true,
+      "expect": [
+        false,
+        0
+      ]
+    },
+    {
+      "name": "월간: 한 칸 클릭은 그대로 하루 일정이다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(하루 종일 일정)",
+      "pass": true,
+      "value": [
+        "2026-12-29",
+        "2026-12-29",
+        true
+      ],
+      "checked": true,
+      "expect": [
+        "2026-12-29",
+        "2026-12-29",
+        true
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간으로 전환",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 첫 날 10:00 칸을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 12:10 위치까지 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 선택 구간이 10:00 – 12:30 으로 표시된다",
+      "pass": true,
+      "shot": "03-week-dragging.png",
+      "value": [
+        "10:00 – 12:30"
+      ],
+      "checked": true,
+      "expect": [
+        "10:00 – 12:30"
+      ]
+    },
+    {
+      "name": "주간 시간표: 놓는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 새 일정이 10:00 ~ 12:30 이다",
+      "pass": true,
+      "shot": "04-week-dialog.png",
+      "value": [
+        "10:00",
+        "12:30"
+      ],
+      "checked": true,
+      "expect": [
+        "10:00",
+        "12:30"
+      ]
+    },
+    {
+      "name": "(시작·종료 날짜가 같다)",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 위로 끌어도 된다(15:00 칸 → 13:00 칸)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(13:00 – 15:30 표시)",
+      "pass": true,
+      "value": [
+        "13:00 – 15:30"
+      ],
+      "checked": true,
+      "expect": [
+        "13:00 – 15:30"
+      ]
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(새 일정이 13:00 ~ 15:30)",
+      "pass": true,
+      "value": [
+        "13:00",
+        "15:30"
+      ],
+      "checked": true,
+      "expect": [
+        "13:00",
+        "15:30"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 시간표: 표시 시간대(20시) 아래로 벗어나면 20:00 에서 멈춘다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(19:00 – 20:00 표시)",
+      "pass": true,
+      "value": [
+        "19:00 – 20:00"
+      ],
+      "checked": true,
+      "expect": [
+        "19:00 – 20:00"
+      ]
+    },
+    {
+      "name": "(Esc 를 누른다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(취소되어 대화상자가 열리지 않고 선택 표시가 사라진다)",
+      "pass": true,
+      "value": [
+        false,
+        0
+      ],
+      "checked": true,
+      "expect": [
+        false,
+        0
+      ]
+    },
+    {
+      "name": "주간 시간표: 제자리 클릭은 1시간 일정이다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(11:00 ~ 12:00)",
+      "pass": true,
+      "value": [
+        "11:00",
+        "12:00"
+      ],
+      "checked": true,
+      "expect": [
+        "11:00",
+        "12:00"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 종일 칸: 2번째 칸에서 4번째 칸까지 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(3칸 선택 표시)",
+      "pass": true,
+      "shot": "05-allday-dragging.png",
+      "value": 3,
+      "checked": true,
+      "expect": 3
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(종일 3일 일정)",
+      "pass": true,
+      "value": [
+        true,
+        2
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        2
+      ]
+    },
+    {
+      "name": "끌어 만든 일정을 저장한다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장한 일정이 3일에 걸친 카드로 표시된다",
+      "pass": true,
+      "shot": "06-saved.png",
+      "value": 1,
+      "checked": true,
+      "expect": 1
+    }
+  ],
+  "event-drag": [
+    {
+      "name": "고칠 수 있는 일정만 끌 수 있다(이슈 카드는 아니다)",
+      "pass": true,
+      "shot": "01-month.png",
+      "value": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "월간: 출장을 누르고 옆 칸으로 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(끄는 동안 카드가 옆 칸에 미리 표시된다)",
+      "pass": true,
+      "shot": "02-month-moving.png",
+      "value": [
+        true,
+        1
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        1
+      ]
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(놓은 뒤 편집 창이 열리지 않고 끌기 표시가 사라진다)",
+      "pass": true,
+      "value": [
+        false,
+        0
+      ],
+      "checked": true,
+      "expect": [
+        false,
+        0
+      ]
+    },
+    {
+      "name": "(출장을 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 출장이 하루 옮겨졌다",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 출장의 끝 손잡이를 한 칸 뒤로 끈다",
+      "pass": true,
+      "shot": "03-month-resizing.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(출장을 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 출장이 이틀로 늘었다",
+      "pass": true,
+      "shot": "04-month-resized.png",
+      "value": [
+        true,
+        1
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        1
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 시작 손잡이를 끝 너머로 끌어도 하루는 남는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(출장을 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(하루짜리 일정)",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 끌다가 Esc 를 누르면 옮기지 않는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(회의를 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(날짜가 그대로다)",
+      "pass": true,
+      "value": [
+        "2026-12-29",
+        "2026-12-29"
+      ],
+      "checked": true,
+      "expect": [
+        "2026-12-29",
+        "2026-12-29"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 시간 일정(회의)을 옆 칸으로 옮긴다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(회의를 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "월간: 날짜만 바뀌고 시각은 그대로다",
+      "pass": true,
+      "value": [
+        true,
+        "14:00",
+        "15:00"
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        "14:00",
+        "15:00"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "Google 일정을 끌면(연결 안 됨) 저장에 실패해 오류 알림이 뜬다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(오류 알림)",
+      "pass": true,
+      "shot": "05-google-failed.png",
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(구글 일정을 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(원래 날짜로 돌아와 있다)",
+      "pass": true,
+      "value": [
+        "2026-12-29",
+        "2026-12-29"
+      ],
+      "checked": true,
+      "expect": [
+        "2026-12-29",
+        "2026-12-29"
+      ]
+    },
+    {
+      "name": "(취소하고 알림을 닫는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간으로 전환",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간: 회의(14:00~15:00)를 1시간 아래로 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(끄는 동안 15:00 – 16:00 으로 표시된다)",
+      "pass": true,
+      "shot": "06-week-moving.png",
+      "value": "15:00 – 16:00",
+      "checked": true,
+      "expect": "15:00 – 16:00"
+    },
+    {
+      "name": "(놓는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간: 놓은 뒤에도 15:00 – 16:00 이고 편집 창은 열리지 않는다",
+      "pass": true,
+      "value": [
+        "15:00 – 16:00",
+        false
+      ],
+      "checked": true,
+      "expect": [
+        "15:00 – 16:00",
+        false
+      ]
+    },
+    {
+      "name": "주간: 아래 손잡이를 17:30 까지 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(15:00 – 17:30)",
+      "pass": true,
+      "shot": "07-week-resized.png",
+      "value": "15:00 – 17:30",
+      "checked": true,
+      "expect": "15:00 – 17:30"
+    },
+    {
+      "name": "주간: 위 손잡이를 15:45 로 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(15:45 – 17:30, 15분 단위)",
+      "pass": true,
+      "value": "15:45 – 17:30",
+      "checked": true,
+      "expect": "15:45 – 17:30"
+    },
+    {
+      "name": "주간: 다른 요일(오늘) 열로 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(회의를 열어 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간: 날짜는 오늘로, 시각은 그대로다",
+      "pass": true,
+      "shot": "08-week-dialog.png",
+      "value": [
+        "2026-12-29",
+        "15:45",
+        "17:30"
+      ],
+      "checked": true,
+      "expect": [
+        "2026-12-29",
+        "15:45",
+        "17:30"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장 파일: 옮긴 회의의 기간이 남아 있다",
+      "value": [
+        "2026-12-29T15:45",
+        "2026-12-29T17:30"
+      ],
+      "expect": [
+        "2026-12-29T15:45",
+        "2026-12-29T17:30"
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "filter": [
+    {
+      "name": "처음에는 에픽을 뺀 이슈와 모든 캘린더의 일정이 보인다",
+      "pass": true,
+      "shot": "01-all.png",
+      "value": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ],
+      "checked": true,
+      "expect": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ]
+    },
+    {
+      "name": "필터 버튼을 눌러 패널을 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "세 가지 기준이 있다",
+      "pass": true,
+      "value": [
+        "캘린더",
+        "이슈 유형",
+        "프로젝트"
+      ],
+      "checked": true,
+      "expect": [
+        "캘린더",
+        "이슈 유형",
+        "프로젝트"
+      ]
+    },
+    {
+      "name": "캘린더 목록",
+      "pass": true,
+      "value": [
+        "내 캘린더",
+        "해야할일",
+        "약속"
+      ],
+      "checked": true,
+      "expect": [
+        "내 캘린더",
+        "해야할일",
+        "약속"
+      ]
+    },
+    {
+      "name": "이슈 유형은 에픽만 꺼져 있다",
+      "pass": true,
+      "value": [
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감"
+        ],
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감",
+          "에픽"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감"
+        ],
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감",
+          "에픽"
+        ]
+      ]
+    },
+    {
+      "name": "프로젝트 목록",
+      "pass": true,
+      "shot": "02-filter-panel.png",
+      "value": [
+        "위젯 개발",
+        "문서 정리"
+      ],
+      "checked": true,
+      "expect": [
+        "위젯 개발",
+        "문서 정리"
+      ]
+    },
+    {
+      "name": "스토리와 하위 일감을 끈다(일감+버그만)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일감+버그 이슈와 모든 캘린더 일정이 보인다",
+      "pass": true,
+      "value": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ],
+      "checked": true,
+      "expect": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "로컬 메모",
+        "장보기",
+        "저녁 약속"
+      ]
+    },
+    {
+      "name": "캘린더를 해야할일만 남긴다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "해야할일 캘린더 + 일감 + 버그가 함께 보인다",
+      "pass": true,
+      "shot": "03-todo-task-bug.png",
+      "value": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "DOC-1",
+        "DOC-2",
+        "WCW-1",
+        "WCW-2",
+        "장보기"
+      ]
+    },
+    {
+      "name": "숨긴 수가 필터 버튼에 표시된다(캘린더 2 + 유형 2)",
+      "pass": true,
+      "value": [
+        "4"
+      ],
+      "checked": true,
+      "expect": [
+        "4"
+      ]
+    },
+    {
+      "name": "프로젝트를 위젯 개발만 남긴다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "유형과 프로젝트는 함께 적용된다(위젯 개발의 일감+버그)",
+      "pass": true,
+      "shot": "04-project-filter.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "장보기"
+      ]
+    },
+    {
+      "name": "이슈 유형을 모두 끈다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "캘린더 일정만 남는다",
+      "pass": true,
+      "value": [
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "장보기"
+      ]
+    },
+    {
+      "name": "에픽을 켠다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "에픽도 고르면 표시된다",
+      "pass": true,
+      "value": [
+        "WCW-5",
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-5",
+        "장보기"
+      ]
+    },
+    {
+      "name": "패널 밖을 누르면 닫힌다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(패널 닫힘, 필터는 유지)",
+      "pass": true,
+      "value": [
+        0,
+        [
+          "WCW-5",
+          "장보기"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        0,
+        [
+          "WCW-5",
+          "장보기"
+        ]
+      ]
+    },
+    {
+      "name": "(주간 보기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 보기에도 같은 필터가 적용된다",
+      "pass": true,
+      "shot": "05-week-filtered.png",
+      "value": [
+        "WCW-5",
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-5",
+        "장보기"
+      ]
+    },
+    {
+      "name": "(월간 복귀)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 필터가 유지된다",
+      "pass": true,
+      "value": [
+        "WCW-5",
+        "장보기"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-5",
+        "장보기"
+      ]
+    },
+    {
+      "name": "(필터 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "모두 표시를 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "처음 상태로 돌아가고 버튼의 숫자가 사라진다",
+      "pass": true,
+      "shot": "06-reset.png",
+      "value": [
+        [
+          "DOC-1",
+          "DOC-2",
+          "WCW-1",
+          "WCW-2",
+          "WCW-3",
+          "WCW-4",
+          "로컬 메모",
+          "장보기",
+          "저녁 약속"
+        ],
+        0,
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "DOC-1",
+          "DOC-2",
+          "WCW-1",
+          "WCW-2",
+          "WCW-3",
+          "WCW-4",
+          "로컬 메모",
+          "장보기",
+          "저녁 약속"
+        ],
+        0,
+        [
+          "일감",
+          "버그",
+          "스토리",
+          "하위 일감"
+        ]
+      ]
+    },
+    {
+      "name": "저장 파일: 모두 표시 후 캘린더·프로젝트가 표시 상태이고 숨긴 유형은 에픽뿐이다",
+      "value": [
+        true,
+        true,
+        [
+          "epic"
+        ]
+      ],
+      "expect": [
+        true,
+        true,
+        [
+          "epic"
+        ]
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "google-event": [
+    {
+      "name": "받아 둔 Google 일정이 달력에 표시된다",
+      "pass": true,
+      "shot": "01-month.png",
+      "value": [
+        true,
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "일정에 정한 색(토마토)이 캘린더 색보다 우선한다",
+      "pass": true,
+      "value": "rgb(213, 0, 0)",
+      "checked": true,
+      "expect": "rgb(213, 0, 0)"
+    },
+    {
+      "name": "오늘 칸을 눌러 새 일정을 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "새 일정은 Google 기본 캘린더가 선택돼 있다",
+      "pass": true,
+      "value": [
+        "google/me@example.com",
+        false
+      ],
+      "checked": true,
+      "expect": [
+        "google/me@example.com",
+        false
+      ]
+    },
+    {
+      "name": "고를 수 있는 캘린더에 읽기 전용 캘린더는 없다",
+      "pass": true,
+      "value": [
+        "내 캘린더 (이 PC)",
+        "me@example.com",
+        "업무"
+      ],
+      "checked": true,
+      "expect": [
+        "내 캘린더 (이 PC)",
+        "me@example.com",
+        "업무"
+      ]
+    },
+    {
+      "name": "Google 캘린더 일정 편집 항목이 모두 있다",
+      "pass": true,
+      "shot": "02-new-google-event.png",
+      "value": [
+        "startDate",
+        "allDay",
+        "endDate",
+        "repeat",
+        "location",
+        "reminders",
+        "calendarId",
+        "transparency",
+        "visibility",
+        "description"
+      ],
+      "checked": true,
+      "expect": [
+        "startDate",
+        "allDay",
+        "endDate",
+        "repeat",
+        "location",
+        "reminders",
+        "calendarId",
+        "transparency",
+        "visibility",
+        "description"
+      ]
+    },
+    {
+      "name": "반복 선택지는 시작일 기준으로 표시된다",
+      "pass": true,
+      "value": 6,
+      "checked": true,
+      "expect": 6
+    },
+    {
+      "name": "알림 선택지",
+      "pass": true,
+      "value": [
+        "캘린더 기본 알림",
+        "알림 없음",
+        "정시",
+        "5분 전",
+        "10분 전",
+        "30분 전",
+        "1시간 전",
+        "1일 전"
+      ],
+      "checked": true,
+      "expect": [
+        "캘린더 기본 알림",
+        "알림 없음",
+        "정시",
+        "5분 전",
+        "10분 전",
+        "30분 전",
+        "1시간 전",
+        "1일 전"
+      ]
+    },
+    {
+      "name": "색상은 캘린더 색 + Google 색 11가지다",
+      "pass": true,
+      "value": [
+        12,
+        [
+          "토마토",
+          "플라밍고",
+          "귤"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        12,
+        [
+          "토마토",
+          "플라밍고",
+          "귤"
+        ]
+      ]
+    },
+    {
+      "name": "종일을 끄면 시간 입력이 나온다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(시간 입력 확인)",
+      "pass": true,
+      "value": [
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "캘린더를 이 PC 로 바꾼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "로컬 캘린더에는 Google 전용 항목(반복·알림·바쁨·공개 설정)이 없다",
+      "pass": true,
+      "shot": "03-new-local-event.png",
+      "value": [
+        "startDate",
+        "startTime",
+        "allDay",
+        "endDate",
+        "endTime",
+        "location",
+        "calendarId",
+        "description"
+      ],
+      "checked": true,
+      "expect": [
+        "startDate",
+        "startTime",
+        "allDay",
+        "endDate",
+        "endTime",
+        "location",
+        "calendarId",
+        "description"
+      ]
+    },
+    {
+      "name": "로컬 색상은 캘린더 색 + 9가지다",
+      "pass": true,
+      "value": 10,
+      "checked": true,
+      "expect": 10
+    },
+    {
+      "name": "제목과 위치를 넣고 저장한다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "로컬 일정이 달력에 추가된다",
+      "pass": true,
+      "value": [
+        0,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        0,
+        true
+      ]
+    },
+    {
+      "name": "다시 새 일정을 열어 Google 캘린더에 저장을 시도한다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(제목·반복·알림 입력)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "연결되지 않은 상태에서는 사유를 보여 주고 입력한 내용을 그대로 둔다",
+      "pass": true,
+      "shot": "04-save-error.png",
+      "value": [
+        [
+          "Google 계정이 연결되어 있지 않습니다."
+        ],
+        "구글 일정",
+        "weekly",
+        "10"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "Google 계정이 연결되어 있지 않습니다."
+        ],
+        "구글 일정",
+        "weekly",
+        "10"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "Google 일정을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "받아 온 값이 채워져 있다(위치·알림·색·공개 설정·설명)",
+      "pass": true,
+      "shot": "05-edit-google-event.png",
+      "value": [
+        "고객 미팅",
+        "강남 사무실",
+        "30",
+        "토마토",
+        "private",
+        "계약 검토",
+        "14:00"
+      ],
+      "checked": true,
+      "expect": [
+        "고객 미팅",
+        "강남 사무실",
+        "30",
+        "토마토",
+        "private",
+        "계약 검토",
+        "14:00"
+      ]
+    },
+    {
+      "name": "기존 일정은 캘린더를 바꿀 수 없고, 반복 선택과 삭제 버튼이 있다",
+      "pass": true,
+      "value": [
+        true,
+        true,
+        true,
+        0
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true,
+        true,
+        0
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "반복 일정의 회차를 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "적용 범위(이 일정/모든 일정)를 고르고, 반복 규칙은 바꿀 수 없다",
+      "pass": true,
+      "shot": "06-recurring-scope.png",
+      "value": [
+        [
+          "이 일정",
+          "모든 일정"
+        ],
+        0,
+        [
+          true,
+          false
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "이 일정",
+          "모든 일정"
+        ],
+        0,
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "읽기 전용 캘린더(휴일)의 일정을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "읽기 전용으로 열린다",
+      "pass": true,
+      "shot": "07-read-only-holiday.png",
+      "value": [
+        1,
+        true,
+        false,
+        false,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        1,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "(닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장 파일: 로컬 일정만 저장되고(위치 포함) Google 일정은 섞이지 않는다",
+      "value": [
+        [
+          "로컬 일정",
+          "local",
+          "집"
+        ]
+      ],
+      "expect": [
+        [
+          "로컬 일정",
+          "local",
+          "집"
+        ]
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "ical": [
+    {
+      "name": "캘린더 패널 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "처음에는 로컬 캘린더만 있다",
+      "pass": true,
+      "shot": "01-calendar-panel.png",
+      "value": [
+        "내 캘린더"
+      ],
+      "checked": true,
+      "expect": [
+        "내 캘린더"
+      ]
+    },
+    {
+      "name": "Google 캘린더 구역에 연결 버튼(또는 설정 안내)이 있다",
+      "pass": true,
+      "value": [
+        [
+          "Google 캘린더"
+        ],
+        true
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "Google 캘린더"
+        ],
+        true
+      ]
+    },
+    {
+      "name": "(Google 연결 버튼 여부)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "없는 파일 경로 입력",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(추가 시도)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "읽을 수 없는 출처는 사유를 보여 주고 추가하지 않는다",
+      "pass": true,
+      "shot": "02-add-error.png",
+      "value": [
+        1,
+        [
+          "내 캘린더"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        1,
+        [
+          "내 캘린더"
+        ]
+      ]
+    },
+    {
+      "name": ".ics 파일 경로 입력",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(추가)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "캘린더가 추가되고 이름은 파일의 캘린더 이름을 쓴다",
+      "pass": true,
+      "value": [
+        "내 캘린더",
+        "팀 캘린더"
+      ],
+      "checked": true,
+      "expect": [
+        "내 캘린더",
+        "팀 캘린더"
+      ]
+    },
+    {
+      "name": "동기화 상태(시각·일정 수)가 표시된다",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "지원하지 않는 반복 규칙은 경고로 알린다",
+      "pass": true,
+      "shot": "03-calendar-added.png",
+      "value": [
+        "일부만 표시된 일정 1건"
+      ],
+      "checked": true,
+      "expect": [
+        "일부만 표시된 일정 1건"
+      ]
+    },
+    {
+      "name": "패널 닫기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "외부 일정이 달력에 표시된다(시간·종일·반복)",
+      "pass": true,
+      "shot": "04-month-with-ical.png",
+      "value": [
+        true,
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "매주 반복 일정이 여러 번 표시된다",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "여러 날 종일 일정은 2일에 걸친 카드다",
+      "pass": true,
+      "value": 2,
+      "checked": true,
+      "expect": 2
+    },
+    {
+      "name": "오늘의 외부 일정이 브리핑에도 나온다",
+      "pass": true,
+      "value": [
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "외부 일정 카드를 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "읽기 전용으로 열린다(입력 불가, 저장·삭제 없음)",
+      "pass": true,
+      "shot": "05-read-only-event.png",
+      "value": [
+        1,
+        "팀 회의",
+        true,
+        false,
+        false
+      ],
+      "checked": true,
+      "expect": [
+        1,
+        "팀 회의",
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "(닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "원본 파일에 일정이 추가된다(아무것도 누르지 않고 대기)",
+      "pass": true,
+      "checked": false
+    },
+    {
+      "name": "자동 새로고침으로 새 일정이 나타난다",
+      "pass": true,
+      "shot": "06-auto-refreshed.png",
+      "value": [
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true
+      ]
+    },
+    {
+      "name": "원본 파일이 깨진다",
+      "pass": true,
+      "checked": false
+    },
+    {
+      "name": "캘린더 패널에서 새로고침",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(새로고침 클릭)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "실패 사유가 표시된다",
+      "pass": true,
+      "shot": "07-refresh-error.png",
+      "value": 1,
+      "checked": true,
+      "expect": 1
+    },
+    {
+      "name": "(패널 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "실패해도 마지막으로 받은 일정은 계속 표시된다",
+      "pass": true,
+      "value": [
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "캘린더 표시 끄기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(체크 해제)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "표시를 끄면 외부 일정이 사라진다",
+      "pass": true,
+      "value": [
+        false,
+        false
+      ],
+      "checked": true,
+      "expect": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "(다시 체크)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "다시 켜면 돌아온다",
+      "pass": true,
+      "value": [
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true
+      ]
+    },
+    {
+      "name": "재시작 직후(원본은 여전히 깨져 있음) 저장해 둔 일정이 표시된다",
+      "pass": true,
+      "shot": "08-after-restart-cached.png",
+      "value": [
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "원본 파일이 복구된다",
+      "pass": true,
+      "checked": false
+    },
+    {
+      "name": "캘린더 패널에서 새로고침",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(새로고침 클릭)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "복구되면 오류 표시가 사라진다",
+      "pass": true,
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "캘린더 삭제",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(삭제 확인)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "삭제하면 목록과 달력에서 사라진다",
+      "pass": true,
+      "shot": "09-removed.png",
+      "value": [
+        [
+          "내 캘린더"
+        ],
+        [
+          false,
+          false
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "내 캘린더"
+        ],
+        [
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "저장 파일: 외부 일정은 로컬 일정 목록에 섞이지 않고, 삭제한 캘린더는 남지 않는다",
+      "value": [
+        0,
+        [
+          "local"
+        ]
+      ],
+      "expect": [
+        0,
+        [
+          "local"
+        ]
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "issue-calendar": [
+    {
+      "name": "시작: 이슈 없는 달력(로컬 일정만 표시)",
+      "pass": true,
+      "shot": "01-month-before.png",
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "위젯의 \"일감\" 버튼으로 일감 관리 창 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(빈 일감 관리 창)",
+      "pass": true,
+      "shot": "02-issue-window-empty.png",
+      "value": "전체 현황",
+      "checked": true,
+      "expect": "전체 현황"
+    },
+    {
+      "name": "프로젝트 추가 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "프로젝트 입력 후 추가",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "프로젝트가 생기고 키는 대문자로 저장된다",
+      "pass": true,
+      "shot": "03-project-added.png",
+      "value": [
+        [
+          "위젯 개발"
+        ],
+        "위젯 개발",
+        "WCW"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "위젯 개발"
+        ],
+        "위젯 개발",
+        "WCW"
+      ]
+    },
+    {
+      "name": "이슈 1: 추가 대화상자 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 1: 입력 (로그인 화면 구현)",
+      "pass": true,
+      "shot": "04-issue-dialog.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 1: 저장",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 키 WCW-1 이 자동 부여된다",
+      "pass": true,
+      "value": [
+        "WCW-1"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1"
+      ]
+    },
+    {
+      "name": "이슈 2: 추가 대화상자 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 2: 입력 (결제 오류 수정)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 2: 저장",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 3: 추가 대화상자 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 3: 입력 (릴리스 노트 작성)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 3: 저장",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 3건이 목록에 표시된다",
+      "pass": true,
+      "shot": "05-issue-list.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ]
+    },
+    {
+      "name": "일감 관리 창에서 등록한 이슈 3건이 위젯 달력에 일정과 함께 표시된다",
+      "pass": true,
+      "shot": "06-month-with-issues.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ]
+    },
+    {
+      "name": "기간이 있는 이슈(WCW-1, 3일)는 3일에 걸친 카드로 표시된다",
+      "pass": true,
+      "value": 3,
+      "checked": true,
+      "expect": 3
+    },
+    {
+      "name": "기한만 있는 이슈(WCW-2)는 하루짜리 카드로 표시된다",
+      "pass": true,
+      "value": [
+        1
+      ],
+      "checked": true,
+      "expect": [
+        1
+      ]
+    },
+    {
+      "name": "로컬 일정도 그대로 표시된다",
+      "pass": true,
+      "value": [
+        "워크숍",
+        "주간 회의"
+      ],
+      "checked": true,
+      "expect": [
+        "워크숍",
+        "주간 회의"
+      ]
+    },
+    {
+      "name": "주간 달력으로 전환",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "주간 종일 영역에 이슈가 표시된다",
+      "pass": true,
+      "shot": "07-week-with-issues.png",
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "월간 달력으로 복귀",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "달력의 이슈 카드(WCW-2) 클릭",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일정 편집이 아니라 이슈 상세가 위젯에서 열린다",
+      "pass": true,
+      "shot": "08-issue-opened-from-calendar.png",
+      "value": [
+        [
+          "WCW-2"
+        ],
+        "결제 오류 수정"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "WCW-2"
+        ],
+        "결제 오류 수정"
+      ]
+    },
+    {
+      "name": "상태를 완료로 변경 후 저장",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "완료된 이슈는 달력에서 흐리게(취소선) 표시된다",
+      "pass": true,
+      "shot": "09-issue-done.png",
+      "value": [
+        "WCW-2"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-2"
+      ]
+    },
+    {
+      "name": "위젯에서 완료한 이슈가 일감 관리 창에도 완료로 표시된다",
+      "pass": true,
+      "value": [
+        "WCW-2"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-2"
+      ]
+    },
+    {
+      "name": "(프로젝트 설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(달력에 이슈 표시 전환 후 저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "프로젝트의 달력 표시를 끄면 이슈가 사라지고 로컬 일정은 남는다",
+      "pass": true,
+      "shot": "10-project-hidden.png",
+      "value": [
+        0,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        0,
+        true
+      ]
+    },
+    {
+      "name": "(프로젝트 설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(달력에 이슈 표시 전환 후 저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "다시 켜면 이슈가 돌아온다",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3"
+      ]
+    },
+    {
+      "name": "이슈 WCW-3 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 WCW-3 삭제",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "삭제된 이슈는 목록에서 사라진다",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2"
+      ]
+    },
+    {
+      "name": "삭제된 이슈는 달력에서도 사라진다",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2"
+      ]
+    },
+    {
+      "name": "이슈 4: 추가 대화상자 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 4: 입력 (배포 점검)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이슈 4: 저장",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "삭제한 번호는 재사용하지 않는다(새 이슈는 WCW-4)",
+      "pass": true,
+      "shot": "11-issue-list-final.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ]
+    },
+    {
+      "name": "(최종 달력)",
+      "pass": true,
+      "shot": "12-month-final.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ]
+    },
+    {
+      "name": "재시작 후에도 이슈가 달력에 표시된다",
+      "pass": true,
+      "shot": "13-after-restart.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-4"
+      ]
+    },
+    {
+      "name": "재시작 후에도 완료 상태가 유지된다",
+      "pass": true,
+      "value": [
+        "WCW-2"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-2"
+      ]
+    },
+    {
+      "name": "저장 파일: 이슈 3건이 저장되고 일정 목록에는 이슈가 섞이지 않는다",
+      "value": [
+        [
+          "WCW-1",
+          "WCW-2",
+          "WCW-4"
+        ],
+        [
+          "e1",
+          "e2"
+        ],
+        5
+      ],
+      "expect": [
+        [
+          "WCW-1",
+          "WCW-2",
+          "WCW-4"
+        ],
+        [
+          "e1",
+          "e2"
+        ],
+        5
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "issue-links": [
+    {
+      "name": "위젯의 \"일감\" 버튼을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(프로젝트 선택 → WBS)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(WBS 탭)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기본 구조: 버그에는 하위 추가 버튼이 없다",
+      "pass": true,
+      "shot": "01-wbs-default.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-5"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-5"
+      ]
+    },
+    {
+      "name": "(일감 WCW-3 을 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기본 구조: 일감의 상위로는 에픽만 고를 수 있다",
+      "pass": true,
+      "value": [
+        "WCW-1"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1"
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "\"유형 구조\"를 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기본값이 표시된다(에픽: 에픽 외 전부, 스토리: 일감·버그·하위 일감, 일감: 하위 일감, 버그·하위 일감: 없음)",
+      "pass": true,
+      "shot": "02-hierarchy-default.png",
+      "value": [
+        [
+          "story",
+          "task",
+          "bug",
+          "subtask"
+        ],
+        [
+          "task",
+          "bug",
+          "subtask"
+        ],
+        [
+          "subtask"
+        ],
+        [],
+        []
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "story",
+          "task",
+          "bug",
+          "subtask"
+        ],
+        [
+          "task",
+          "bug",
+          "subtask"
+        ],
+        [
+          "subtask"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "name": "(버그 아래 하위 일감, 일감 아래 일감을 허용한다)",
+      "pass": true,
+      "shot": "03-hierarchy-custom.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "바꾼 구조: 버그에도 하위 추가 버튼이 생긴다",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5"
+      ]
+    },
+    {
+      "name": "(일감 WCW-3 을 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "바꾼 구조: 일감의 상위로 다른 일감도 고를 수 있다",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-5"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-5"
+      ]
+    },
+    {
+      "name": "(상위를 WCW-2 로 바꿔 저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일감 아래에 일감이 들어간다",
+      "pass": true,
+      "shot": "04-wbs-custom.png",
+      "value": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.1.1 WCW-3",
+        "1.2 WCW-4",
+        "2 WCW-5"
+      ],
+      "checked": true,
+      "expect": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.1.1 WCW-3",
+        "1.2 WCW-4",
+        "2 WCW-5"
+      ]
+    },
+    {
+      "name": "(유형 구조를 기본값으로 되돌린다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(기본값)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "맞지 않게 된 연결은 지우지 않고 최상위에 오류로 표시한다",
+      "pass": true,
+      "shot": "05-wbs-detached.png",
+      "value": [
+        [
+          "1 WCW-1",
+          "1.1 WCW-2",
+          "1.2 WCW-4",
+          "2 WCW-3",
+          "3 WCW-5"
+        ],
+        [
+          "상위 연결 오류"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "1 WCW-1",
+          "1.1 WCW-2",
+          "1.2 WCW-4",
+          "2 WCW-3",
+          "3 WCW-5"
+        ],
+        [
+          "상위 연결 오류"
+        ]
+      ]
+    },
+    {
+      "name": "(목록 탭)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(WCW-3 을 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "연결 종류 선택지",
+      "pass": true,
+      "value": [
+        "차단됨",
+        "차단함",
+        "다음의 중복",
+        "관련됨"
+      ],
+      "checked": true,
+      "expect": [
+        "차단됨",
+        "차단함",
+        "다음의 중복",
+        "관련됨"
+      ]
+    },
+    {
+      "name": "(WCW-3 은 WCW-2 에 차단됨)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "연결이 표시되고, 차단된 동안 진행 중·완료를 고를 수 없다",
+      "pass": true,
+      "shot": "06-blocked-dialog.png",
+      "value": [
+        [
+          "blocked-by WCW-2"
+        ],
+        [
+          false,
+          true,
+          true
+        ],
+        1
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "blocked-by WCW-2"
+        ],
+        [
+          false,
+          true,
+          true
+        ],
+        1
+      ]
+    },
+    {
+      "name": "설명 칸은 8줄이고, 연결이 있어도 대화상자가 창 안에 들어온다",
+      "pass": true,
+      "value": [
+        8,
+        true,
+        true
+      ],
+      "checked": true,
+      "expect": [
+        8,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "서로를 차단하는 연결은 고를 수 없다(차단함 대상에 WCW-2 가 없다)",
+      "pass": true,
+      "value": false,
+      "checked": true,
+      "expect": false
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "목록에 차단됨 배지가 붙는다",
+      "pass": true,
+      "shot": "07-list-blocked.png",
+      "value": [
+        "차단됨"
+      ],
+      "checked": true,
+      "expect": [
+        "차단됨"
+      ]
+    },
+    {
+      "name": "(목록에서 WCW-3 을 진행 중으로 바꿔 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "상태는 바뀌지 않고 이유가 알림으로 뜬다",
+      "pass": true,
+      "shot": "08-blocked-notice.png",
+      "value": [
+        "todo",
+        true
+      ],
+      "checked": true,
+      "expect": [
+        "todo",
+        true
+      ]
+    },
+    {
+      "name": "(알림 닫기, WCW-2 완료)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "차단 이슈가 끝나면 배지가 사라지고 진행할 수 있다",
+      "pass": true,
+      "value": [],
+      "checked": true,
+      "expect": []
+    },
+    {
+      "name": "(WCW-3 이 진행 중이 됐다)",
+      "pass": true,
+      "value": [
+        "doing",
+        [
+          "1/4 · 25%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "doing",
+        [
+          "1/4 · 25%"
+        ]
+      ]
+    },
+    {
+      "name": "(WCW-5 를 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(WCW-5 는 WCW-3 의 중복)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "중복은 진척도에서 빠지고 배지가 붙는다",
+      "pass": true,
+      "value": [
+        [
+          "1/3 · 33%"
+        ],
+        [
+          "중복"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "1/3 · 33%"
+        ],
+        [
+          "중복"
+        ]
+      ]
+    },
+    {
+      "name": "(원본 WCW-3 을 완료한다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "원본이 끝나면 중복도 함께 완료된다",
+      "pass": true,
+      "shot": "09-duplicate-closed.png",
+      "value": [
+        "done",
+        [
+          "2/3 · 67%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "done",
+        [
+          "2/3 · 67%"
+        ]
+      ]
+    },
+    {
+      "name": "(WCW-4 를 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "다른 프로젝트의 이슈도 연결할 수 있다(프로젝트 키 표시)",
+      "pass": true,
+      "value": [
+        "DOC-1 사용 설명서 (DOC)"
+      ],
+      "checked": true,
+      "expect": [
+        "DOC-1 사용 설명서 (DOC)"
+      ]
+    },
+    {
+      "name": "(DOC-1 과 관련됨)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "관련됨 연결이 표시된다",
+      "pass": true,
+      "shot": "10-relates.png",
+      "value": [
+        "relates DOC-1"
+      ],
+      "checked": true,
+      "expect": [
+        "relates DOC-1"
+      ]
+    },
+    {
+      "name": "(연결 해제)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "해제하면 사라진다",
+      "pass": true,
+      "value": [],
+      "checked": true,
+      "expect": []
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장 파일: 연결 두 개와 기본 유형 구조, 중복 이슈의 완료가 남아 있다",
+      "value": [
+        [
+          "blocks i2>i3",
+          "duplicates i5>i3"
+        ],
+        [],
+        "done"
+      ],
+      "expect": [
+        [
+          "blocks i2>i3",
+          "duplicates i5>i3"
+        ],
+        [],
+        "done"
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "issue-window": [
+    {
+      "name": "위젯의 \"일감\" 버튼을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "별도 창이 열리고 전체 현황에 프로젝트가 표시된다",
+      "pass": true,
+      "shot": "01-overview.png",
+      "value": [
+        "WinCal 일감 관리",
+        "전체 현황",
+        [
+          "위젯 개발",
+          "문서 정리"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "WinCal 일감 관리",
+        "전체 현황",
+        [
+          "위젯 개발",
+          "문서 정리"
+        ]
+      ]
+    },
+    {
+      "name": "프로젝트별 진척도와 남은 기간, 지연이 표시된다",
+      "pass": true,
+      "value": [
+        [
+          "1/4 · 25%",
+          "0/1 · 0%"
+        ],
+        [
+          "D-10",
+          "-"
+        ],
+        [
+          "지연"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "1/4 · 25%",
+          "0/1 · 0%"
+        ],
+        [
+          "D-10",
+          "-"
+        ],
+        [
+          "지연"
+        ]
+      ]
+    },
+    {
+      "name": "상태별 이슈 수와 기한 지난 수(할 일·진행 중·완료·기한 지남)",
+      "pass": true,
+      "value": [
+        "3",
+        "1",
+        "1",
+        "1"
+      ],
+      "checked": true,
+      "expect": [
+        "3",
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "모든 프로젝트의 남은 이슈가 기한순으로 나온다(완료·에픽 제외)",
+      "pass": true,
+      "value": [
+        "WCW-4",
+        "WCW-3",
+        "DOC-1",
+        "WCW-5",
+        "WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-4",
+        "WCW-3",
+        "DOC-1",
+        "WCW-5",
+        "WCW-6"
+      ]
+    },
+    {
+      "name": "프로젝트 선택",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "프로젝트 머리: 이름·남은 기간·진척도·지연",
+      "pass": true,
+      "value": [
+        "위젯 개발",
+        [
+          "D-10"
+        ],
+        [
+          "1/4 · 25%"
+        ],
+        [
+          "지연"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "위젯 개발",
+        [
+          "D-10"
+        ],
+        [
+          "1/4 · 25%"
+        ],
+        [
+          "지연"
+        ]
+      ]
+    },
+    {
+      "name": "보기는 목록·보드·WBS 세 가지이고 목록이 먼저 열린다",
+      "pass": true,
+      "value": [
+        [
+          "목록",
+          "보드",
+          "WBS"
+        ],
+        [
+          "목록"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "목록",
+          "보드",
+          "WBS"
+        ],
+        [
+          "목록"
+        ]
+      ]
+    },
+    {
+      "name": "목록은 계층 없이 키 순서로 모든 이슈를 보여 준다",
+      "pass": true,
+      "shot": "02-list.png",
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5",
+        "WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-4",
+        "WCW-5",
+        "WCW-6"
+      ]
+    },
+    {
+      "name": "(기한 열 머리를 눌러 정렬)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기한순으로 정렬되고 기한 없는 이슈는 뒤로 간다",
+      "pass": true,
+      "value": [
+        "WCW-4",
+        "WCW-3",
+        "WCW-5",
+        "WCW-1",
+        "WCW-2",
+        "WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-4",
+        "WCW-3",
+        "WCW-5",
+        "WCW-1",
+        "WCW-2",
+        "WCW-6"
+      ]
+    },
+    {
+      "name": "(한 번 더 눌러 내림차순)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "내림차순에서도 기한 없는 이슈는 뒤에 있다",
+      "pass": true,
+      "value": [
+        "WCW-5",
+        "WCW-3",
+        "WCW-4"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-5",
+        "WCW-3",
+        "WCW-4"
+      ]
+    },
+    {
+      "name": "(키 순서로 복귀)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "제목 검색",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "검색 결과만 표시된다",
+      "pass": true,
+      "value": [
+        [
+          "WCW-2",
+          "WCW-3"
+        ],
+        [
+          "2 / 6건"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "WCW-2",
+          "WCW-3"
+        ],
+        [
+          "2 / 6건"
+        ]
+      ]
+    },
+    {
+      "name": "(상태 필터: 진행 중)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "검색과 상태 필터가 함께 적용된다",
+      "pass": true,
+      "shot": "03-list-filter.png",
+      "value": [
+        "WCW-3"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-3"
+      ]
+    },
+    {
+      "name": "(필터 해제)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(우선순위 필터: 높음)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "우선순위로 거를 수 있다",
+      "pass": true,
+      "value": [
+        "WCW-4"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-4"
+      ]
+    },
+    {
+      "name": "(필터 해제 후 WBS 보기로 전환)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "WBS 번호와 계층 순서로 이슈가 표시된다",
+      "pass": true,
+      "shot": "04-wbs.png",
+      "value": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-3",
+        "1.3 WCW-4",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-3",
+        "1.3 WCW-4",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ]
+    },
+    {
+      "name": "하위가 있는 이슈는 하위로부터 계산한 진척도를 보여 준다",
+      "pass": true,
+      "value": [
+        "33%",
+        "0%"
+      ],
+      "checked": true,
+      "expect": [
+        "33%",
+        "0%"
+      ]
+    },
+    {
+      "name": "WCW-4 를 위로 옮긴다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "형제 안에서 순서가 바뀌고 번호가 다시 매겨진다",
+      "pass": true,
+      "value": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ]
+    },
+    {
+      "name": "WCW-3 에 하위 이슈 추가",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "유형은 하위 일감, 상위는 WCW-3 으로 채워진다",
+      "pass": true,
+      "value": [
+        "subtask",
+        "WCW-3 주간 보기"
+      ],
+      "checked": true,
+      "expect": [
+        "subtask",
+        "WCW-3 주간 보기"
+      ]
+    },
+    {
+      "name": "(제목·추정 시간 입력)",
+      "pass": true,
+      "shot": "05-add-child.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "새 이슈가 WCW-3 아래 1.3.1 로 들어간다",
+      "pass": true,
+      "value": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "1.3.1 WCW-7",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ],
+      "checked": true,
+      "expect": [
+        "1 WCW-1",
+        "1.1 WCW-2",
+        "1.2 WCW-4",
+        "1.3 WCW-3",
+        "1.3.1 WCW-7",
+        "2 WCW-5",
+        "2.1 WCW-6"
+      ]
+    },
+    {
+      "name": "추정 시간이 진척도 가중치로 쓰인다(1/6 → 17%)",
+      "pass": true,
+      "value": [
+        "1/4 · 17%"
+      ],
+      "checked": true,
+      "expect": [
+        "1/4 · 17%"
+      ]
+    },
+    {
+      "name": "하위 일감(WCW-6)을 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "상위 이슈는 유형 구조가 허용하는 이슈만 고를 수 있다(하위 일감: 에픽·일감, 버그 제외)",
+      "pass": true,
+      "value": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-5"
+      ],
+      "checked": true,
+      "expect": [
+        "WCW-1",
+        "WCW-2",
+        "WCW-3",
+        "WCW-5"
+      ]
+    },
+    {
+      "name": "(유형을 일감으로 바꿔 본다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "유형을 바꾸면 후보가 에픽으로 바뀌고 맞지 않는 상위는 풀린다",
+      "pass": true,
+      "value": [
+        [
+          "WCW-1"
+        ],
+        ""
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "WCW-1"
+        ],
+        ""
+      ]
+    },
+    {
+      "name": "(취소)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "표에서 WCW-7 상태를 완료로 바꾼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "진척도가 바로 갱신된다(4/6 → 67%)",
+      "pass": true,
+      "value": [
+        [
+          "2/4 · 67%"
+        ],
+        [
+          "80%",
+          "100%",
+          "0%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "2/4 · 67%"
+        ],
+        [
+          "80%",
+          "100%",
+          "0%"
+        ]
+      ]
+    },
+    {
+      "name": "위젯 브리핑에도 바로 반영된다(창 사이 갱신)",
+      "pass": true,
+      "value": "2/4 · 67%",
+      "checked": true,
+      "expect": "2/4 · 67%"
+    },
+    {
+      "name": "보드로 전환",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "상태별 열에 카드가 나뉜다(에픽 제외)",
+      "pass": true,
+      "shot": "06-board.png",
+      "value": [
+        "할 일 3",
+        "진행 중 1",
+        "완료 2"
+      ],
+      "checked": true,
+      "expect": [
+        "할 일 3",
+        "진행 중 1",
+        "완료 2"
+      ]
+    },
+    {
+      "name": "WCW-4 를 진행 중으로 옮긴다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "카드가 옆 열로 이동한다",
+      "pass": true,
+      "value": [
+        "할 일 2",
+        "진행 중 2",
+        "완료 2"
+      ],
+      "checked": true,
+      "expect": [
+        "할 일 2",
+        "진행 중 2",
+        "완료 2"
+      ]
+    },
+    {
+      "name": "위젯 브리핑에서 지연 이슈(WCW-4)를 완료 처리한다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "위젯에서 바꾼 내용이 일감 관리 창에 바로 반영된다",
+      "pass": true,
+      "shot": "07-board-after-widget.png",
+      "value": [
+        "할 일 2",
+        "진행 중 1",
+        "완료 3"
+      ],
+      "checked": true,
+      "expect": [
+        "할 일 2",
+        "진행 중 1",
+        "완료 3"
+      ]
+    },
+    {
+      "name": "위젯 달력에도 완료로 표시된다",
+      "pass": true,
+      "shot": "08-widget.png",
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "프로젝트 설정 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "키는 바꿀 수 없다",
+      "pass": true,
+      "value": [
+        "WCW",
+        true
+      ],
+      "checked": true,
+      "expect": [
+        "WCW",
+        true
+      ]
+    },
+    {
+      "name": "(이름·종료 목표일 변경)",
+      "pass": true,
+      "shot": "09-project-settings.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "이름과 남은 기간이 바뀐다",
+      "pass": true,
+      "value": [
+        "위젯 개발 2차",
+        [
+          "D-20"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "위젯 개발 2차",
+        [
+          "D-20"
+        ]
+      ]
+    },
+    {
+      "name": "위젯 브리핑의 프로젝트 이름도 바뀐다",
+      "pass": true,
+      "value": "위젯 개발 2차",
+      "checked": true,
+      "expect": "위젯 개발 2차"
+    },
+    {
+      "name": "프로젝트 추가 열기",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(이미 있는 키 입력)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "쓰고 있는 키로는 만들 수 없다",
+      "pass": true,
+      "value": [
+        true,
+        [
+          "이미 사용 중인 키입니다."
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        [
+          "이미 사용 중인 키입니다."
+        ]
+      ]
+    },
+    {
+      "name": "(다른 키로 추가)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "새 프로젝트가 목록에 생기고 선택된다",
+      "pass": true,
+      "value": [
+        [
+          "위젯 개발 2차",
+          "문서 정리",
+          "운영"
+        ],
+        "운영"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "위젯 개발 2차",
+          "문서 정리",
+          "운영"
+        ],
+        "운영"
+      ]
+    },
+    {
+      "name": "(WBS 보기로 전환)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(이슈 추가)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(제목 입력 후 저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "새 프로젝트의 첫 이슈 키는 OPS-1",
+      "pass": true,
+      "value": [
+        "1 OPS-1"
+      ],
+      "checked": true,
+      "expect": [
+        "1 OPS-1"
+      ]
+    },
+    {
+      "name": "\"문서 정리\" 프로젝트 선택",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(프로젝트 설정)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(프로젝트 삭제)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "함께 지워지는 이슈 수를 알리고 한 번 더 확인한다",
+      "pass": true,
+      "shot": "10-delete-confirm.png",
+      "value": [
+        "프로젝트와 이슈 1개가 모두 삭제되며 되돌릴 수 없습니다."
+      ],
+      "checked": true,
+      "expect": [
+        "프로젝트와 이슈 1개가 모두 삭제되며 되돌릴 수 없습니다."
+      ]
+    },
+    {
+      "name": "(삭제 확인)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "프로젝트가 사라지고 전체 현황으로 돌아간다",
+      "pass": true,
+      "shot": "11-overview-final.png",
+      "value": [
+        [
+          "위젯 개발 2차",
+          "운영"
+        ],
+        "전체 현황",
+        false
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "위젯 개발 2차",
+          "운영"
+        ],
+        "전체 현황",
+        false
+      ]
+    },
+    {
+      "name": "재시작 후 \"일감\" 버튼을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 프로젝트가 유지된다",
+      "pass": true,
+      "value": [
+        "위젯 개발 2차",
+        "운영"
+      ],
+      "checked": true,
+      "expect": [
+        "위젯 개발 2차",
+        "운영"
+      ]
+    },
+    {
+      "name": "(프로젝트 선택 후 WBS 보기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(WBS)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 순서·상위·상태가 유지된다",
+      "pass": true,
+      "shot": "12-after-restart.png",
+      "value": [
+        [
+          "1 WCW-1",
+          "1.1 WCW-2",
+          "1.2 WCW-4",
+          "1.3 WCW-3",
+          "1.3.1 WCW-7",
+          "2 WCW-5",
+          "2.1 WCW-6"
+        ],
+        [
+          "3/4 · 83%"
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "1 WCW-1",
+          "1.1 WCW-2",
+          "1.2 WCW-4",
+          "1.3 WCW-3",
+          "1.3.1 WCW-7",
+          "2 WCW-5",
+          "2.1 WCW-6"
+        ],
+        [
+          "3/4 · 83%"
+        ]
+      ]
+    },
+    {
+      "name": "저장 파일: 프로젝트 삭제 시 이슈도 지워지고, 새 이슈의 상위·추정 시간이 저장된다",
+      "value": [
+        [
+          "WCW",
+          "OPS"
+        ],
+        [
+          "OPS-1",
+          "WCW-1",
+          "WCW-2",
+          "WCW-3",
+          "WCW-4",
+          "WCW-5",
+          "WCW-6",
+          "WCW-7"
+        ],
+        "i3",
+        3,
+        "subtask"
+      ],
+      "expect": [
+        [
+          "WCW",
+          "OPS"
+        ],
+        [
+          "OPS-1",
+          "WCW-1",
+          "WCW-2",
+          "WCW-3",
+          "WCW-4",
+          "WCW-5",
+          "WCW-6",
+          "WCW-7"
+        ],
+        "i3",
+        3,
+        "subtask"
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "settings": [
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "불투명도 수치가 % 로 표시된다(기본 72%)",
+      "pass": true,
+      "value": [
+        "72%"
+      ],
+      "checked": true,
+      "expect": [
+        "72%"
+      ]
+    },
+    {
+      "name": "툴팁은 평소에는 숨겨져 있다",
+      "pass": true,
+      "value": "0",
+      "checked": true,
+      "expect": "0"
+    },
+    {
+      "name": "불투명도를 50% 로 바꾼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "조절하는 동안 툴팁이 보이고 수치가 따라 바뀐다",
+      "pass": true,
+      "shot": "01-opacity-tooltip.png",
+      "value": [
+        [
+          "50%"
+        ],
+        "1",
+        "0.5"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "50%"
+        ],
+        "1",
+        "0.5"
+      ]
+    },
+    {
+      "name": "기본 캘린더로 고를 수 있는 것은 자동과, 일정을 만들 수 있는 캘린더다",
+      "pass": true,
+      "value": [
+        "자동 (Google 기본 캘린더 우선)",
+        "내 캘린더 (이 PC)",
+        "me@example.com",
+        "업무"
+      ],
+      "checked": true,
+      "expect": [
+        "자동 (Google 기본 캘린더 우선)",
+        "내 캘린더 (이 PC)",
+        "me@example.com",
+        "업무"
+      ]
+    },
+    {
+      "name": "처음에는 자동이다",
+      "pass": true,
+      "value": "",
+      "checked": true,
+      "expect": ""
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(오늘 칸을 눌러 새 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "자동이면 새 일정은 Google 기본 캘린더에 만든다",
+      "pass": true,
+      "value": "google/me@example.com",
+      "checked": true,
+      "expect": "google/me@example.com"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(기본 캘린더를 local 로)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(기본 캘린더 선택 화면)",
+      "pass": true,
+      "shot": "02-default-calendar.png",
+      "value": "local",
+      "checked": true,
+      "expect": "local"
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(오늘 칸을 눌러 새 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기본 캘린더를 이 PC 로 정하면 새 일정이 로컬 캘린더로 열린다",
+      "pass": true,
+      "shot": "03-new-event-local.png",
+      "value": [
+        "local",
+        0
+      ],
+      "checked": true,
+      "expect": [
+        "local",
+        0
+      ]
+    },
+    {
+      "name": "기본 캘린더가 있어도 일정마다 다른 캘린더를 고를 수 있다",
+      "pass": true,
+      "value": "google/me@example.com",
+      "checked": true,
+      "expect": "google/me@example.com"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(기본 캘린더를 google/work@group.calendar.google.com 로)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(오늘 칸을 눌러 새 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "기본 캘린더를 업무(Google)로 정하면 새 일정이 그 캘린더로 열린다",
+      "pass": true,
+      "value": "google/work@group.calendar.google.com",
+      "checked": true,
+      "expect": "google/work@group.calendar.google.com"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(치과 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "오전/오후 표기: 시각 입력이 오전/오후·시·분 칸이다",
+      "pass": true,
+      "shot": "04-time-12h.png",
+      "value": [
+        [
+          "period",
+          "hour",
+          "minute"
+        ],
+        [
+          "오후",
+          "2",
+          "00"
+        ],
+        "14:00"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "period",
+          "hour",
+          "minute"
+        ],
+        [
+          "오후",
+          "2",
+          "00"
+        ],
+        "14:00"
+      ]
+    },
+    {
+      "name": "브라우저 시간 입력(Windows 표기를 따름)은 쓰지 않는다",
+      "pass": true,
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "오전으로 바꾸면 2시(02:00)가 된다",
+      "pass": true,
+      "value": "02:00",
+      "checked": true,
+      "expect": "02:00"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "시간 표기를 24시간으로 바꾼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(치과 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "24시간 표기: 오전/오후 칸이 없고 시가 00~23 이다",
+      "pass": true,
+      "shot": "05-time-24h.png",
+      "value": [
+        [
+          [
+            "hour",
+            "minute"
+          ],
+          [
+            "14",
+            "00"
+          ],
+          "14:00"
+        ],
+        24,
+        "00"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          [
+            "hour",
+            "minute"
+          ],
+          [
+            "14",
+            "00"
+          ],
+          "14:00"
+        ],
+        24,
+        "00"
+      ]
+    },
+    {
+      "name": "시작을 16:30, 종료를 17:00 으로 바꾼다",
+      "pass": true,
+      "value": [
+        "16:30",
+        "17:00"
+      ],
+      "checked": true,
+      "expect": [
+        "16:30",
+        "17:00"
+      ]
+    },
+    {
+      "name": "(저장)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "달력의 일정 시각도 24시간으로 표시된다",
+      "pass": true,
+      "shot": "06-saved-24h.png",
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 설정이 유지된다(불투명도·기본 캘린더)",
+      "pass": true,
+      "value": [
+        [
+          "50%"
+        ],
+        "google/work@group.calendar.google.com"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "50%"
+        ],
+        "google/work@group.calendar.google.com"
+      ]
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(오늘 칸을 눌러 새 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 새 일정이 기본 캘린더로 열린다",
+      "pass": true,
+      "value": "google/work@group.calendar.google.com",
+      "checked": true,
+      "expect": "google/work@group.calendar.google.com"
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(치과 일정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 24시간 칸으로 열리고 바꾼 시각이 들어 있다",
+      "pass": true,
+      "value": [
+        [
+          "hour",
+          "minute"
+        ],
+        [
+          "16",
+          "30"
+        ],
+        "16:30"
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "hour",
+          "minute"
+        ],
+        [
+          "16",
+          "30"
+        ],
+        "16:30"
+      ]
+    },
+    {
+      "name": "(일정 편집 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장 파일: 불투명도·기본 캘린더·시간 표기와 바꾼 일정 시각이 저장된다",
+      "value": [
+        0.5,
+        "google/work@group.calendar.google.com",
+        false,
+        "2026-12-29T16:30",
+        "2026-12-29T17:00"
+      ],
+      "expect": [
+        0.5,
+        "google/work@group.calendar.google.com",
+        false,
+        "2026-12-29T16:30",
+        "2026-12-29T17:00"
+      ],
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "theme": [
+    {
+      "name": "기본 테마는 다크다",
+      "pass": true,
+      "value": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ],
+      "checked": true,
+      "expect": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ]
+    },
+    {
+      "name": "설정을 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "설정에 테마 선택이 있다",
+      "pass": true,
+      "value": [
+        "다크",
+        "라이트",
+        "시스템"
+      ],
+      "checked": true,
+      "expect": [
+        "다크",
+        "라이트",
+        "시스템"
+      ]
+    },
+    {
+      "name": "라이트를 고른다",
+      "pass": true,
+      "shot": "01-settings-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "위젯이 라이트 테마로 바뀐다",
+      "pass": true,
+      "value": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ],
+      "checked": true,
+      "expect": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ]
+    },
+    {
+      "name": "설정을 닫는다",
+      "pass": true,
+      "shot": "02-widget-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(주간 보기)",
+      "pass": true,
+      "shot": "03-widget-week-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(월간 복귀)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일감 관리 창을 연다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일감 관리 창도 라이트 테마로 열린다",
+      "pass": true,
+      "shot": "04-issues-overview-light.png",
+      "value": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ],
+      "checked": true,
+      "expect": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ]
+    },
+    {
+      "name": "(프로젝트 목록)",
+      "pass": true,
+      "shot": "05-issues-list-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(보드)",
+      "pass": true,
+      "shot": "06-issues-board-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(WBS)",
+      "pass": true,
+      "shot": "07-issues-wbs-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(이슈 추가 대화상자)",
+      "pass": true,
+      "shot": "08-issues-dialog-light.png",
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(대화상자 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(위젯 설정을 다시 연다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "다크로 되돌린다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "위젯이 다크로 돌아온다",
+      "pass": true,
+      "value": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ],
+      "checked": true,
+      "expect": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ]
+    },
+    {
+      "name": "열려 있는 일감 관리 창도 함께 다크로 바뀐다",
+      "pass": true,
+      "value": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ],
+      "checked": true,
+      "expect": [
+        "dark",
+        "#1b1f22",
+        "#e6eaed"
+      ]
+    },
+    {
+      "name": "다시 라이트로 바꾼다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정을 닫는다)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "일감 관리 창이 다시 라이트가 된다",
+      "pass": true,
+      "value": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ],
+      "checked": true,
+      "expect": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ]
+    },
+    {
+      "name": "처리되지 않은 오류를 일으킨다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "오류 내용이 알림으로 표시된다",
+      "pass": true,
+      "shot": "09-error-notice.png",
+      "value": [
+        "Error: 저장 실패 시험"
+      ],
+      "checked": true,
+      "expect": [
+        "Error: 저장 실패 시험"
+      ]
+    },
+    {
+      "name": "같은 오류가 또 나도 알림은 하나다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(알림 수)",
+      "pass": true,
+      "value": 1,
+      "checked": true,
+      "expect": 1
+    },
+    {
+      "name": "알림을 닫는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "알림이 사라지고 화면은 그대로다",
+      "pass": true,
+      "value": [
+        0,
+        1
+      ],
+      "checked": true,
+      "expect": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "재시작 후에도 라이트 테마가 유지된다",
+      "pass": true,
+      "shot": "10-after-restart.png",
+      "value": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ],
+      "checked": true,
+      "expect": [
+        "light",
+        "#ffffff",
+        "#1a1f1c"
+      ]
+    },
+    {
+      "name": "저장 파일: 테마 설정이 저장된다",
+      "value": "light",
+      "expect": "light",
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "update": [
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "설정에 현재 버전과 업데이트 확인 버튼, 자동 업데이트 항목이 있다",
+      "pass": true,
+      "shot": "01-settings-update.png",
+      "value": [
+        [
+          "버전 0.1.0",
+          "자동 업데이트"
+        ],
+        [
+          [
+            "updateCheck",
+            false
+          ]
+        ],
+        false
+      ],
+      "checked": true,
+      "expect": [
+        [
+          "버전 0.1.0",
+          "자동 업데이트"
+        ],
+        [
+          [
+            "updateCheck",
+            false
+          ]
+        ],
+        false
+      ]
+    },
+    {
+      "name": "아직 확인 전이다",
+      "pass": true,
+      "value": "아직 확인하지 않았습니다.",
+      "checked": true,
+      "expect": "아직 확인하지 않았습니다."
+    },
+    {
+      "name": "업데이트 확인을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "새 버전이 있으면 알려 주고, 자동 업데이트가 꺼져 있으면 받기 버튼을 보여 준다",
+      "pass": true,
+      "shot": "02-update-available.png",
+      "value": [
+        "새 버전 9.9.9 이(가) 있습니다.",
+        [
+          [
+            "updateDownload",
+            false
+          ]
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "새 버전 9.9.9 이(가) 있습니다.",
+        [
+          [
+            "updateDownload",
+            false
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "받기 전에는 상단 바에 업데이트 버튼이 없다",
+      "pass": true,
+      "value": 0,
+      "checked": true,
+      "expect": 0
+    },
+    {
+      "name": "업데이트 받기를 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "받는 동안 진행률을 보여 주고 확인 버튼은 누를 수 없다",
+      "pass": true,
+      "shot": "03-update-downloading.png",
+      "value": [
+        "새 버전 9.9.9 받는 중… 50%",
+        [
+          [
+            "updateCheck",
+            true
+          ]
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "새 버전 9.9.9 받는 중… 50%",
+        [
+          [
+            "updateCheck",
+            true
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "다 받으면 다시 시작해 설치 버튼이 나온다",
+      "pass": true,
+      "shot": "04-update-ready.png",
+      "value": [
+        "새 버전 9.9.9 을(를) 받았습니다. 다시 시작하면 설치됩니다.",
+        [
+          [
+            "updateInstall",
+            false
+          ]
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "새 버전 9.9.9 을(를) 받았습니다. 다시 시작하면 설치됩니다.",
+        [
+          [
+            "updateInstall",
+            false
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "받아 두면 상단 바에 업데이트 버튼이 나타난다",
+      "pass": true,
+      "shot": "05-toolbar-update.png",
+      "value": [
+        "업데이트"
+      ],
+      "checked": true,
+      "expect": [
+        "업데이트"
+      ]
+    },
+    {
+      "name": "상단 바의 업데이트 버튼을 누른다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "설정이 열리고 설치 버튼이 보인다",
+      "pass": true,
+      "value": 1,
+      "checked": true,
+      "expect": 1
+    },
+    {
+      "name": "자동 업데이트를 켠다",
+      "pass": true,
+      "value": true,
+      "checked": true,
+      "expect": true
+    },
+    {
+      "name": "(라이트 테마로)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "라이트 테마에서도 업데이트 항목이 보인다",
+      "pass": true,
+      "shot": "06-update-light.png",
+      "value": 1,
+      "checked": true,
+      "expect": 1
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(설정 열기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "재시작 후에도 자동 업데이트 설정이 유지된다",
+      "pass": true,
+      "value": [
+        true,
+        "아직 확인하지 않았습니다."
+      ],
+      "checked": true,
+      "expect": [
+        true,
+        "아직 확인하지 않았습니다."
+      ]
+    },
+    {
+      "name": "자동 업데이트가 켜져 있으면 확인만 눌러도 이어서 받는다",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "(받기까지 끝난다)",
+      "pass": true,
+      "value": [
+        "새 버전 9.9.9 을(를) 받았습니다. 다시 시작하면 설치됩니다.",
+        [
+          [
+            "updateInstall",
+            false
+          ]
+        ]
+      ],
+      "checked": true,
+      "expect": [
+        "새 버전 9.9.9 을(를) 받았습니다. 다시 시작하면 설치됩니다.",
+        [
+          [
+            "updateInstall",
+            false
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "(설정 닫기)",
+      "pass": true,
+      "value": true,
+      "checked": false
+    },
+    {
+      "name": "저장 파일: 자동 업데이트 설정이 저장된다",
+      "value": true,
+      "expect": true,
+      "checked": true,
+      "pass": true
+    }
+  ]
+}

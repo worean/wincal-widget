@@ -611,6 +611,81 @@ input[type='checkbox'] {
   gap: 6px;
 }
 
+/* 설정 안의 묶음(업데이트): 위 항목들과 선으로 나눈다 */
+.set-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.update-status {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.update-status.is-error {
+  color: var(--danger);
+}
+
+.btn.update-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.set-select {
+  min-width: 0;
+  max-width: 190px;
+}
+
+/* 시각 입력(TimeField): 오전/오후·시·분 선택 칸 */
+.time-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dialog .time-field select {
+  padding-left: var(--space-1);
+  padding-right: 0;
+}
+
+/* 슬라이더 값 툴팁: 손잡이 위에, 올려놓거나 조절하는 동안만 보인다. */
+.range-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.range-tip input[type='range'] {
+  margin: 0;
+}
+
+.range-tip-bubble {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  /* 손잡이 중심: 손잡이 폭(space-4)만큼 줄어든 구간 안에서 움직인다 */
+  left: calc(var(--pos) * (100% - var(--space-4)) + var(--space-2));
+  transform: translateX(-50%);
+  padding: 0 var(--space-2);
+  background: var(--surface-300);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.range-tip:hover .range-tip-bubble,
+.range-tip:focus-within .range-tip-bubble {
+  opacity: 1;
+}
+
 .swatches {
   display: flex;
   flex-wrap: wrap;
@@ -980,10 +1055,40 @@ input[type='checkbox'] {
   text-overflow: ellipsis;
 }
 
-.brief-late {
+/* 기한(issues/Due.tsx): 3일 이내 warning, 지나면 날짜와 "D+n 초과"를 danger 로. 일감 관리 창과 브리핑이 함께 쓴다. */
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.due-tail {
+  font-weight: 500;
+}
+
+.due-warning {
+  color: var(--warning);
+}
+
+.due-danger {
+  color: var(--danger);
+}
+
+.brief-open .due {
   flex: none;
-  color: var(--sun);
+  gap: var(--space-1);
   font-size: 11px;
+}
+
+.brief-open .due:not(.due-warning):not(.due-danger) {
+  color: var(--ink-muted);
+}
+
+/* 오늘 완료한 이슈: 취소선 + 흐린 글자 */
+.brief-row.is-done .brief-title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
 }
 
 .project-period {
@@ -1369,6 +1474,26 @@ html[data-window='issues'] .error-screen {
 
 .issue-dialog {
   width: min(440px, calc(100% - 32px));
+  gap: var(--space-2);
+}
+
+/* 설명(8줄)에 자리를 주려고 나머지 입력 칸은 촘촘하게 둔다. */
+.issue-dialog .field-grid {
+  gap: var(--space-1) var(--space-2);
+}
+
+.issue-dialog .field-grid label {
+  gap: 0;
+}
+
+.issue-dialog .field-grid :is(select, input) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* 창이 낮아 대화상자가 스크롤돼도 설명 칸이 8줄보다 줄지 않게 한다. */
+.issue-dialog textarea {
+  flex: none;
 }
 
 .links {

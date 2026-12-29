@@ -26,7 +26,7 @@ export interface WindowBounds {
   height: number
 }
 
-interface StoreFile extends Omit<AppData, 'external' | 'google'> {
+interface StoreFile extends Omit<AppData, 'external' | 'google' | 'update'> {
   window?: WindowBounds
   /** 일감 관리 창의 위치·크기 */
   issueWindow?: WindowBounds
@@ -126,7 +126,7 @@ function persist(): void {
 
 export const store = {
   /** 외부 일정(external)은 sync/manager 가 채운다. */
-  data(): Omit<AppData, 'external' | 'google'> {
+  data(): Omit<AppData, 'external' | 'google' | 'update'> {
     const { settings, calendars, events, projects, issues, links } = get()
     return { settings, calendars, events, projects, issues, links }
   },

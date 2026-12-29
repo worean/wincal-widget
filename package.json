@@ -1,6 +1,6 @@
 {
   "name": "wincal-widget",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "배경화면 달력 · 일정 · 일감 관리 위젯",
   "main": "./out/main/index.js",
   "private": true,
@@ -13,11 +13,13 @@
     "e2e": "electron-vite build && node e2e/index.mjs",
     "icon": "node scripts/make-icon.mjs",
     "pack": "electron-vite build && electron-builder --win --x64 --dir",
-    "dist": "electron-vite build && electron-builder --win --x64",
+    "dist": "electron-vite build && electron-builder --win --x64 --publish never",
+    "release": "electron-vite build && electron-builder --win --x64 --publish always",
     "menu-icons": "electron scripts/make-menu-icons.cjs",
     "check-install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-install.ps1"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "koffi": "^3.5.1"
   },
   "devDependencies": {

@@ -276,7 +276,7 @@ export function IssueDialog({ issue, isNew, projects, issues, hierarchy, links, 
         <textarea
           name="description"
           placeholder="설명"
-          rows={2}
+          rows={8}
           value={draft.description ?? ''}
           onChange={(e) => patch({ description: e.target.value })}
         />

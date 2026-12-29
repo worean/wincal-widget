@@ -319,26 +319,6 @@ html[data-window='issues'] body {
   height: 32px;
 }
 
-/* 기한: 3일 이내 warning, 지나면 "D+n 초과"를 danger 로 */
-.due {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.due-tail {
-  font-weight: 500;
-}
-
-.due-warning {
-  color: var(--warning);
-}
-
-.due-danger .due-tail {
-  color: var(--danger);
-}
-
 .priority-highest,
 .priority-high {
   color: var(--danger);

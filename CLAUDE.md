@@ -9,8 +9,9 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - `npm test` — vitest (`scripts/test.mjs` 래퍼)
 - `npm run build` — `out/` 에 빌드, `npm start` 로 빌드 결과 실행
 - `npm run pack` — `dist/win-unpacked` 에 패키징(설치 없음). `npm run dist` — NSIS 설치 파일 생성. 설정은 `electron-builder.yml`
+- `npm run release` — 빌드해서 GitHub 릴리스에 올린다(`GH_TOKEN` 필요). 보통은 `v<버전>` 태그를 푸시해 GitHub Actions(`.github/workflows/release.yml`)가 하게 한다. `npm run dist` 는 올리지 않는다
 - `npm run check-install [-- -Uninstall]` — `dist/` 의 설치 파일을 이 PC 에 조용히 설치해 확인(`scripts/check-install.ps1`, 임시 데이터로 실행). `-Uninstall` 이면 제거까지 확인. 방법은 `README.md` "설치 파일 만들기"
-- `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`, `ical`, `issue-window`, `theme`, `google-event`, `filter`, `drag`, `event-drag`, `issue-links`
+- `npm run e2e -- <시나리오> [결과 폴더]` — 빌드 후 실제 앱을 임시 데이터로 띄워 시나리오를 실행(화면 캡처 + `results.json`). 시나리오: `issue-calendar`, `briefing`, `ical`, `issue-window`, `theme`, `google-event`, `filter`, `drag`, `event-drag`, `issue-links`, `settings`, `update`
 
 코드를 바꾸면 `typecheck` 와 `test` 를 통과시킨 뒤 끝낸다.
 테스트는 반드시 `npm test` 로 실행한다. `npx vitest` 를 직접 실행하면 작업 폴더의 드라이브 문자가 소문자(`d:\\...`)일 때 모든 테스트가 "Cannot read properties of undefined (reading 'config')" 로 실패한다(`scripts/test.mjs` 가 보정).
@@ -21,6 +22,7 @@ Windows 배경화면 달력·일정·일감 관리 위젯. Electron + React + Ty
 - 전체 구조·공통 규약: `docs/architecture.md`
 - 기능을 추가·변경하면 같은 작업 안에서 해당 문서의 추적표(상태·코드·테스트)를 갱신한다.
 - 프로젝트 소개·구조·실행 방법: `README.md`
+- Git·버전 관리 규칙(커밋, 버전 올리기, 릴리스 태그): `.claude/rules/git.md`
 
 ## 규칙
 
