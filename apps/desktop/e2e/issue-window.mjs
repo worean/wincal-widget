@@ -38,6 +38,11 @@ export default function scenario({ day }) {
   const wbs = `t.all('.wbs-row').map((r) => r.querySelector('.wbs-no').textContent + ' ' + r.dataset.key)`
   const header = `[t.q('.project-header h1').textContent, t.text('.header-dday'), t.text('.header-progress-text'), t.text('.project-header .badge')]`
   const listKeys = `t.all('.list-table .issue-tr').map((r) => r.dataset.key)`
+  // 목록의 열 너비(제목 제외): 키·유형·상태·우선순위·시작일·기한·추정
+  const listWidths = `t.all('.list-table th:not(.col-title)').map((h) => Math.round(h.getBoundingClientRect().width))`
+  const LIST_WIDTHS = [88, 76, 100, 84, 96, 96, 56]
+  // 계층 보기의 줄: '깊이:키'
+  const listTree = `t.all('.list-table .issue-tr').map((r) => r.dataset.depth + ':' + r.dataset.key)`
   const columns = `t.text('.board-col h2')`
   const sideNames = `t.text('.side-project .side-name')`
   const parentOptions = `[...t.q('[name=parentId]').options].filter((o) => o.value).map((o) => o.textContent.split(' ')[0]).sort()`
@@ -52,7 +57,21 @@ export default function scenario({ day }) {
     W({ name: '프로젝트 선택', js: `t.click(t.all('.side-project')[0])` }),
     W({ name: '프로젝트 머리: 이름·남은 기간·진척도·지연', js: header, expect: ['위젯 개발', ['D-10'], ['1/4 · 25%'], ['지연']] }),
     W({ name: '보기는 목록·보드·WBS 세 가지이고 목록이 먼저 열린다', js: `[t.text('.view-tabs button'), t.text('.view-tabs .on')]`, expect: [['목록', '보드', 'WBS'], ['목록']] }),
-    W({ name: '목록은 계층 없이 키 순서로 모든 이슈를 보여 준다', js: `${listKeys}`, expect: ['WCW-1', 'WCW-2', 'WCW-3', 'WCW-4', 'WCW-5', 'WCW-6'], shot: '02-list.png' }),
+    W({ name: '목록은 계층 보기로 열리고 상위 이슈 아래에 하위 이슈가 들여 써져 나온다', js: `[t.q('[data-action=toggle-tree]').getAttribute('aria-pressed'), ${listTree}]`, expect: ['true', ['0:WCW-1', '1:WCW-2', '1:WCW-3', '1:WCW-4', '0:WCW-5', '1:WCW-6']], shot: '02-list.png' }),
+    W({ name: '목록의 열 너비는 내용과 무관하게 정해진 값이다(제목만 남는 폭)', js: listWidths, expect: LIST_WIDTHS }),
+    W({ name: '값이 없는 칸은 줄표로 표시한다(WCW-1: 시작일·기한·추정)', js: `t.all('.list-table .issue-tr')[0].querySelectorAll('.cell-empty').length`, expect: 3 }),
+    W({ name: '지난 기한은 날짜만 보여 주고 지난 일수는 풍선 도움말로 알린다', js: `(() => { const d = t.q('.list-table [data-key=WCW-4] .due'); return [d.className.trim(), d.querySelector('.due-tail') === null, d.title] })()`, expect: ['due due-danger', true, '기한이 2일 지났습니다'] }),
+    W({ name: '(WCW-1 의 하위 이슈를 접는다)', js: `t.click('[data-key=WCW-1] .tree-toggle')` }),
+    W({ name: '접으면 하위 이슈가 숨고 단추가 접힌 상태가 된다', js: `[${listTree}, t.q('[data-key=WCW-1] .tree-toggle').getAttribute('aria-expanded')]`, expect: [['0:WCW-1', '0:WCW-5', '1:WCW-6'], 'false'], shot: '02b-list-collapsed.png' }),
+    W({ name: '접어도 열 너비는 그대로다', js: listWidths, expect: LIST_WIDTHS }),
+    W({ name: '(모두 접기)', js: `t.click('[data-action=toggle-all]')` }),
+    W({ name: '모두 접으면 최상위 이슈만 남고 단추가 "모두 펼치기"로 바뀐다', js: `[${listTree}, t.q('[data-action=toggle-all]').textContent]`, expect: [['0:WCW-1', '0:WCW-5'], '모두 펼치기'] }),
+    W({ name: '(모두 펼치기)', js: `t.click('[data-action=toggle-all]')` }),
+    W({ name: '모두 펼치면 전부 다시 나온다', js: `${listKeys}`, expect: ['WCW-1', 'WCW-2', 'WCW-3', 'WCW-4', 'WCW-5', 'WCW-6'] }),
+    W({ name: '(제목 검색: 아이콘)', js: `t.set('[name=issueSearch]', '아이콘')` }),
+    W({ name: '계층 보기의 검색은 맞는 이슈와 그 상위 이슈(흐리게)를 함께 보여 주고, 건수는 맞는 이슈만 센다', js: `[${listTree}, t.all('.list-table .context-row').map((r) => r.dataset.key), t.text('.filter-count'), t.q('[data-action=toggle-all]').disabled]`, expect: [['0:WCW-5', '1:WCW-6'], ['WCW-5'], ['1 / 6건'], true], shot: '02c-list-tree-search.png' }),
+    W({ name: '(검색 해제 후 계층 보기를 끈다)', js: `(t.set('[name=issueSearch]', ''), t.click('[data-action=toggle-tree]'))` }),
+    W({ name: '계층 보기를 끄면 계층 없이 키 순서로 나오고 접기 단추가 없다', js: `[${listTree}, t.all('.list-table .tree-toggle').length, t.all('[data-action=toggle-all]').length]`, expect: [['0:WCW-1', '0:WCW-2', '0:WCW-3', '0:WCW-4', '0:WCW-5', '0:WCW-6'], 0, 0], shot: '02d-list-flat.png' }),
     W({ name: '(기한 열 머리를 눌러 정렬)', js: `t.click('[data-sort=dueDate]')` }),
     W({ name: '기한순으로 정렬되고 기한 없는 이슈는 뒤로 간다', js: `${listKeys}`, expect: ['WCW-4', 'WCW-3', 'WCW-5', 'WCW-1', 'WCW-2', 'WCW-6'] }),
     W({ name: '(한 번 더 눌러 내림차순)', js: `t.click('[data-sort=dueDate]')` }),
@@ -62,6 +81,7 @@ export default function scenario({ day }) {
     W({ name: '검색 결과만 표시된다', js: `[${listKeys}, t.text('.filter-count')]`, expect: [['WCW-2', 'WCW-3'], ['2 / 6건']] }),
     W({ name: '(상태 필터: 진행 중)', js: `t.set('[name=filterStatus]', 'doing')` }),
     W({ name: '검색과 상태 필터가 함께 적용된다', js: `${listKeys}`, expect: ['WCW-3'], shot: '03-list-filter.png' }),
+    W({ name: '검색·필터로 행이 바뀌어도 열 너비가 그대로다', js: listWidths, expect: LIST_WIDTHS }),
     W({ name: '(필터 해제)', js: `(t.set('[name=issueSearch]', ''), t.set('[name=filterStatus]', ''))` }),
     W({ name: '(우선순위 필터: 높음)', js: `t.set('[name=filterPriority]', 'high')` }),
     W({ name: '우선순위로 거를 수 있다', js: `${listKeys}`, expect: ['WCW-4'] }),

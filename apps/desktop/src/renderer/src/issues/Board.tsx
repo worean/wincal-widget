@@ -85,7 +85,7 @@ export function Board({ project, issues, marks, today, onOpen, onSetStatus }: Pr
                       {issue.parentId && parentKey.has(issue.parentId) && (
                         <span className="mono-key">{parentKey.get(issue.parentId)}</span>
                       )}
-                      <Due date={issue.dueDate} today={today} done={status === 'done'} short />
+                      <Due date={issue.dueDate} today={today} done={status === 'done'} short noTail />
                     </span>
                   </button>
                   <span className="card-move">

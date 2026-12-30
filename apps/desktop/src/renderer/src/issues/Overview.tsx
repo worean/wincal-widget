@@ -131,7 +131,7 @@ export function Overview({ summaries, issues, today, onSelectProject, onOpenIssu
                       <td className="issue-cell-title">{issue.title}</td>
                       <td className={`status-text status-${issue.status}`}>{ISSUE_STATUS_LABEL[issue.status]}</td>
                       <td className="dim">{ISSUE_PRIORITY_LABEL[issue.priority]}</td>
-                      <td className="dim">{issue.dueDate ? <Due date={issue.dueDate} today={today} /> : '-'}</td>
+                      <td className="dim">{issue.dueDate ? <Due date={issue.dueDate} today={today} noTail /> : '-'}</td>
                     </tr>
                   )
                 })}

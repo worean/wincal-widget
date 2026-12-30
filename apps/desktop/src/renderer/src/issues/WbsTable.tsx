@@ -125,7 +125,7 @@ export function WbsTable({ project, issues, hierarchy, links, marks, today, onOp
                     <td className="dim">{ISSUE_PRIORITY_LABEL[issue.priority]}</td>
                     <td className="dim date">{issue.startDate ?? ''}</td>
                     <td className="date dim">
-                      <Due date={issue.dueDate} today={today} done={issue.status === 'done'} />
+                      <Due date={issue.dueDate} today={today} done={issue.status === 'done'} noTail />
                     </td>
                     <td className="num dim">{rollup.estimateHours ? `${rollup.estimateHours}h` : ''}</td>
                     <td className="num dim">{rollup.spentHours ? `${rollup.spentHours}h` : ''}</td>
