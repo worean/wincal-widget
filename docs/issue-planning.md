@@ -8,15 +8,15 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-PLAN-01 | 프로젝트의 이슈를 WBS 트리(에픽 > 스토리/일감 > 하위 일감)로 보고, 트리에서 순서와 상하위를 바꿀 수 있다 | 진행 | D-PLAN-01 | src/shared/wbs.ts, src/renderer/src/issues/WbsTable.tsx | wbs.test.ts, e2e/issue-window.mjs (형제 안 순서는 ▲▼, 상위는 이슈 상세에서 변경. 끌어 옮기기 미구현) |
-| R-PLAN-02 | 각 이슈와 프로젝트의 진척도(%)를 하위 이슈로부터 자동 계산해 표시한다 | 완료 | D-PLAN-02 | src/shared/wbs.ts, src/renderer/src/issues/WbsTable.tsx | wbs.test.ts, briefing.test.ts, e2e/issue-window.mjs, e2e/briefing.mjs |
-| R-PLAN-03 | 프로젝트별로 종료 목표일까지 남은 기간을 표시한다 | 완료 | D-PLAN-03 | src/shared/briefing.ts | briefing.test.ts, e2e/briefing.mjs |
-| R-PLAN-04 | 진척도가 경과 기간에 비해 뒤처진 프로젝트와 기한이 지난 이슈를 "지연"으로 표시한다 | 완료 | D-PLAN-03 | src/shared/briefing.ts | briefing.test.ts, e2e/briefing.mjs |
-| R-PLAN-05 | 오늘 할 일 브리핑을 제공한다: 오늘 기한, 진행 중, 지연된 이슈와 오늘의 달력 일정 | 완료 | D-PLAN-04 | src/shared/briefing.ts | briefing.test.ts, e2e/briefing.mjs |
-| R-PLAN-06 | 브리핑은 위젯에서 바로 볼 수 있고, 브리핑에서 이슈를 완료 처리할 수 있다 | 완료 | D-PLAN-04 | src/renderer/src/components/BriefingPanel.tsx | e2e/briefing.mjs |
-| R-PLAN-08 | 브리핑의 이슈 기한을 일감 관리 창과 같은 색 규칙으로 표시한다(기한이 가까우면 주의색, 지나면 위험색) | 완료 | D-PLAN-05 | src/renderer/src/issues/Due.tsx, src/renderer/src/components/BriefingPanel.tsx | e2e/briefing.mjs |
-| R-PLAN-09 | 브리핑의 이슈는 구역마다 우선순위가 높은 순으로 정렬한다 | 완료 | D-PLAN-04 | src/shared/briefing.ts | briefing.test.ts, e2e/briefing.mjs |
-| R-PLAN-10 | 브리핑에서 완료된 이슈는 취소선과 흐린 글자로 완료됨을 표시한다 | 완료 | D-PLAN-06 | src/shared/briefing.ts, src/renderer/src/components/BriefingPanel.tsx | briefing.test.ts, e2e/briefing.mjs |
+| R-PLAN-01 | 프로젝트의 이슈를 WBS 트리(에픽 > 스토리/일감 > 하위 일감)로 보고, 트리에서 순서와 상하위를 바꿀 수 있다 | 진행 | D-PLAN-01 | packages/shared/src/wbs.ts, apps/desktop/src/renderer/src/issues/WbsTable.tsx | wbs.test.ts, apps/desktop/e2e/issue-window.mjs (형제 안 순서는 ▲▼, 상위는 이슈 상세에서 변경. 끌어 옮기기 미구현) |
+| R-PLAN-02 | 각 이슈와 프로젝트의 진척도(%)를 하위 이슈로부터 자동 계산해 표시한다 | 완료 | D-PLAN-02 | packages/shared/src/wbs.ts, apps/desktop/src/renderer/src/issues/WbsTable.tsx | wbs.test.ts, briefing.test.ts, apps/desktop/e2e/issue-window.mjs, apps/desktop/e2e/briefing.mjs |
+| R-PLAN-03 | 프로젝트별로 종료 목표일까지 남은 기간을 표시한다 | 완료 | D-PLAN-03 | packages/shared/src/briefing.ts | briefing.test.ts, apps/desktop/e2e/briefing.mjs |
+| R-PLAN-04 | 진척도가 경과 기간에 비해 뒤처진 프로젝트와 기한이 지난 이슈를 "지연"으로 표시한다 | 완료 | D-PLAN-03 | packages/shared/src/briefing.ts | briefing.test.ts, apps/desktop/e2e/briefing.mjs |
+| R-PLAN-05 | 오늘 할 일 브리핑을 제공한다: 오늘 기한, 진행 중, 지연된 이슈와 오늘의 달력 일정 | 완료 | D-PLAN-04 | packages/shared/src/briefing.ts | briefing.test.ts, apps/desktop/e2e/briefing.mjs |
+| R-PLAN-06 | 브리핑은 위젯에서 바로 볼 수 있고, 브리핑에서 이슈를 완료 처리할 수 있다 | 완료 | D-PLAN-04 | apps/desktop/src/renderer/src/components/BriefingPanel.tsx | apps/desktop/e2e/briefing.mjs |
+| R-PLAN-08 | 브리핑의 이슈 기한을 일감 관리 창과 같은 색 규칙으로 표시한다(기한이 가까우면 주의색, 지나면 위험색) | 완료 | D-PLAN-05 | apps/desktop/src/renderer/src/issues/Due.tsx, apps/desktop/src/renderer/src/components/BriefingPanel.tsx | apps/desktop/e2e/briefing.mjs |
+| R-PLAN-09 | 브리핑의 이슈는 구역마다 우선순위가 높은 순으로 정렬한다 | 완료 | D-PLAN-04 | packages/shared/src/briefing.ts | briefing.test.ts, apps/desktop/e2e/briefing.mjs |
+| R-PLAN-10 | 브리핑에서 완료된 이슈는 취소선과 흐린 글자로 완료됨을 표시한다 | 완료 | D-PLAN-06 | packages/shared/src/briefing.ts, apps/desktop/src/renderer/src/components/BriefingPanel.tsx | briefing.test.ts, apps/desktop/e2e/briefing.mjs |
 | R-PLAN-07 | 이슈의 시작일~기한을 타임라인(간트) 형태로 볼 수 있다 | 계획 | - | - | - |
 
 ## 설계 사양

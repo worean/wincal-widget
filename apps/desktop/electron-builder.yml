@@ -1,0 +1,92 @@
+# Windows 설치 파일 패키징 설정 (docs/widget-window.md D-WIN-06)
+appId: com.wincal.widget
+productName: WinCal Widget
+copyright: Copyright (c) 2026 WinCal Widget
+
+directories:
+  output: dist
+  buildResources: build
+
+# koffi 는 Node-API 사전 빌드 바이너리를 쓰므로 Electron 용으로 다시 컴파일하지 않는다.
+npmRebuild: false
+
+# renderer(React 포함)는 vite 가 out/ 에 묶어 넣는다. node_modules 에서는 dependencies(koffi, electron-updater, @prisma/client)만 들어간다.
+files:
+  - out/**
+  # 트레이 메뉴 아이콘
+  - resources/**
+  # koffi: 실행에 필요 없는 문서·C 소스·빌드 도구를 뺀다.
+  - "!node_modules/koffi/{doc,vendor,lib}/**"
+  - "!node_modules/koffi/cnoke.cjs"
+  - "!node_modules/koffi/src/koffi/src/abi/**"
+  - "!node_modules/koffi/**/*.{cc,hh,inc,def}"
+  - "!node_modules/koffi/**/CMakeLists.txt"
+  - "!node_modules/@koromix/**/*.lib"
+  # Prisma 는 asar 에 넣지 않고 아래 extraResources 로 resources/node_modules 에 둔다.
+  - "!node_modules/@prisma/**"
+  - "!node_modules/.prisma/**"
+
+# Prisma(일감 DB, docs/issue-tracking.md D-ISS-08)
+#  - 생성된 클라이언트(node_modules/.prisma, `prisma generate` 의 결과)는 dependencies 가 아니라서 electron-builder 가
+#    asar 에 넣지 않는다. 그래서 @prisma/client 와 함께 resources/node_modules 에 그대로 복사한다. asar 안의 main 이
+#    require("@prisma/client") 하면 Node 가 상위 폴더인 resources/node_modules 에서 찾는다. 쿼리 엔진(.node)도 일반 파일로 놓인다.
+#  - 저장소가 npm workspaces 라 의존성은 루트 node_modules 에 설치된다. 그래서 아래 두 from 은 ../../node_modules 를 가리킨다.
+#  - 마이그레이션(SQL)은 앱이 시작할 때 읽어 적용한다(src/main/db/migrate.ts).
+extraResources:
+  - from: prisma/migrations
+    to: prisma/migrations
+  - from: ../../node_modules/.prisma/client
+    to: node_modules/.prisma/client
+    filter:
+      - "**/*"
+      # 실행에 필요 없는 것(다른 실행 환경용 빌드, 타입 선언)을 뺀다.
+      - "!deno/**"
+      - "!edge.js"
+      - "!wasm.js"
+      - "!index-browser.js"
+      - "!**/*.d.ts"
+  - from: ../../node_modules/@prisma/client
+    to: node_modules/@prisma/client
+    filter:
+      - package.json
+      - default.js
+      - index.js
+      - runtime/library.js
+
+# 네이티브 바이너리(koffi.node)는 asar 안에서 불러올 수 없으므로 밖에 풀어 둔다.
+asar: true
+asarUnpack:
+  - node_modules/@koromix/**
+
+electronLanguages:
+  - ko
+  - en-US
+
+win:
+  icon: build/icon.ico
+  executableName: WinCalWidget
+  target:
+    - target: nsis
+      arch: x64
+
+# 자동 업데이트(docs/widget-window.md D-WIN-07): 설치본이 이 저장소의 GitHub 릴리스에서 새 버전을 찾는다.
+# 빌드하면 dist/latest.yml 이 함께 만들어지고, 설치본에는 resources/app-update.yml 로 들어간다.
+# 올리는 것은 `npm run release`(또는 태그를 푸시했을 때의 GitHub Actions)뿐이다. `npm run dist` 는 올리지 않는다.
+publish:
+  provider: github
+  owner: worean
+  repo: wincal-widget
+  # 초안이 아니라 바로 공개 릴리스로 만든다(초안은 설치본이 찾지 못한다).
+  releaseType: release
+
+nsis:
+  # 사용자 단위 설치: 관리자 권한 없이 %LOCALAPPDATA%\Programs 아래에 설치한다.
+  oneClick: true
+  perMachine: false
+  artifactName: WinCal-Widget-Setup-${version}.${ext}
+  shortcutName: WinCal Widget
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh

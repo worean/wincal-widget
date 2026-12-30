@@ -14,10 +14,10 @@ description: WinCal 위젯의 소스를 설계 안전성·프로젝트 규칙·�
 
 | 영역 | 범위 | 주로 보는 것 |
 |---|---|---|
-| main | `src/main/`, `src/preload/` | 경계·보안, 데이터 안전, 외부 연동 |
-| widget | `src/renderer/src/` 중 `issues/` 를 뺀 것 | 오류 처리, 날짜 규약, 상태 일관성, 스타일 |
-| issues | `src/renderer/src/issues/`, `src/shared/` | 규칙의 일관성(main·renderer 가 같은 판정), 상태 일관성 |
-| project | `docs/`, `e2e/`, `scripts/`, 설정 파일, 테스트 | 문서 추적, 테스트 범위, 패키징·의존성 |
+| main | `apps/desktop/src/main/`, `apps/desktop/src/preload/` | 경계·보안, 데이터 안전, 외부 연동 |
+| widget | `apps/desktop/src/renderer/src/` 중 `issues/` 를 뺀 것 | 오류 처리, 날짜 규약, 상태 일관성, 스타일 |
+| issues | `apps/desktop/src/renderer/src/issues/`, `packages/shared/src/` | 규칙의 일관성(main·renderer 가 같은 판정), 상태 일관성 |
+| project | `docs/`, `apps/desktop/e2e/`, `scripts/`, `apps/desktop/scripts/`, `apps/server/`, 설정 파일, 테스트 | 문서 추적, 테스트 범위, 패키징·의존성 |
 
 ## 점검 항목
 
@@ -37,7 +37,7 @@ description: WinCal 위젯의 소스를 설계 안전성·프로젝트 규칙·�
 - 새 설정·필드에 기본값 병합이 있다(예전 데이터로 시작했을 때 `undefined` 를 읽지 않는다).
 - 프로젝트·이슈를 바꾸는 IPC 가 `issuesChanged()` 로 감싸여 있다. 설정 변경은 두 창에 모두 전달된다.
 - 삭제 시 남는 참조(하위 이슈, 연결, 캘린더의 일정)를 정리한다.
-- 같은 규칙을 main 과 renderer 가 다르게 판정하지 않는다(상위 유형, 차단, 중복 등은 `src/shared/` 한 곳).
+- 같은 규칙을 main 과 renderer 가 다르게 판정하지 않는다(상위 유형, 차단, 중복 등은 `packages/shared/src/` 한 곳).
 - 외부 동기화 실패가 마지막으로 받은 일정을 지우지 않는다. 동시에 두 번 도는 새로고침이 서로 덮어쓰지 않는다.
 
 ### 3. 날짜 규약
@@ -56,12 +56,12 @@ description: WinCal 위젯의 소스를 설계 안전성·프로젝트 규칙·�
 
 ### 6. 문서·테스트
 - `docs/` 추적표의 `완료` 행에 적힌 코드·테스트 파일이 실제로 있다. 코드에 있는 기능이 문서에 없거나 문서가 현재 동작과 다르다(spec-doc 스킬 규칙).
-- `src/renderer/src/lib/` 와 `src/shared/` 의 순수 로직에 테스트가 있다. 테스트 없는 분기 중 데이터가 바뀌는 것을 우선 적는다.
-- README·CLAUDE.md 의 명령·시나리오 목록이 `package.json`, `e2e/` 와 일치한다.
+- `apps/desktop/src/renderer/src/lib/` 와 `packages/shared/src/` 의 순수 로직에 테스트가 있다. 테스트 없는 분기 중 데이터가 바뀌는 것을 우선 적는다.
+- README·CLAUDE.md 의 명령·시나리오 목록이 루트·앱의 `package.json`, `apps/desktop/e2e/` 와 일치한다.
 
 ### 7. 패키징·의존성
 - main 이 `require` 하는 모듈만 `dependencies` 에 있다. 네이티브 컴파일 모듈이 없다.
-- 설치본에 필요한 파일(`resources/`, koffi unpack)이 `electron-builder.yml` 에 들어 있다. E2E 진입점이 패키징된 앱에서 꺼져 있다.
+- 설치본에 필요한 파일(`resources/`, koffi unpack)이 `apps/desktop/electron-builder.yml` 에 들어 있다. E2E 진입점이 패키징된 앱에서 꺼져 있다.
 
 ## 확인 절차
 

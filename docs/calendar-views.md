@@ -6,17 +6,17 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-VIEW-01 | 월간과 주간 달력을 전환할 수 있다 | 완료 | D-VIEW-01 | src/renderer/src/App.tsx | 화면 캡처 |
-| R-VIEW-02 | 일정은 한 줄 카드로 표시하고, 여러 날에 걸친 일정은 해당 날짜들에 걸쳐 이어진 하나의 카드로 표시한다 | 완료 | D-VIEW-02 | src/renderer/src/lib/layout.ts | layout.test.ts |
-| R-VIEW-03 | 월간에서 하루 안의 시간 일정은 색 점 + 시작 시각 + 제목으로 표시한다 | 완료 | D-VIEW-02 | src/renderer/src/components/EventBar.tsx | 화면 캡처 |
-| R-VIEW-04 | 칸에 다 들어가지 않는 일정은 "+N개 더보기"로 줄이고, 누르면 해당 날짜의 주간 달력으로 이동한다 | 진행 | D-VIEW-03 | src/renderer/src/components/MonthView.tsx | 화면 캡처(이동은 미검증) |
-| R-VIEW-05 | 주간은 종일 영역과 시간표로 나뉘고, 시간이 겹치는 일정은 나란히 표시한다 | 완료 | D-VIEW-04 | src/renderer/src/components/WeekView.tsx | layout.test.ts |
-| R-VIEW-06 | 주간 시간표를 지정한 시간대(기본 9~20시)만 표시하도록 설정할 수 있다 | 완료 | D-VIEW-05 | src/renderer/src/components/WeekView.tsx | 화면 캡처 |
-| R-VIEW-07 | 시각을 오전/오후 또는 24시간제로 표시하도록 설정할 수 있다 | 완료 | D-VIEW-06 | src/renderer/src/lib/date.ts | layout.test.ts |
-| R-VIEW-08 | 한 주의 시작을 일요일 또는 월요일로 설정할 수 있다 | 완료 | D-VIEW-06 | src/renderer/src/lib/date.ts | layout.test.ts |
-| R-VIEW-09 | 오늘 날짜를 강조하고 주간 시간표에 현재 시각 선을 표시한다 | 진행 | D-VIEW-07 | src/renderer/src/components/WeekView.tsx | 화면 캡처(시각 선 미검증) |
-| R-VIEW-10 | 이전/다음/오늘 버튼으로 표시 기간을 이동한다 | 진행 | D-VIEW-01 | src/renderer/src/App.tsx | 수동(미검증) |
-| R-VIEW-11 | 위젯 크기가 바뀌면 스크롤 없이 달력 전체가 창에 맞춰진다 | 진행 | D-VIEW-03, D-VIEW-05 | src/renderer/src/components/MonthView.tsx | 수동(미검증) |
+| R-VIEW-01 | 월간과 주간 달력을 전환할 수 있다 | 완료 | D-VIEW-01 | apps/desktop/src/renderer/src/App.tsx | 화면 캡처 |
+| R-VIEW-02 | 일정은 한 줄 카드로 표시하고, 여러 날에 걸친 일정은 해당 날짜들에 걸쳐 이어진 하나의 카드로 표시한다 | 완료 | D-VIEW-02 | apps/desktop/src/renderer/src/lib/layout.ts | layout.test.ts |
+| R-VIEW-03 | 월간에서 하루 안의 시간 일정은 색 점 + 시작 시각 + 제목으로 표시한다 | 완료 | D-VIEW-02 | apps/desktop/src/renderer/src/components/EventBar.tsx | 화면 캡처 |
+| R-VIEW-04 | 칸에 다 들어가지 않는 일정은 "+N개 더보기"로 줄이고, 누르면 해당 날짜의 주간 달력으로 이동한다 | 진행 | D-VIEW-03 | apps/desktop/src/renderer/src/components/MonthView.tsx | 화면 캡처(이동은 미검증) |
+| R-VIEW-05 | 주간은 종일 영역과 시간표로 나뉘고, 시간이 겹치는 일정은 나란히 표시한다 | 완료 | D-VIEW-04 | apps/desktop/src/renderer/src/components/WeekView.tsx | layout.test.ts |
+| R-VIEW-06 | 주간 시간표를 지정한 시간대(기본 9~20시)만 표시하도록 설정할 수 있다 | 완료 | D-VIEW-05 | apps/desktop/src/renderer/src/components/WeekView.tsx | 화면 캡처 |
+| R-VIEW-07 | 시각을 오전/오후 또는 24시간제로 표시하도록 설정할 수 있다 | 완료 | D-VIEW-06 | apps/desktop/src/renderer/src/lib/date.ts | layout.test.ts |
+| R-VIEW-08 | 한 주의 시작을 일요일 또는 월요일로 설정할 수 있다 | 완료 | D-VIEW-06 | apps/desktop/src/renderer/src/lib/date.ts | layout.test.ts |
+| R-VIEW-09 | 오늘 날짜를 강조하고 주간 시간표에 현재 시각 선을 표시한다 | 진행 | D-VIEW-07 | apps/desktop/src/renderer/src/components/WeekView.tsx | 화면 캡처(시각 선 미검증) |
+| R-VIEW-10 | 이전/다음/오늘 버튼으로 표시 기간을 이동한다 | 진행 | D-VIEW-01 | apps/desktop/src/renderer/src/App.tsx | 수동(미검증) |
+| R-VIEW-11 | 위젯 크기가 바뀌면 스크롤 없이 달력 전체가 창에 맞춰진다 | 진행 | D-VIEW-03, D-VIEW-05 | apps/desktop/src/renderer/src/components/MonthView.tsx | 수동(미검증) |
 
 ## 설계 사양
 

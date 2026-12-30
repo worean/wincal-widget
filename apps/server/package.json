@@ -1,0 +1,15 @@
+{
+  "name": "@wincal/server",
+  "version": "0.1.0",
+  "description": "WinCal 백엔드 서버",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "node --env-file-if-exists=../../.env src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

@@ -11,5 +11,5 @@ reports/latest/
 !.env.example
 
 # prisma 명령으로 만든 개발용 DB
-prisma/*.db
-prisma/*.db-journal
+apps/desktop/prisma/*.db
+apps/desktop/prisma/*.db-journal

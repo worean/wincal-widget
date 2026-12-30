@@ -1,0 +1,6 @@
+{
+  "name": "@wincal/shared",
+  "version": "0.0.0",
+  "description": "앱과 서버가 함께 쓰는 데이터 모델·Api·기본값(types.ts)과 순수 규칙. Node/Electron/DB 를 쓰지 않는다",
+  "private": true
+}

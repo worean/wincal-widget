@@ -6,13 +6,13 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-EVT-01 | 월간의 날짜 칸이나 주간의 종일 칸을 누르면 그 날의 종일 일정을, 주간 시간표를 누르면 그 시각의 1시간 일정을 새로 만든다 | 진행 | D-EVT-02 | src/renderer/src/App.tsx | 수동(미검증) |
-| R-EVT-02 | 일정의 제목, 종일 여부, 시작/종료, 색상, 메모를 편집하고 삭제할 수 있다 | 진행 | D-EVT-02 | src/renderer/src/components/EventDialog.tsx | 수동(미검증) |
-| R-EVT-03 | 일정은 로컬에 저장되어 재시작 후에도 유지된다 | 진행 | D-EVT-03 | src/main/store.ts | 화면 캡처(읽기만) |
-| R-EVT-04 | 모든 일정은 출처 캘린더에 속하고, 캘린더마다 색상과 표시 여부를 가진다 | 진행 | D-EVT-01 | src/shared/types.ts | - |
+| R-EVT-01 | 월간의 날짜 칸이나 주간의 종일 칸을 누르면 그 날의 종일 일정을, 주간 시간표를 누르면 그 시각의 1시간 일정을 새로 만든다 | 진행 | D-EVT-02 | apps/desktop/src/renderer/src/App.tsx | 수동(미검증) |
+| R-EVT-02 | 일정의 제목, 종일 여부, 시작/종료, 색상, 메모를 편집하고 삭제할 수 있다 | 진행 | D-EVT-02 | apps/desktop/src/renderer/src/components/EventDialog.tsx | 수동(미검증) |
+| R-EVT-03 | 일정은 로컬에 저장되어 재시작 후에도 유지된다 | 진행 | D-EVT-03 | apps/desktop/src/main/store.ts | 화면 캡처(읽기만) |
+| R-EVT-04 | 모든 일정은 출처 캘린더에 속하고, 캘린더마다 색상과 표시 여부를 가진다 | 진행 | D-EVT-01 | packages/shared/src/types.ts | - |
 | R-EVT-05 | 반복 일정을 만들 수 있다 | 계획 | - | - | - |
-| R-EVT-06 | 월간의 날짜 칸과 주간의 종일 칸을 가로로 끌면 그 기간의 종일 일정을, 주간 시간표를 세로로 끌면 그 시간 구간의 일정을 새로 만든다 | 완료 | D-EVT-04 | src/renderer/src/lib/dragSelect.ts, src/renderer/src/components/WeekView.tsx | dragSelect.test.ts, e2e drag |
-| R-EVT-07 | 고칠 수 있는 일정의 카드를 끌어 날짜·시각을 옮기고, 가장자리를 끌어 기간을 바꿀 수 있다 | 완료 | D-EVT-05 | src/renderer/src/lib/eventDrag.ts, src/renderer/src/lib/useEventDrag.ts | eventDrag.test.ts, e2e event-drag |
+| R-EVT-06 | 월간의 날짜 칸과 주간의 종일 칸을 가로로 끌면 그 기간의 종일 일정을, 주간 시간표를 세로로 끌면 그 시간 구간의 일정을 새로 만든다 | 완료 | D-EVT-04 | apps/desktop/src/renderer/src/lib/dragSelect.ts, apps/desktop/src/renderer/src/components/WeekView.tsx | dragSelect.test.ts, e2e drag |
+| R-EVT-07 | 고칠 수 있는 일정의 카드를 끌어 날짜·시각을 옮기고, 가장자리를 끌어 기간을 바꿀 수 있다 | 완료 | D-EVT-05 | apps/desktop/src/renderer/src/lib/eventDrag.ts, apps/desktop/src/renderer/src/lib/useEventDrag.ts | eventDrag.test.ts, e2e event-drag |
 
 ## 설계 사양
 

@@ -1,0 +1,491 @@
+// WinCal 위젯 — 일감 관리 데이터베이스 스키마 (Prisma)
+//
+// 앱은 이 중 프로젝트·이슈·이슈 연결·유형 구조와 분류 표를 쓴다(apps/desktop/src/main/db/). 나머지 모델은 표만 있고 아직 쓰지 않는다.
+// DB 파일은 사용자 데이터 폴더의 wincal.db 다. 배경은 docs/issue-tracking.md D-ISS-04, D-ISS-08.
+//
+// 기준
+// - 모델·필드 이름과 타입은 antigravity-workflow 저장소의 workflow_server/prisma/schema.workspace.prisma 를 따른다.
+//   같은 이름의 모델은 그쪽 모델의 부분집합이거나 필드를 더한 것이라, 데이터를 그쪽 워크스페이스 DB 로 옮길 수 있다.
+// - 그쪽에 없고 WinCal 에 필요한 것은 "[WinCal]" 로 표시했다.
+// - 모델마다 대응하는 JIRA 테이블을 "JIRA:" 로, 현재 JSON(packages/shared/src/types.ts)의 어느 값이 들어가는지를 "현재:" 로 적었다.
+//   "현재:" 가 없는 모델·필드는 아직 앱에 없는 기능이다.
+// - 가져오지 않은 것: 채팅, Git 연동, 테스트 관리, 그룹·권한, 알림, 즐겨찾기, 소셜 로그인,
+//   IssueCalendarLink(이슈를 Google 캘린더로 내보내지 않는다는 이 앱의 규칙과 어긋난다).
+//
+// 규약
+// - 로컬 파일 DB(SQLite). 그쪽 스키마는 PostgreSQL 이라 @db.Text 같은 전용 타입과 Json 은 쓰지 않았다.
+// - id 는 그쪽과 같은 자동 증가 정수다. 앱이 지금 쓰는 UUID 는 uid 에 넣어 옮길 때 참조가 끊기지 않게 한다.
+// - 날짜만 있는 값(시작일, 기한)도 그쪽과 같이 DateTime 이다. 앱의 'YYYY-MM-DD' 는 그 날짜의 UTC 자정으로 저장하고,
+//   변환은 저장 계층 한 곳에서만 한다(종료일은 앱과 같이 "포함"이다).
+// - 분류 표(유형·상태·우선순위)의 1번 행은 기본값이다. 다른 행을 지우면 그 행을 쓰던 이슈가 1번으로 돌아간다.
+// - User 1번 행은 이 PC 의 사용자다. 혼자 쓰는 동안 작성자 칸은 모두 1번을 가리킨다.
+// - Prisma 5.22 를 쓴다(antigravity-workflow 와 같은 버전).
+// - 초기 테이블은 apps/desktop/prisma/migrations/ 에 있다(init: 이 스키마에서 Prisma 가 만든 SQL, seed_defaults: 1번 행들).
+//   설치본에는 prisma 명령이 없어서 앱이 이 SQL 을 직접 적용한다(apps/desktop/src/main/db/migrate.ts). 이미 배포한 마이그레이션은 고치지 않고 새로 더한다.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // 앱은 실행할 때 주소를 직접 넘긴다(apps/desktop/src/main/db/client.ts). 이 값은 prisma 명령(migrate diff 등)을 쓸 때만 읽는다.
+  url      = env("DATABASE_URL")
+}
+
+// ---------- 분류(유형·상태·우선순위) ----------
+
+/// 이슈 유형. JIRA: issuetype
+/// 현재: IssueType ('epic' | 'story' | 'task' | 'bug' | 'subtask')
+model IssueType {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+  icon        String?
+  /// 앱이 만든 기본 유형(지울 수 없다)
+  isSystem    Boolean @default(false)
+  /// [WinCal] 코드에서 쓰는 고정 이름(epic, story, task, bug, subtask). 사용자가 만든 유형은 비운다
+  key         String? @unique
+  /// [WinCal] 목록에서의 표시 순서
+  order       Int     @default(0)
+
+  issues      Issue[]
+  /// 이 유형 아래에 둘 수 있는 유형들
+  childRules  IssueTypeHierarchy[] @relation("HierarchyParent")
+  /// 이 유형을 아래에 둘 수 있는 유형들
+  parentRules IssueTypeHierarchy[] @relation("HierarchyChild")
+}
+
+/// [WinCal] 유형 구조: 상위 유형 아래에 둘 수 있는 하위 유형 한 쌍. 행이 있으면 허용이다.
+/// 현재: Settings.issueHierarchy (Record<IssueType, IssueType[]>)
+model IssueTypeHierarchy {
+  parentTypeId Int
+  parentType   IssueType @relation("HierarchyParent", fields: [parentTypeId], references: [id], onDelete: Cascade)
+  childTypeId  Int
+  childType    IssueType @relation("HierarchyChild", fields: [childTypeId], references: [id], onDelete: Cascade)
+
+  @@id([parentTypeId, childTypeId])
+  @@index([childTypeId])
+}
+
+/// 우선순위. JIRA: priority
+/// 현재: IssuePriority ('highest' | 'high' | 'medium' | 'low' | 'lowest')
+model IssuePriority {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  /// 정렬용 단계
+  level    Int     @default(0)
+  color    String?
+  isSystem Boolean @default(false)
+  /// [WinCal] 코드에서 쓰는 고정 이름
+  key      String? @unique
+
+  issues   Issue[]
+}
+
+/// 이슈 상태(워크플로의 한 칸). JIRA: issuestatus
+/// 현재: IssueStatus ('backlog' | 'todo' | 'doing' | 'done')
+model IssueStatus {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  /// 상태 분류: BACKLOG, TODO, IN_PROGRESS, DONE. 진척도·차단·브리핑 계산은 상태 이름이 아니라 이 값으로 한다.
+  /// BACKLOG 는 진행할지 정해지지 않은 이슈다(개발이 결정되면 TODO 로 바꾼다)
+  category String  @default("TODO")
+  isSystem Boolean @default(false)
+  /// [WinCal] 코드에서 쓰는 고정 이름
+  key      String? @unique
+  /// [WinCal] 보드에서의 칸 순서
+  order    Int     @default(0)
+
+  issues   Issue[]
+}
+
+// ---------- 프로젝트·마일스톤·스프린트 ----------
+
+/// 프로젝트. JIRA: project
+/// 현재: Project (startDate → plannedStartDate, endDate → dueDate)
+model Project {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  /// 이슈 키 접두사(예: WCW). 만든 뒤 바꾸지 않는다
+  key         String  @unique
+
+  ownerId Int  @default(1)
+  owner   User @relation("ProjectOwner", fields: [ownerId], references: [id])
+
+  plannedStartDate DateTime?
+  dueDate          DateTime?
+  actualStartDate  DateTime?
+  actualEndDate    DateTime?
+
+  /// [WinCal] 앱이 쓰는 UUID
+  uid             String  @unique @default(uuid())
+  /// [WinCal] 달력과 목록에서 쓰는 색
+  color           String
+  /// [WinCal] 달력에 이 프로젝트의 이슈를 표시할지
+  visible         Boolean @default(true)
+  /// [WinCal] 다음에 부여할 이슈 번호. 삭제해도 줄어들지 않는다. JIRA: project.pcounter
+  nextIssueNumber Int     @default(1)
+
+  sprints    Sprint[]
+  issues     Issue[]
+  milestones Milestone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// 마일스톤(릴리스 목표). JIRA: projectversion
+model Milestone {
+  id          Int     @id @default(autoincrement())
+  title       String
+  description String?
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  plannedStartDate DateTime?
+  dueDate          DateTime?
+  actualStartDate  DateTime?
+  actualEndDate    DateTime?
+
+  issues    Issue[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+/// 스프린트. JIRA Software: AO_60DB71_SPRINT
+model Sprint {
+  id        Int       @id @default(autoincrement())
+  name      String
+  goal      String?
+  /// 회의록·메모(Markdown)
+  notes     String?
+  startDate DateTime?
+  endDate   DateTime?
+  /// PLANNED, ACTIVE, COMPLETED
+  status    String    @default("PLANNED")
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  issues    Issue[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, status])
+}
+
+// ---------- 이슈 ----------
+
+/// 이슈. JIRA: jiraissue
+/// 현재: Issue (startDate → plannedStartDate, estimateHours → estimatedHours, spentHours → loggedHours,
+/// completedAt → actualEndDate, id → uid). 키(<프로젝트 키>-<번호>)는 저장하지 않고 project.key 와 issueNumber 로 만든다.
+model Issue {
+  id          Int     @id @default(autoincrement())
+  /// 프로젝트 안에서의 번호. JIRA: jiraissue.issuenum
+  issueNumber Int?
+  /// JIRA: summary
+  title       String
+  /// Markdown
+  description String?
+
+  typeId Int       @default(1)
+  type   IssueType @relation(fields: [typeId], references: [id], onDelete: SetDefault)
+
+  priorityId Int           @default(1)
+  priority   IssuePriority @relation(fields: [priorityId], references: [id], onDelete: SetDefault)
+
+  statusId Int         @default(1)
+  status   IssueStatus @relation(fields: [statusId], references: [id], onDelete: SetDefault)
+
+  /// 직접 적는 진척도(0~100). 지금 앱은 상태와 하위 이슈로 계산하므로 쓰지 않는다
+  progress       Int    @default(0)
+  /// 추정 시간(시간 단위). 진척도 가중치
+  estimatedHours Float?
+  /// 소요 시간(시간 단위). Worklog 를 쓰면 그 합계
+  loggedHours    Float? @default(0)
+
+  plannedStartDate DateTime?
+  /// 기한(포함)
+  dueDate          DateTime?
+  /// 진행 중으로 처음 바뀐 시각
+  actualStartDate  DateTime?
+  /// 완료된 시각. JIRA: resolutiondate
+  actualEndDate    DateTime?
+
+  /// 상위 이슈. 허용 여부(IssueTypeHierarchy, 순환)는 앱이 검사한다. 상위를 지우면 연결만 끊는다
+  parentId Int?
+  parent   Issue?  @relation("IssueHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Issue[] @relation("IssueHierarchy")
+
+  outboundLinks IssueLink[] @relation("SourceIssue")
+  inboundLinks  IssueLink[] @relation("TargetIssue")
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  sprintId Int?
+  sprint   Sprint? @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+
+  milestoneId Int?
+  milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+
+  authorId Int  @default(1)
+  author   User @relation("AuthorIssues", fields: [authorId], references: [id])
+
+  assigneeId Int?
+  assignee   User? @relation("AssigneeIssues", fields: [assigneeId], references: [id])
+
+  /// [WinCal] 앱이 쓰는 UUID
+  uid   String @unique @default(uuid())
+  /// [WinCal] 같은 상위 이슈 아래 형제 간 순서(작을수록 앞). 현재: Issue.order
+  order Float?
+
+  labels      Label[]
+  comments    Comment[]
+  reminders   Reminder[]
+  attachments Attachment[]
+  histories   IssueHistory[]
+  revisions   IssueRevision[]
+  watchers    IssueWatcher[]
+  worklogs    Worklog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, issueNumber])
+  @@index([projectId, statusId])
+  @@index([parentId])
+  @@index([dueDate])
+  @@index([sprintId])
+  @@index([milestoneId])
+  @@index([assigneeId])
+}
+
+/// 이슈 연결. JIRA: issuelink (source, destination)
+/// 현재: IssueLink (fromId → sourceIssueId, toId → targetIssueId)
+model IssueLink {
+  id            Int    @id @default(autoincrement())
+  sourceIssueId Int
+  sourceIssue   Issue  @relation("SourceIssue", fields: [sourceIssueId], references: [id], onDelete: Cascade)
+  targetIssueId Int
+  targetIssue   Issue  @relation("TargetIssue", fields: [targetIssueId], references: [id], onDelete: Cascade)
+  /// BLOCKS(source 가 끝나야 target 을 시작), DUPLICATES(source 는 target 의 중복), RELATES_TO(방향 없음).
+  /// "차단됨"은 따로 저장하지 않고 BLOCKS 를 반대쪽에서 읽는다. 종류별 영향은 packages/shared/src/links.ts
+  type          String
+
+  /// [WinCal] 앱이 쓰는 UUID
+  uid       String   @unique @default(uuid())
+  createdAt DateTime @default(now())
+
+  @@unique([sourceIssueId, targetIssueId, type])
+  @@index([targetIssueId])
+}
+
+/// 레이블. JIRA: label
+model Label {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  color  String  @default("#000000")
+  issues Issue[]
+}
+
+// ---------- 댓글·첨부·작업 기록 ----------
+
+/// 댓글. JIRA: jiraaction (actiontype = 'comment')
+model Comment {
+  id         Int     @id @default(autoincrement())
+  /// Markdown
+  content    String
+  /// 내부용 메모로 표시
+  isInternal Boolean @default(false)
+
+  authorId Int   @default(1)
+  author   User  @relation(fields: [authorId], references: [id])
+  issueId  Int
+  issue    Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  /// 답글이면 원래 댓글의 id
+  parentId Int?
+
+  attachments Attachment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([issueId, createdAt])
+}
+
+/// 첨부 파일. 내용은 DB 에 넣지 않고 파일로 두며 여기에는 위치만 적는다. JIRA: fileattachment
+model Attachment {
+  id           Int     @id @default(autoincrement())
+  /// 저장된 파일 이름(겹치지 않게 앱이 붙인 이름)
+  filename     String
+  /// 사용자가 올린 원래 이름
+  originalName String
+  mimeType     String
+  /// 바이트
+  size         Int
+  /// 파일 위치. 로컬에서는 첨부 폴더 기준 상대 경로. 행을 지울 때 파일도 앱이 지운다
+  url          String
+  thumbnailUrl String?
+  /// FILE, IMAGE, VIDEO, AUDIO
+  mediaType    String  @default("FILE")
+  width        Int?
+  height       Int?
+  /// 초
+  duration     Int?
+
+  /// 이슈에 직접 붙였으면 issueId, 댓글에 붙였으면 commentId
+  issueId   Int?
+  issue     Issue?   @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  commentId Int?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  uploaderId Int      @default(1)
+  uploader   User     @relation(fields: [uploaderId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([issueId])
+  @@index([commentId])
+}
+
+/// 작업 기록(언제 얼마나 일했는지). JIRA: worklog
+model Worklog {
+  id          Int      @id @default(autoincrement())
+  issueId     Int
+  issue       Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId      Int      @default(1)
+  user        User     @relation(fields: [userId], references: [id])
+  /// 분 단위. JIRA: timeworked(초)
+  timeSpent   Int
+  startedAt   DateTime @default(now())
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([issueId, startedAt])
+}
+
+/// 이슈 알림(정한 시각에 알려 준다)
+model Reminder {
+  id        Int      @id @default(autoincrement())
+  issueId   Int
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  remindAt  DateTime
+  isSent    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isSent, remindAt])
+}
+
+// ---------- 변경 이력 ----------
+
+/// 필드 변경 이력(필드 하나에 한 행). JIRA: changegroup + changeitem
+model IssueHistory {
+  id        Int      @id @default(autoincrement())
+  issueId   Int
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId    Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id])
+  /// 바뀐 필드 이름(status, priority, dueDate, parent …)
+  field     String
+  /// 표시할 수 있는 값으로 적는다(상태 이름, 이슈 키). 가리키던 행이 지워져도 이력을 읽을 수 있어야 한다
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+
+  @@index([issueId, createdAt])
+}
+
+/// 제목·설명의 이전 판(본문 되돌리기용)
+model IssueRevision {
+  id          Int      @id @default(autoincrement())
+  issueId     Int
+  issue       Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  authorId    Int      @default(1)
+  author      User     @relation(fields: [authorId], references: [id])
+  title       String
+  description String?
+  /// 고친 이유
+  reason      String?
+  createdAt   DateTime @default(now())
+
+  @@index([issueId, createdAt])
+}
+
+/// 이슈를 지켜보는 사용자. JIRA: userassociation (WatchIssue)
+model IssueWatcher {
+  issueId   Int
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([issueId, userId])
+}
+
+// ---------- 메모 ----------
+
+/// 메모(이슈에 속하지 않는 글)
+model Memo {
+  id        Int      @id @default(autoincrement())
+  authorId  Int      @default(1) @map("author_id")
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title     String
+  /// Markdown
+  content   String
+  isPublic  Boolean  @default(false) @map("is_public")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attachments MemoAttachment[]
+
+  @@index([authorId])
+  @@index([title])
+  @@map("memos")
+}
+
+model MemoAttachment {
+  id        Int      @id @default(autoincrement())
+  memoId    Int      @map("memo_id")
+  memo      Memo     @relation(fields: [memoId], references: [id], onDelete: Cascade)
+  fileName  String   @map("file_name")
+  /// 바이트
+  fileSize  Int      @map("file_size")
+  fileUrl   String   @map("file_url")
+  fileType  String?  @map("file_type")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([memoId])
+  @@map("memo_attachments")
+}
+
+// ---------- 사용자 ----------
+
+/// 사용자. 1번 행이 이 PC 의 사용자다. JIRA: app_user / cwd_user
+/// 그쪽 User 의 로그인 관련 필드(password, pushToken, 소셜 계정)는 로컬 앱에 필요 없어 뺐다.
+model User {
+  id          Int     @id @default(autoincrement())
+  email       String  @unique
+  name        String?
+  avatar      String?
+  avatarColor String?
+
+  issues        Issue[]         @relation("AuthorIssues")
+  assigned      Issue[]         @relation("AssigneeIssues")
+  projects      Project[]       @relation("ProjectOwner")
+  comments      Comment[]
+  attachments   Attachment[]
+  histories     IssueHistory[]
+  revisions     IssueRevision[]
+  worklogs      Worklog[]
+  watchedIssues IssueWatcher[]
+  memos         Memo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,43 +1,30 @@
 {
-  "name": "wincal-widget",
-  "version": "0.2.2",
-  "description": "배경화면 달력 · 일정 · 일감 관리 위젯",
-  "main": "./out/main/index.js",
+  "name": "wincal-workspace",
+  "description": "WinCal 위젯 저장소: 데스크톱 앱(apps/desktop), 백엔드 서버(apps/server), 공용 코드(packages/shared)",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "start": "electron-vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "dev": "npm run dev -w wincal-widget",
+    "build": "npm run build -w wincal-widget",
+    "start": "npm run start -w wincal-widget",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node scripts/test.mjs",
-    "e2e": "electron-vite build && node e2e/index.mjs",
-    "icon": "node scripts/make-icon.mjs",
-    "pack": "electron-vite build && electron-builder --win --x64 --dir",
-    "dist": "electron-vite build && electron-builder --win --x64 --publish never",
-    "release": "electron-vite build && electron-builder --win --x64 --publish always",
-    "menu-icons": "electron scripts/make-menu-icons.cjs",
-    "check-install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-install.ps1",
-    "postinstall": "prisma generate",
-    "db:generate": "prisma generate"
-  },
-  "dependencies": {
-    "@prisma/client": "5.22.0",
-    "electron-updater": "^6.8.11",
-    "koffi": "^3.5.1"
+    "e2e": "npm run e2e -w wincal-widget --",
+    "icon": "npm run icon -w wincal-widget",
+    "pack": "npm run pack -w wincal-widget",
+    "dist": "npm run dist -w wincal-widget",
+    "release": "npm run release -w wincal-widget",
+    "menu-icons": "npm run menu-icons -w wincal-widget",
+    "check-install": "npm run check-install -w wincal-widget --",
+    "db:generate": "npm run db:generate -w wincal-widget",
+    "server:dev": "npm run dev -w @wincal/server",
+    "server:start": "npm run start -w @wincal/server"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.4.0",
-    "electron": "^45.8.2",
-    "electron-builder": "^26.18.0",
-    "electron-vite": "^6.0.0",
-    "prisma": "5.22.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

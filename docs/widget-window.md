@@ -6,19 +6,19 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-WIN-01 | 위젯은 바탕화면 위, 다른 모든 창의 아래에 표시되어 다른 창을 가리지 않는다 | 완료 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 |
-| R-WIN-02 | 바탕화면 보기(Win+D) 상태에서도 위젯이 보인다 | 완료 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 |
-| R-WIN-03 | 위젯은 작업 표시줄과 Alt+Tab 에 나타나지 않고 트레이 아이콘으로 제어한다(잠금, 위치 초기화, 일감 관리 열기, 종료) | 진행 | D-WIN-02 | src/main/index.ts | 수동(미검증) |
-| R-WIN-04 | 상단 바를 끌어 이동하고 우하단 핸들로 크기를 바꿀 수 있으며, 위치·크기는 재시작 후에도 유지된다 | 진행 | D-WIN-03 | src/main/index.ts, src/renderer/src/App.tsx | 수동(미검증) |
-| R-WIN-05 | 잠금 상태에서는 이동과 크기 변경이 되지 않는다 | 진행 | D-WIN-03 | src/renderer/src/App.tsx | 수동(미검증) |
-| R-WIN-06 | 배경 불투명도를 조절할 수 있고 배경화면이 비쳐 보인다 | 진행 | D-WIN-04 | src/renderer/src/styles.css | 수동(미검증) |
-| R-WIN-07 | Windows 로그인 시 자동 시작을 켜고 끌 수 있다 | 진행 | D-WIN-05 | src/main/index.ts | - |
-| R-WIN-08 | 앱은 한 번만 실행된다 | 진행 | D-WIN-02 | src/main/index.ts | - |
-| R-WIN-09 | 설치 파일로 배포할 수 있다 | 완료 | D-WIN-06 | electron-builder.yml, build/installer.nsh | scripts/check-install.ps1 (설치·실행·제거. 자동 시작 삭제와 다른 PC 설치는 수동) |
-| R-WIN-10 | 바탕화면 보기로 전환하거나 돌아올 때 위젯이 깜박이지 않고, 돌아온 뒤 다른 창 위에 남지 않는다 | 진행 | D-WIN-01 | src/main/desktopPin.ts | scripts/check-desktop-pin.ps1 (바탕화면 우클릭 중 동작은 수동 확인 필요) |
-| R-WIN-11 | 설치한 앱은 GitHub 릴리스에서 새 버전을 스스로 확인해 받아 두고, 다시 시작할 때 설치한다 | 완료 | D-WIN-07 | src/main/updater.ts, src/shared/update.ts | update.test.ts, 수동(0.2.0 설치본 → 0.2.2, reports/2026-12-30-auto-update-check) |
-| R-WIN-12 | 설정 화면과 트레이 메뉴에서 업데이트를 직접 확인·설치할 수 있고, 자동 업데이트를 끌 수 있다 | 진행 | D-WIN-07 | src/renderer/src/components/SettingsPanel.tsx, src/main/index.ts | e2e/update.mjs (트레이 메뉴·알림은 수동) |
-| R-WIN-13 | 버전 태그를 푸시하면 설치 파일을 만들어 GitHub 릴리스에 올린다 | 완료 | D-WIN-08 | .github/workflows/release.yml, electron-builder.yml | 수동(v0.2.2 릴리스) |
+| R-WIN-01 | 위젯은 바탕화면 위, 다른 모든 창의 아래에 표시되어 다른 창을 가리지 않는다 | 완료 | D-WIN-01 | apps/desktop/src/main/desktopPin.ts | apps/desktop/scripts/check-desktop-pin.ps1 |
+| R-WIN-02 | 바탕화면 보기(Win+D) 상태에서도 위젯이 보인다 | 완료 | D-WIN-01 | apps/desktop/src/main/desktopPin.ts | apps/desktop/scripts/check-desktop-pin.ps1 |
+| R-WIN-03 | 위젯은 작업 표시줄과 Alt+Tab 에 나타나지 않고 트레이 아이콘으로 제어한다(잠금, 위치 초기화, 일감 관리 열기, 종료) | 진행 | D-WIN-02 | apps/desktop/src/main/index.ts | 수동(미검증) |
+| R-WIN-04 | 상단 바를 끌어 이동하고 우하단 핸들로 크기를 바꿀 수 있으며, 위치·크기는 재시작 후에도 유지된다 | 진행 | D-WIN-03 | apps/desktop/src/main/index.ts, apps/desktop/src/renderer/src/App.tsx | 수동(미검증) |
+| R-WIN-05 | 잠금 상태에서는 이동과 크기 변경이 되지 않는다 | 진행 | D-WIN-03 | apps/desktop/src/renderer/src/App.tsx | 수동(미검증) |
+| R-WIN-06 | 배경 불투명도를 조절할 수 있고 배경화면이 비쳐 보인다 | 진행 | D-WIN-04 | apps/desktop/src/renderer/src/styles.css | 수동(미검증) |
+| R-WIN-07 | Windows 로그인 시 자동 시작을 켜고 끌 수 있다 | 진행 | D-WIN-05 | apps/desktop/src/main/index.ts | - |
+| R-WIN-08 | 앱은 한 번만 실행된다 | 진행 | D-WIN-02 | apps/desktop/src/main/index.ts | - |
+| R-WIN-09 | 설치 파일로 배포할 수 있다 | 완료 | D-WIN-06 | apps/desktop/electron-builder.yml, apps/desktop/build/installer.nsh | apps/desktop/scripts/check-install.ps1 (설치·실행·제거. 자동 시작 삭제와 다른 PC 설치는 수동) |
+| R-WIN-10 | 바탕화면 보기로 전환하거나 돌아올 때 위젯이 깜박이지 않고, 돌아온 뒤 다른 창 위에 남지 않는다 | 진행 | D-WIN-01 | apps/desktop/src/main/desktopPin.ts | apps/desktop/scripts/check-desktop-pin.ps1 (바탕화면 우클릭 중 동작은 수동 확인 필요) |
+| R-WIN-11 | 설치한 앱은 GitHub 릴리스에서 새 버전을 스스로 확인해 받아 두고, 다시 시작할 때 설치한다 | 완료 | D-WIN-07 | apps/desktop/src/main/updater.ts, packages/shared/src/update.ts | update.test.ts, 수동(0.2.0 설치본 → 0.2.2, reports/2026-12-30-auto-update-check) |
+| R-WIN-12 | 설정 화면과 트레이 메뉴에서 업데이트를 직접 확인·설치할 수 있고, 자동 업데이트를 끌 수 있다 | 진행 | D-WIN-07 | apps/desktop/src/renderer/src/components/SettingsPanel.tsx, apps/desktop/src/main/index.ts | apps/desktop/e2e/update.mjs (트레이 메뉴·알림은 수동) |
+| R-WIN-13 | 버전 태그를 푸시하면 설치 파일을 만들어 GitHub 릴리스에 올린다 | 완료 | D-WIN-08 | .github/workflows/release.yml, apps/desktop/electron-builder.yml | 수동(v0.2.2 릴리스) |
 
 ## 설계 사양
 
@@ -31,7 +31,7 @@
 - 소유 창은 소유자가 없어지면 함께 닫힌다. 탐색기(셸)가 다시 시작돼 창이 닫히면, 사용자가 종료한 것이 아닌 한 2초 뒤 창을 다시 만든다. 바탕화면 창이 바뀌었는지는 약 3초마다 확인해 소유자를 다시 맞춘다.
 - Win32 로드에 실패하면 경고만 남기고 일반 창으로 동작한다.
 - WorkerW 에 자식으로 붙이는 방식은 쓰지 않는다: 아이콘 뒤에 깔려 입력을 직접 전달해야 하고, Windows 11 24H2 이후 셸 구조가 달라져 깨지기 쉽다.
-- 검증: `scripts/check-desktop-pin.ps1` 이 바탕화면 보기를 두 번 전환하며 Z 순서를 기록한다(모든 창이 잠시 숨으므로 필요할 때만 실행).
+- 검증: `apps/desktop/scripts/check-desktop-pin.ps1` 이 바탕화면 보기를 두 번 전환하며 Z 순서를 기록한다(모든 창이 잠시 숨으므로 필요할 때만 실행).
 
 ### D-WIN-02 창 속성과 트레이 ← R-WIN-03, R-WIN-08
 
@@ -39,7 +39,7 @@
 - 트레이 메뉴의 잠금 체크는 설정(`locked`)과 같은 값이며 어느 쪽에서 바꿔도 서로 반영된다(`settings:changed`).
 - 단일 인스턴스 잠금. 두 번째 실행은 즉시 종료한다.
 - 트레이 아이콘은 이미지 파일 없이 코드로 그린다(패키징 전까지 자산 의존을 없애기 위함).
-- 트레이 메뉴 항목에는 화면과 같은 Lucide 아이콘을 붙인다. 그림은 `resources/menu/` 의 PNG(`npm run menu-icons` 로 생성, 100%·200% 배율, 밝은 메뉴용·어두운 메뉴용)이며 Windows 테마에 맞는 것을 고른다. 체크 항목에는 아이콘을 붙일 수 없어 잠금은 "잠금 / 잠금 해제"로 문구를 바꿔 표시한다.
+- 트레이 메뉴 항목에는 화면과 같은 Lucide 아이콘을 붙인다. 그림은 `apps/desktop/resources/menu/` 의 PNG(`npm run menu-icons` 로 생성, 100%·200% 배율, 밝은 메뉴용·어두운 메뉴용)이며 Windows 테마에 맞는 것을 고른다. 체크 항목에는 아이콘을 붙일 수 없어 잠금은 "잠금 / 잠금 해제"로 문구를 바꿔 표시한다.
 
 ### D-WIN-03 이동·크기·잠금 ← R-WIN-04, R-WIN-05
 
@@ -59,17 +59,17 @@
 
 ### D-WIN-06 설치 파일 패키징 ← R-WIN-09, R-WIN-07
 
-- electron-builder 로 NSIS x64 설치 파일을 만든다(`npm run dist` → `dist/`, 빠른 확인은 `npm run pack` → `dist/win-unpacked`). 설정은 `electron-builder.yml` 한 곳에 둔다.
+- electron-builder 로 NSIS x64 설치 파일을 만든다(`npm run dist` → `apps/desktop/dist/`, 빠른 확인은 `npm run pack` → `apps/desktop/dist/win-unpacked`). 설정은 `apps/desktop/electron-builder.yml` 한 곳에 둔다.
 - 사용자 단위 원클릭 설치(`perMachine: false`): 관리자 권한 없이 `%LOCALAPPDATA%\Programs` 에 설치된다. 자동 시작도 HKCU 만 쓰므로 권한 상승이 필요 없다.
 - `productName` 은 `package.json` 이 아니라 빌더 설정에만 둔다. 앱 이름(`package.json` 의 `name`)이 그대로라 데이터 폴더가 개발 실행과 같은 `%APPDATA%\wincal-widget` 로 유지된다. 그래서 설치본과 개발 실행은 단일 인스턴스 잠금도 공유한다(동시에 띄우려면 `WINCAL_USER_DATA` 로 분리).
 - 실행 시 필요한 모듈만 `dependencies` 에 둔다(현재 koffi 뿐). React 는 vite 가 renderer 번들에 넣으므로 `devDependencies` 다. main 에서 `require` 하는 모듈을 추가하면 `dependencies` 에 넣어야 설치본에 들어간다.
 - koffi 는 Node-API 사전 빌드 바이너리(`@koromix/koffi-win32-x64`)를 쓰므로 재컴파일하지 않고(`npmRebuild: false`), 바이너리는 asar 밖(`app.asar.unpacked`)에 푼다. koffi 의 문서·C 소스는 뺀다.
 - 로드 실패는 일반 창으로 조용히 넘어가므로(D-WIN-01), 성공했을 때 main 이 `[desktopPin] user32 로드 완료` 를 표준 출력에 남긴다. 패키징 후에는 exe 의 출력에서 이 줄을 확인한다.
 - Chromium 언어 파일은 ko, en-US 만 넣는다.
-- exe·설치 파일 아이콘(`build/icon.ico`)은 `scripts/make-icon.mjs` 가 코드로 그린 결과물을 커밋해 둔다(`npm run icon`). 트레이 아이콘은 계속 실행 중에 그린다(D-WIN-02).
-- 제거할 때 자동 시작 등록을 지운다(`build/installer.nsh`, 업데이트로 인한 제거는 제외). 사용자 데이터는 지우지 않는다.
-- 설치 폴더 이름은 `productName` 이 아니라 `package.json` 의 `name` 을 따른다(`%LOCALAPPDATA%\Programs\wincal-widget`). 제거 프로그램은 `Uninstall WinCalWidget.exe` 다. 확인 스크립트는 경로를 가정하지 않고 등록된 제거 명령(HKCU Uninstall)에서 읽는다.
-- 설치 확인은 `scripts/check-install.ps1` 로 한다: 조용한 설치(`/S`, 이때는 설치 후 자동 실행이 없다) → 파일·바로 가기·제거 정보 확인 → 임시 데이터 폴더로 실행해 고정 모듈 로드 확인 → (선택) 조용한 제거와 흔적 확인. 사용자 데이터는 건드리지 않는다.
+- exe·설치 파일 아이콘(`apps/desktop/build/icon.ico`)은 `apps/desktop/scripts/make-icon.mjs` 가 코드로 그린 결과물을 커밋해 둔다(`npm run icon`). 트레이 아이콘은 계속 실행 중에 그린다(D-WIN-02).
+- 제거할 때 자동 시작 등록을 지운다(`apps/desktop/build/installer.nsh`, 업데이트로 인한 제거는 제외). 사용자 데이터는 지우지 않는다.
+- 설치 폴더 이름은 `productName` 이 아니라 `apps/desktop/package.json` 의 `name` 을 따른다(`%LOCALAPPDATA%\Programs\wincal-widget`). 제거 프로그램은 `Uninstall WinCalWidget.exe` 다. 확인 스크립트는 경로를 가정하지 않고 등록된 제거 명령(HKCU Uninstall)에서 읽는다.
+- 설치 확인은 `apps/desktop/scripts/check-install.ps1` 로 한다: 조용한 설치(`/S`, 이때는 설치 후 자동 실행이 없다) → 파일·바로 가기·제거 정보 확인 → 임시 데이터 폴더로 실행해 고정 모듈 로드 확인 → (선택) 조용한 제거와 흔적 확인. 사용자 데이터는 건드리지 않는다.
 - `WINCAL_E2E` 는 패키징된 앱에서 무시하고, `WINCAL_USER_DATA` 는 모든 빌드에서 적용한다(설치본 검증용).
 
 ### D-WIN-07 자동 업데이트 ← R-WIN-11, R-WIN-12
@@ -88,8 +88,8 @@
 
 ### D-WIN-08 릴리스 게시 ← R-WIN-13
 
-- `electron-builder.yml` 의 `publish`(github)가 릴리스 위치의 유일한 정의다. 빌드하면 설치 파일과 함께 `latest.yml`·`.blockmap` 이 만들어지고 설치본에는 `resources/app-update.yml` 로 들어간다.
-- 게시는 `v<버전>` 태그를 푸시했을 때 GitHub Actions(`release.yml`)가 한다: 태그와 `package.json` 버전 일치 확인 → typecheck → test → `npm run release`. 권한은 Actions 의 `GITHUB_TOKEN` 만 쓴다. Node 는 `.nvmrc` 의 버전(개발 환경과 같은 24)으로 고정한다.
+- `apps/desktop/electron-builder.yml` 의 `publish`(github)가 릴리스 위치의 유일한 정의다. 빌드하면 설치 파일과 함께 `latest.yml`·`.blockmap` 이 만들어지고 설치본에는 `resources/app-update.yml` 로 들어간다.
+- 게시는 `v<버전>` 태그를 푸시했을 때 GitHub Actions(`release.yml`)가 한다: 태그와 `apps/desktop/package.json` 버전 일치 확인 → typecheck → test → `npm run release`. 권한은 Actions 의 `GITHUB_TOKEN` 만 쓴다. Node 는 `.nvmrc` 의 버전(개발 환경과 같은 24)으로 고정한다.
 - CI 의 npm 은 개발 PC 보다 새 버전일 수 있고, 새 npm 은 `package-lock.json` 에 선택적 의존성이 빠져 있으면 `npm ci` 를 거부한다(v0.2.0·v0.2.1 릴리스가 이 때문에 실패했다). 의존성을 바꾼 뒤 릴리스하기 전에 `npx npm@latest ci --dry-run` 으로 잠금 파일이 맞는지 확인하고, 안 맞으면 `npx npm@latest install --package-lock-only` 로 맞춘다.
 - `npm run dist` 는 게시하지 않는다(`--publish never`). 로컬에서 올리려면 `GH_TOKEN` 을 두고 `npm run release` 를 쓴다.
 - 초안이 아니라 바로 공개 릴리스로 만든다(`releaseType: release`). 초안은 설치본이 찾지 못해 한 단계가 더 필요하기 때문이다.

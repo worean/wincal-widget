@@ -6,13 +6,13 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-ICAL-01 | 시작일이나 기한이 있는 이슈를 달력에 일정 카드와 함께 표시한다(기간이 있으면 여러 날 카드) | 완료 | D-ICAL-01 | src/shared/issues.ts | issues.test.ts, e2e/issue-calendar.mjs |
-| R-ICAL-02 | 이슈는 연결된 Google/iCal/CalDAV 캘린더로 내보내거나 동기화하지 않는다 | 진행 | D-ICAL-02 | src/shared/issues.ts | e2e/issue-calendar.mjs (저장 파일 분리만 검증, 외부 연동 도입 후 재검증) |
-| R-ICAL-03 | 달력의 이슈 카드는 일반 일정과 구별되고(이슈 키 표시), 완료된 이슈는 흐리게 표시한다 | 완료 | D-ICAL-01 | src/renderer/src/components/EventBar.tsx | e2e/issue-calendar.mjs |
-| R-ICAL-04 | 달력에서 이슈 카드를 누르면 이슈 상세가 열린다 | 완료 | D-ICAL-01 | src/renderer/src/App.tsx | e2e/issue-calendar.mjs |
-| R-ICAL-05 | 이슈 표시를 프로젝트별로 켜고 끌 수 있다 | 완료 | D-ICAL-01 | src/renderer/src/issues/ProjectDialog.tsx | e2e/issue-calendar.mjs |
-| R-ICAL-06 | 달력에 표시할 항목을 이슈 유형, 캘린더, 프로젝트로 걸러 볼 수 있고 세 기준을 겹쳐 적용할 수 있다 | 완료 | D-ICAL-03 | src/renderer/src/components/FilterPanel.tsx, src/shared/issues.ts | issues.test.ts, e2e/filter.mjs |
-| R-ICAL-07 | 캘린더 필터와 이슈 유형 필터를 함께 쓰면 고른 캘린더의 일정과 고른 유형의 이슈가 모두 표시된다 | 완료 | D-ICAL-03 | src/renderer/src/App.tsx | e2e/filter.mjs |
+| R-ICAL-01 | 시작일이나 기한이 있는 이슈를 달력에 일정 카드와 함께 표시한다(기간이 있으면 여러 날 카드) | 완료 | D-ICAL-01 | packages/shared/src/issues.ts | issues.test.ts, apps/desktop/e2e/issue-calendar.mjs |
+| R-ICAL-02 | 이슈는 연결된 Google/iCal/CalDAV 캘린더로 내보내거나 동기화하지 않는다 | 진행 | D-ICAL-02 | packages/shared/src/issues.ts | apps/desktop/e2e/issue-calendar.mjs (저장 파일 분리만 검증, 외부 연동 도입 후 재검증) |
+| R-ICAL-03 | 달력의 이슈 카드는 일반 일정과 구별되고(이슈 키 표시), 완료된 이슈는 흐리게 표시한다 | 완료 | D-ICAL-01 | apps/desktop/src/renderer/src/components/EventBar.tsx | apps/desktop/e2e/issue-calendar.mjs |
+| R-ICAL-04 | 달력에서 이슈 카드를 누르면 이슈 상세가 열린다 | 완료 | D-ICAL-01 | apps/desktop/src/renderer/src/App.tsx | apps/desktop/e2e/issue-calendar.mjs |
+| R-ICAL-05 | 이슈 표시를 프로젝트별로 켜고 끌 수 있다 | 완료 | D-ICAL-01 | apps/desktop/src/renderer/src/issues/ProjectDialog.tsx | apps/desktop/e2e/issue-calendar.mjs |
+| R-ICAL-06 | 달력에 표시할 항목을 이슈 유형, 캘린더, 프로젝트로 걸러 볼 수 있고 세 기준을 겹쳐 적용할 수 있다 | 완료 | D-ICAL-03 | apps/desktop/src/renderer/src/components/FilterPanel.tsx, packages/shared/src/issues.ts | issues.test.ts, apps/desktop/e2e/filter.mjs |
+| R-ICAL-07 | 캘린더 필터와 이슈 유형 필터를 함께 쓰면 고른 캘린더의 일정과 고른 유형의 이슈가 모두 표시된다 | 완료 | D-ICAL-03 | apps/desktop/src/renderer/src/App.tsx | apps/desktop/e2e/filter.mjs |
 
 ## 설계 사양
 

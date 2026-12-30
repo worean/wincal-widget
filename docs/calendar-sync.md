@@ -6,22 +6,22 @@
 
 | REQ | 요구사항 | 상태 | 설계 | 코드 | 테스트 |
 |---|---|---|---|---|---|
-| R-SYNC-01 | Google 계정을 연결하고 표시할 캘린더를 골라 그 일정을 달력에 표시한다 | 진행 | D-SYNC-01, D-SYNC-03, D-SYNC-07 | src/main/sync/google.ts, src/main/sync/googleAccount.ts | google.test.ts, e2e/ical.mjs (연결 버튼 표시만). 실제 계정 로그인은 수동(미검증) |
-| R-SYNC-02 | 외부 일정은 기본 5분 간격으로 자동 새로고침하고, 간격은 설정으로 바꿀 수 있다 | 완료 | D-SYNC-02 | src/main/sync/manager.ts, src/renderer/src/components/SettingsPanel.tsx | e2e/ical.mjs (자동 새로고침은 3초 주기로 확인, 설정 화면의 주기 변경은 수동) |
-| R-SYNC-03 | iCal(ICS) 주소나 파일을 캘린더로 추가할 수 있다 | 완료 | D-SYNC-01, D-SYNC-05, D-SYNC-06 | src/main/sync/ics.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs (파일 경로), ics.test.ts (주소: 로컬 서버), icsEvents.test.ts, icsParser.test.ts, timezone.test.ts |
+| R-SYNC-01 | Google 계정을 연결하고 표시할 캘린더를 골라 그 일정을 달력에 표시한다 | 진행 | D-SYNC-01, D-SYNC-03, D-SYNC-07 | apps/desktop/src/main/sync/google.ts, apps/desktop/src/main/sync/googleAccount.ts | google.test.ts, apps/desktop/e2e/ical.mjs (연결 버튼 표시만). 실제 계정 로그인은 수동(미검증) |
+| R-SYNC-02 | 외부 일정은 기본 5분 간격으로 자동 새로고침하고, 간격은 설정으로 바꿀 수 있다 | 완료 | D-SYNC-02 | apps/desktop/src/main/sync/manager.ts, apps/desktop/src/renderer/src/components/SettingsPanel.tsx | apps/desktop/e2e/ical.mjs (자동 새로고침은 3초 주기로 확인, 설정 화면의 주기 변경은 수동) |
+| R-SYNC-03 | iCal(ICS) 주소나 파일을 캘린더로 추가할 수 있다 | 완료 | D-SYNC-01, D-SYNC-05, D-SYNC-06 | apps/desktop/src/main/sync/ics.ts, apps/desktop/src/renderer/src/components/CalendarPanel.tsx | apps/desktop/e2e/ical.mjs (파일 경로), ics.test.ts (주소: 로컬 서버), icsEvents.test.ts, icsParser.test.ts, timezone.test.ts |
 | R-SYNC-04 | CalDAV 서버 계정을 연결해 캘린더를 추가할 수 있다 | 계획 | D-SYNC-01 | - | - |
-| R-SYNC-05 | 서로 다른 출처의 캘린더를 한 달력에 섞어 표시하고, 캘린더별로 색상과 표시 여부를 정할 수 있다 | 진행 | D-SYNC-01, D-SYNC-06 | src/renderer/src/components/CalendarPanel.tsx, src/renderer/src/App.tsx | e2e/ical.mjs (표시 여부. 색상은 추가할 때만 정할 수 있고 변경 화면 미구현) |
-| R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts | e2e/ical.mjs (형식 오류·재시작 후 캐시) |
-| R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 완료 | D-SYNC-02, D-SYNC-06 | src/main/sync/manager.ts, src/renderer/src/components/CalendarPanel.tsx | e2e/ical.mjs |
-| R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 진행 | D-SYNC-03 | src/main/sync/googleAccount.ts | 수동(미검증) |
-| R-SYNC-10 | Google 캘린더에 일정을 만들고 고치고 지울 수 있으며, 편집 항목은 Google 캘린더의 일정 편집 화면(캘린더 선택, 반복, 위치, 알림, 색상, 바쁨/한가함, 공개 설정, 설명)을 따른다 | 진행 | D-SYNC-08 | src/main/sync/google.ts, src/renderer/src/components/EventDialog.tsx | google.test.ts, e2e/google-event.mjs (화면·저장 실패 표시). 실제 Google 로 저장은 수동(미검증) |
-| R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | src/main/sync/recurrence.ts, src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts, e2e/ical.mjs (매주 반복. "매월 N번째 요일" 등은 첫 발생만 표시) |
+| R-SYNC-05 | 서로 다른 출처의 캘린더를 한 달력에 섞어 표시하고, 캘린더별로 색상과 표시 여부를 정할 수 있다 | 진행 | D-SYNC-01, D-SYNC-06 | apps/desktop/src/renderer/src/components/CalendarPanel.tsx, apps/desktop/src/renderer/src/App.tsx | apps/desktop/e2e/ical.mjs (표시 여부. 색상은 추가할 때만 정할 수 있고 변경 화면 미구현) |
+| R-SYNC-06 | 네트워크 오류나 인증 만료 시 마지막으로 받은 일정을 계속 표시하고 오류 상태를 알린다 | 완료 | D-SYNC-02, D-SYNC-06 | apps/desktop/src/main/sync/manager.ts | apps/desktop/e2e/ical.mjs (형식 오류·재시작 후 캐시) |
+| R-SYNC-07 | 사용자가 즉시 새로고침할 수 있다 | 완료 | D-SYNC-02, D-SYNC-06 | apps/desktop/src/main/sync/manager.ts, apps/desktop/src/renderer/src/components/CalendarPanel.tsx | apps/desktop/e2e/ical.mjs |
+| R-SYNC-08 | 계정 인증 정보는 평문으로 저장하지 않는다 | 진행 | D-SYNC-03 | apps/desktop/src/main/sync/googleAccount.ts | 수동(미검증) |
+| R-SYNC-10 | Google 캘린더에 일정을 만들고 고치고 지울 수 있으며, 편집 항목은 Google 캘린더의 일정 편집 화면(캘린더 선택, 반복, 위치, 알림, 색상, 바쁨/한가함, 공개 설정, 설명)을 따른다 | 진행 | D-SYNC-08 | apps/desktop/src/main/sync/google.ts, apps/desktop/src/renderer/src/components/EventDialog.tsx | google.test.ts, apps/desktop/e2e/google-event.mjs (화면·저장 실패 표시). 실제 Google 로 저장은 수동(미검증) |
+| R-SYNC-09 | 외부 캘린더의 반복 일정이 각 발생일에 표시된다 | 진행 | D-SYNC-04 | apps/desktop/src/main/sync/recurrence.ts, apps/desktop/src/main/sync/icsEvents.ts | recurrence.test.ts, icsEvents.test.ts, apps/desktop/e2e/ical.mjs (매주 반복. "매월 N번째 요일" 등은 첫 발생만 표시) |
 
 ## 설계 사양
 
 ### D-SYNC-01 제공자(provider) 구조 ← R-SYNC-01, R-SYNC-03, R-SYNC-04, R-SYNC-05
 
-- main 에 제공자 인터페이스(`src/main/sync/provider.ts`)를 둔다: "캘린더 목록 조회"와 "기간 내 일정 조회" 두 가지. Google / ICS / CalDAV 가 각각 구현한다. 현재 구현은 ICS 와 Google 이다.
+- main 에 제공자 인터페이스(`apps/desktop/src/main/sync/provider.ts`)를 둔다: "캘린더 목록 조회"와 "기간 내 일정 조회" 두 가지. Google / ICS / CalDAV 가 각각 구현한다. 현재 구현은 ICS 와 Google 이다.
 - 제공자는 결과를 `CalendarEvent` 로 정규화한다(로컬 시간 문자열, exclusive 종료). renderer 와 배치 로직은 바뀌지 않는다.
 - 조회 기간은 로컬 날짜(`YYYY-MM-DD`, 끝 exclusive)로 주고, 제공자는 기간과 겹치는 일정을 자르지 않고 통째로 돌려준다. 여러 날 일정의 막대를 그리려면 원래 시작·끝이 필요하기 때문이다.
 - 일정 조회는 일정과 함께 **경고 목록**을 돌려준다. 일부만 또는 근사로 표시한 사유(지원하지 않는 반복 규칙, 알 수 없는 시간대 등)를 조용히 버리지 않고 화면에 알릴 수 있게 하기 위함이다. 조회 자체의 실패는 종류 코드(시간 초과·인증·없음·형식 오류 등)가 붙은 오류로 던져 R-SYNC-06 의 오류 상태 표시에 쓴다.
