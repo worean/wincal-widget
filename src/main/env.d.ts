@@ -3,6 +3,8 @@ interface ImportMetaEnv {
   readonly MAIN_VITE_GOOGLE_CLIENT_ID?: string
   readonly MAIN_VITE_GOOGLE_CLIENT_SECRET?: string
   readonly MAIN_VITE_GOOGLE_REDIRECT_URI?: string
+  /** 백엔드 서버 주소(예: https://example.com:8443). 아직 쓰는 곳 없음 */
+  readonly MAIN_VITE_SERVER_URL?: string
 }
 
 interface ImportMeta {
